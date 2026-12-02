@@ -1,0 +1,12 @@
+# Changelog
+
+<!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
+
+## Unreleased
+
+### Added
+
+- Weapons and apparel sort into categories from their stats: Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy, and Armour, Clothing, Headgear and Utility. A def extension moves any item to another category.
+- At world generation about 60% of factions become specialists in one category and roll a trait of 10-15% to one stat. A faction can only roll a category that has items at or below its tech level, so tribes never roll Rifle.
+- The faction's info card shows its specialty and trait.
+- Specialties are saved with the world. Factions added mid-game, or to an older save, roll the same way.

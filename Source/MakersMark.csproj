@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    1.7 (default): net9.0 against the installed RimWorld 1.7, output to 1.7/Assemblies.
+      dotnet build Source/MakersMark.csproj -c Release
+    1.6: net472 against Krafs.Rimworld.Ref 1.6.4871, output to 1.6/Assemblies.
+      dotnet build Source/MakersMark.csproj -c Release -p:RimWorldVersion=1.6
+  -->
+  <PropertyGroup>
+    <AssemblyName>MakersMark</AssemblyName>
+    <RootNamespace>MakersMark</RootNamespace>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputPath>..\$(RimWorldVersion)\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Deterministic>true</Deterministic>
+    <!-- Keep the git commit out of the informational version, so a docs-only commit leaves the DLL byte-identical and
+         the harness's perf run for release-check stays valid. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <HarmonyPath Condition="'$(HarmonyPath)' == ''">E:\Steam\steamapps\workshop\content\294100\2009463077\$(RimWorldVersion)\Assemblies\0Harmony.dll</HarmonyPath>
+    <!-- Maker Record's DLL. An absolute default, so a git worktree of this repo builds too. It is referenced, never copied:
+         the game loads it from the Maker Record mod. -->
+    <MakerRecordRoot Condition="'$(MakerRecordRoot)' == ''">E:\Coding\MakerRecord</MakerRecordRoot>
+    <!-- The shared Templates checkout holds the translation checker. An absolute default, not a path relative to this
+         file, so the build also finds it from a git worktree. Override with -p:TemplatesRoot=... or TEMPLATES_ROOT. -->
+    <TemplatesRoot Condition="'$(TemplatesRoot)' == '' And '$(TEMPLATES_ROOT)' != ''">$(TEMPLATES_ROOT)</TemplatesRoot>
+    <TemplatesRoot Condition="'$(TemplatesRoot)' == ''">E:\Coding\Templates</TemplatesRoot>
+    <TranslateTool Condition="'$(TranslateTool)' == ''">$(TemplatesRoot)\tools\rimworld-translate\rwtranslate.py</TranslateTool>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RimWorldVersion)' == '1.7'">
+    <TargetFramework>net9.0</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <RimWorldPath Condition="'$(RimWorldPath)' == ''">E:\Steam\steamapps\common\RimWorld</RimWorldPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RimWorldVersion)' == '1.7'">
+    <Reference Include="$(RimWorldPath)\System.*.dll;$(RimWorldPath)\Assembly-CSharp.dll;$(RimWorldPath)\UnityStubs.dll;$(RimWorldPath)\Waylith.UnityCompat.dll;$(RimWorldPath)\Waylith.dll;$(RimWorldPath)\Brutal.Core.Numerics.dll;$(RimWorldPath)\Brutal.Core.Common.dll;$(RimWorldPath)\netstandard.dll" Exclude="$(RimWorldPath)\System.IO.Compression.Native.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(RimWorldVersion)' == '1.6'">
+    <TargetFramework>net472</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RimWorldVersion)' == '1.6'">
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MakerRecord">
+      <HintPath>$(MakerRecordRoot)\$(RimWorldVersion)\Assemblies\MakerRecord.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Remove="obj\**;bin\**" />
+  </ItemGroup>
+
+  <Target Name="ValidateRimWorldVersion" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(RimWorldVersion)' != '1.6' and '$(RimWorldVersion)' != '1.7'" Text="RimWorldVersion must be 1.6 or 1.7." />
+  </Target>
+
+  <!-- Player-facing C# text must go through Translate(); the shared checker fails the build on a hardcoded English literal. -->
+  <Target Name="CheckTranslations" AfterTargets="Build">
+    <Warning Condition="!Exists('$(TranslateTool)')" Text="Translation check skipped: $(TranslateTool) not found. Set TemplatesRoot or TEMPLATES_ROOT." />
+    <Exec Condition="Exists('$(TranslateTool)')" Command="python &quot;$(TranslateTool)&quot; --mod &quot;$(MSBuildThisFileDirectory)..&quot; check" />
+  </Target>
+</Project>

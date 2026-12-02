@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Developer-only in-game tests. Builds to work/devtests, outside the runtime package. -->
+  <PropertyGroup>
+    <AssemblyName>MakersMark.DevTests</AssemblyName>
+    <RootNamespace>MakersMark.DevTests</RootNamespace>
+    <OutputPath>..\work\devtests\</OutputPath>
+    <DevTestsProductionDll>..\1.7\Assemblies\MakersMark.dll</DevTestsProductionDll>
+    <!-- Maker Record's DLL, for cases that read records. An absolute default, so a git worktree finds it too. -->
+    <MakerRecordRoot Condition="'$(MakerRecordRoot)' == ''">E:\Coding\MakerRecord</MakerRecordRoot>
+    <!-- The harness ships in the Templates checkout. An absolute default, so a git worktree finds it too; override with
+         -p:RimWorldDevTestsProps=..., RIMWORLD_DEV_TESTS_ROOT or TEMPLATES_ROOT. -->
+    <RimWorldDevTestsProps Condition="'$(RimWorldDevTestsProps)' == '' And '$(RIMWORLD_DEV_TESTS_ROOT)' != ''">$(RIMWORLD_DEV_TESTS_ROOT)\RimWorldDevTests.props</RimWorldDevTestsProps>
+    <RimWorldDevTestsProps Condition="'$(RimWorldDevTestsProps)' == '' And '$(TEMPLATES_ROOT)' != ''">$(TEMPLATES_ROOT)\tools\rimworld-dev-tests\RimWorldDevTests.props</RimWorldDevTestsProps>
+    <RimWorldDevTestsProps Condition="'$(RimWorldDevTestsProps)' == ''">E:\Coding\Templates\tools\rimworld-dev-tests\RimWorldDevTests.props</RimWorldDevTestsProps>
+  </PropertyGroup>
+  <Import Project="$(RimWorldDevTestsProps)" />
+  <ItemGroup>
+    <Reference Include="MakerRecord">
+      <HintPath>$(MakerRecordRoot)\1.7\Assemblies\MakerRecord.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

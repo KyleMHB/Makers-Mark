@@ -1,0 +1,56 @@
+# Maker's Mark
+
+Some factions are known for their craft. At world generation a faction may become a specialist in one kind of gear, such as blades, rifles or armour, and roll a trait within it, for example +15% armour penetration. The faction's info card shows both.
+
+Weapons and apparel sort into categories from their stats: Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy for weapons, Armour, Clothing, Headgear and Utility for apparel. A faction only specialises in a category that has items at or below its tech level, so tribes never become rifle experts.
+
+This version adds specialties and the faction info card. Putting traditions on gear, master craftsmen, seals and reforging are planned, and listed in `.scratch/makers-mark/issues`.
+
+## Installation
+
+Copy the mod folder into `RimWorld/Mods`. Requires Harmony and [Maker Record](https://github.com/KyleMHB/Maker-Record). Supports RimWorld 1.6 and 1.7.
+
+## For modders
+
+### Move an item to another category
+
+Gear sorts automatically. If an item lands in the wrong category, add `MakersMark.GearCategoryExtension` to its def, or patch it onto a def from another mod. `Patches/GearCategoryOverrides.xml` shows the patch.
+
+```xml
+<modExtensions>
+  <li Class="MakersMark.GearCategoryExtension">
+    <category>Rifle</category>
+  </li>
+</modExtensions>
+```
+
+`None` takes the item out of every tradition. Unique (Odyssey) and persona (Royalty) weapons never take faction traditions.
+
+### Add a trait
+
+A specialist faction rolls one `MakersMark.CraftBonusDef` that lists its category. See `Defs/CraftBonusDefs.xml`. A trait changes one stat by 10-15%.
+
+### Modded factions
+
+A faction specialises if it is humanlike, is not hidden or temporary, and declares a tech level.
+
+## Building from source
+
+```
+dotnet build Source/MakersMark.csproj -c Release
+dotnet build Source/MakersMark.csproj -c Release -p:RimWorldVersion=1.6
+```
+
+The build references Maker Record's DLL from `E:\Coding\MakerRecord` by default; set `-p:MakerRecordRoot=...` if it lives elsewhere. `deploy.ps1` builds for 1.6 and 1.7 and copies the mod into the game's `Mods` folder. Run `git config core.hooksPath .githooks` once per clone.
+
+## License
+
+Released under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE) for the complete terms.
+
+Commercial use is allowed. Distributed modified versions must remain under GPLv3 and make corresponding source available as required by the license.
+
+## Links
+
+Support me on Ko-fi.
+
+[![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/I7L525WMJ6)

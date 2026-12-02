@@ -1,0 +1,19 @@
+{
+  "name": "Maker's Mark",
+  "argPrefix": "makersmark",
+  "modDir": "E:/Steam/steamapps/common/RimWorld/Mods/Makers Mark",
+  "productionDll": "1.7/Assemblies/MakersMark.dll",
+  "devBuild": "work/devtests/MakersMark.DevTests.dll",
+  "devProject": "DevTests/MakersMark.DevTests.csproj",
+  "evidenceFolder": "MakersMarkTests",
+  "runtimeFolders": ["About", "1.6", "1.7", "Languages", "Defs", "Patches"],
+  "runtimeFiles": ["LoadFolders.xml", "LICENSE"],
+  "modSets": {
+    "default": ["brrainz.harmony", "ludeon.rimworld", "kylemhb.makerrecord", "kylemhb.makersmark"],
+    "dlcs": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "ludeon.rimworld.anomaly", "ludeon.rimworld.odyssey", "kylemhb.makerrecord", "kylemhb.makersmark"],
+    "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "kylemhb.makerrecord", "kylemhb.makersmark"]
+  },
+  "batchModSets": {
+    "makersmark-specialties": "dlcs"
+  }
+}

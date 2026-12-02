@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Maker's Mark</name>
+  <author>KyleMHB</author>
+  <packageId>kylemhb.makersmark</packageId>
+  <supportedVersions>
+    <li>1.6</li>
+    <li>1.7</li>
+  </supportedVersions>
+  <modVersion>0.1.0</modVersion>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>kylemhb.makerrecord</packageId>
+      <displayName>Maker Record</displayName>
+      <downloadUrl>https://github.com/KyleMHB/Maker-Record</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>kylemhb.makerrecord</li>
+  </loadAfter>
+  <description>Some factions are known for their craft. At world generation a faction may become a specialist in one kind of gear, such as blades, rifles or armour, and roll a trait within it. The faction's info card shows both.
+
+Weapons and apparel sort into categories automatically from their stats. A mod can move any item to another category with a small XML extension.
+
+This is the first part of Maker's Mark. Later versions put each faction's tradition on its gear.
+
+Requires Harmony and Maker Record.</description>
+</ModMetaData>
