@@ -11,3 +11,4 @@
 - The faction's info card shows its specialty and trait.
 - Specialties are saved with the world. Factions added mid-game, or to an older save, roll the same way.
 - Gear a specialist faction makes, in its specialty and at or below its tech level, carries a tradition tag. The tag applies the faction's trait to the item's stat, shows on the info card with the maker, and is saved with the item. Unique and persona weapons take no tag.
+- Each specialist faction keeps one to three named master craftsmen, with the master craftsman trait and high Crafting. The trait is never earned. The faction's tagged gear names one of its masters as the maker, and its masters can turn up in its raids and trader caravans. World-pawn cleanup keeps them.
