@@ -28,6 +28,9 @@ public class CraftBonusDef : Def
     /// <summary>The stat changed, for <see cref="BonusKind.Stat"/>.</summary>
     public StatDef stat;
 
+    /// <summary>True when the stat belongs to the pawn wearing the item (move speed, carrying capacity), not to the item.</summary>
+    public bool wearer;
+
     public int minPercent = 10;
     public int maxPercent = 15;
 

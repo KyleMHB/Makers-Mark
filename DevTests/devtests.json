@@ -14,6 +14,7 @@
     "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "kylemhb.makerrecord", "kylemhb.makersmark"]
   },
   "batchModSets": {
-    "makersmark-specialties": "dlcs"
+    "makersmark-specialties": "dlcs",
+    "makersmark-tags": "dlcs"
   }
 }

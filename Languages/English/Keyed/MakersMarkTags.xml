@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The tradition tag on a piece of gear. Info card line: {0} is the faction, {1} the gear category, {2} the trait such as +12% damage. -->
+  <MakersMark_TagLabel>Tradition tag</MakersMark_TagLabel>
+  <MakersMark_TagValue>{0} ({1}): {2}</MakersMark_TagValue>
+  <MakersMark_TagDesc>A craft tradition of {0}. Gear it makes in its specialty carries the trait, and the stats on this card already include it.</MakersMark_TagDesc>
+  <!-- A line in a stat's breakdown: {0} is the factor the tags multiply the stat by, such as 1.12. -->
+  <MakersMark_TagStatPart>Tradition tag: x{0}</MakersMark_TagStatPart>
+</LanguageData>

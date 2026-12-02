@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- The traits a specialist faction rolls within its category. Each lists the categories it can be rolled in. A trait is a
        10-15% change to one stat. Cooldown, warmup and range stats have no stat parts in vanilla, so applying them needs one. -->
@@ -124,12 +124,14 @@
   </MakersMark.CraftBonusDef>
   <MakersMark.CraftBonusDef>
     <defName>MakersMark_Utility_CarryingCapacity</defName>
+    <wearer>true</wearer>
     <label>carrying capacity</label>
     <categories><li>Utility</li></categories>
     <stat>CarryingCapacity</stat>
   </MakersMark.CraftBonusDef>
   <MakersMark.CraftBonusDef>
     <defName>MakersMark_Utility_MoveSpeed</defName>
+    <wearer>true</wearer>
     <label>move speed</label>
     <categories><li>Utility</li></categories>
     <stat>MoveSpeed</stat>
