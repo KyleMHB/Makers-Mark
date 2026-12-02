@@ -4,6 +4,11 @@
   <MakersMark_TagLabel>Tradition tag</MakersMark_TagLabel>
   <MakersMark_TagValue>{0} ({1}): {2}</MakersMark_TagValue>
   <MakersMark_TagDesc>A craft tradition of {0}. Gear it makes in its specialty carries the trait, and the stats on this card already include it.</MakersMark_TagDesc>
+  <!-- Repeats of one stat shrink. {0} is the share that counts, such as 50%. -->
+  <MakersMark_TagShare>(counts {0})</MakersMark_TagShare>
+  <MakersMark_TagShareDesc>This item has a stronger tag on the same stat, so this one counts for {0} of its size. Tags on different stats apply in full; the second tag on a stat counts for half, the third for a quarter.</MakersMark_TagShareDesc>
+  <!-- {0} tags held, {1} slots the item's quality allows. -->
+  <MakersMark_TagSlotsDesc>Tag slots used: {0} of {1}. Better quality holds more tags.</MakersMark_TagSlotsDesc>
   <!-- A line in a stat's breakdown: {0} is the factor the tags multiply the stat by, such as 1.12. -->
   <MakersMark_TagStatPart>Tradition tag: x{0}</MakersMark_TagStatPart>
 </LanguageData>

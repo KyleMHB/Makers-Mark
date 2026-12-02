@@ -145,6 +145,6 @@ public static class MasterCrafting
         var tags = CompMakerTags.Of(thing);
         if (colony == null || tags == null) return;
         // Strongest first, so when the item has fewer slots than there are traditions the best ones are kept.
-        foreach (var tradition in colony.KnownFor(thing.def)) tags.Add(tradition);
+        foreach (var tradition in colony.KnownFor(thing.def)) tags.AddBeforeQuality(tradition);
     }
 }
