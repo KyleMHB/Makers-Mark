@@ -81,17 +81,32 @@ public sealed class TraditionsBatch : Batch
         {
             var c = ctx.Begin(Warden);
             var map = ctx.Map;
-            GenSpawn.Spawn(captive, map.Center + new IntVec3(4, 0, 0), map);
+            // A closed cell: an unguarded prisoner in the open walks off the map.
+            var area = Kit.Area(ctx, 9, 9);
+            Kit.Room(ctx, area, new IntVec3(area.CenterCell.x, 0, area.minZ));
+            GenSpawn.Spawn(captive, area.CenterCell + new IntVec3(2, 0, 0), map);
             captive.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
             captive.guest.ToggleNonExclusiveInteraction(MakersMarkLearnDefOf.MakersMark_LearnTradition, true);
-            var warden = Kit.Worker(ctx, map.Center, WorkTypeDefOf.Warden, SkillDefOf.Social);
+            var warden = Kit.Worker(ctx, area.CenterCell + new IntVec3(-2, 0, 0), WorkTypeDefOf.Warden, SkillDefOf.Social);
             ctx.Setup($"{captive.LabelShort}, a {specialists[0].Name} master, is a prisoner with Learn tradition switched on; {warden.LabelShort} is the only warden");
             c.Observe("tradition", captiveTradition.category + " " + captiveTradition.Describe());
             c.Step(!colonyNow.Knows(captiveTradition), "the tradition is not known before any talk");
+            c.Observe("right after setup", "spawned " + captive.Spawned + " enabled " + captive.guest.IsInteractionEnabled(MakersMarkLearnDefOf.MakersMark_LearnTradition)
+                + " roster " + world.IsRosterMaster(captive) + " faction " + captive.Faction?.Name + " host " + captive.HostFaction?.Name + " status " + captive.guest.GuestStatus);
+            yield return Wait.Ticks(300);
+            c.Observe("after 300 ticks", "spawned " + captive.Spawned + " enabled " + captive.guest.IsInteractionEnabled(MakersMarkLearnDefOf.MakersMark_LearnTradition)
+                + " roster " + world.IsRosterMaster(captive) + " faction " + captive.Faction?.Name + " host " + captive.HostFaction?.Name + " job " + captive.CurJob?.def?.defName
+                + " map " + captive.MapHeld + " pos " + captive.PositionHeld);
 
             // One session, then past the wait between sessions.
             for (int t = 0; t < 8 && colonyNow.SessionsDone(captive) < 1; t++) yield return Wait.Ticks(500);
             c.Observe("sessions after first wait", colonyNow.SessionsDone(captive));
+            var giver = DefDatabase<WorkGiverDef>.GetNamed("MakersMark_LearnTradition").Worker as WorkGiver_Scanner;
+            c.Observe("warden job", warden.CurJob?.def?.defName + " / " + warden.jobs?.curDriver?.GetType().Name);
+            c.Observe("giver has job", giver.HasJobOnThing(warden, captive) + " wanted " + WorkGiver_Warden_LearnTradition.Wanted(captive)
+                + " secure " + captive.guest.PrisonerIsSecure + " scheduled " + captive.guest.ScheduledForInteraction + " awake " + captive.Awake()
+                + " prisoner " + captive.IsPrisonerOfColony + " spawned " + captive.Spawned + " forbidden " + captive.IsForbidden(warden)
+                + " warden-enabled " + !warden.WorkTypeIsDisabled(WorkTypeDefOf.Warden) + " prio " + warden.workSettings.GetPriority(WorkTypeDefOf.Warden));
             c.Step(colonyNow.SessionsDone(captive) == 1, "the warden finished one talking session");
             c.Step(!colonyNow.Knows(captiveTradition), "the tradition is still not known after one session");
             captive.mindState.lastAssignedInteractTime = -99999;
