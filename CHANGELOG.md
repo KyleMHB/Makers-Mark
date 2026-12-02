@@ -10,3 +10,4 @@
 - At world generation about 60% of factions become specialists in one category and roll a trait of 10-15% to one stat. A faction can only roll a category that has items at or below its tech level, so tribes never roll Rifle.
 - The faction's info card shows its specialty and trait.
 - Specialties are saved with the world. Factions added mid-game, or to an older save, roll the same way.
+- Gear a specialist faction makes, in its specialty and at or below its tech level, carries a tradition tag. The tag applies the faction's trait to the item's stat, shows on the info card with the maker, and is saved with the item. Unique and persona weapons take no tag.

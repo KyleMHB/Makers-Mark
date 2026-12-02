@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Gives every stat a craft trait can change the part that applies an item's tradition tags. A stat with no parts is cached
+       for good per thing, so the part has to be here, before defs finish loading, not added at startup. Keep this list equal to
+       the stats named in Defs/CraftBonusDefs.xml. -->
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="MeleeWeapon_DamageMultiplier"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_DamageMultiplier"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_DamageMultiplier"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="MeleeWeapon_CooldownMultiplier"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_CooldownMultiplier"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_CooldownMultiplier"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="RangedWeapon_DamageMultiplier"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_DamageMultiplier"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_DamageMultiplier"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="RangedWeapon_RangeMultiplier"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_RangeMultiplier"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_RangeMultiplier"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="RangedWeapon_WarmupMultiplier"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_WarmupMultiplier"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_WarmupMultiplier"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="RangedWeapon_Cooldown"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_Cooldown"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_Cooldown"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="RangedWeapon_ArmorPenetrationMultiplier"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_ArmorPenetrationMultiplier"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="RangedWeapon_ArmorPenetrationMultiplier"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="AccuracyShort"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="AccuracyShort"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="AccuracyShort"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="AccuracyMedium"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="AccuracyMedium"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="AccuracyMedium"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="ArmorRating_Sharp"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="ArmorRating_Sharp"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="ArmorRating_Sharp"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="ArmorRating_Blunt"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="ArmorRating_Blunt"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="ArmorRating_Blunt"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="ArmorRating_Heat"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="ArmorRating_Heat"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="ArmorRating_Heat"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="Insulation_Cold"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="Insulation_Cold"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="Insulation_Cold"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="Insulation_Heat"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="Insulation_Heat"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="Insulation_Heat"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="CarryingCapacity"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="CarryingCapacity"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="CarryingCapacity"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="MoveSpeed"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MoveSpeed"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTag" /></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MoveSpeed"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+</Patch>

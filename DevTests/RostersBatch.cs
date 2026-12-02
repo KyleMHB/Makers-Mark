@@ -27,7 +27,7 @@ public sealed class RostersBatch : Batch
     {
         new PlannedCase(Canary, Levels.Mechanical, "the world has at least one specialist faction and the master trait is loaded"),
         new PlannedCase(Built, Levels.Mechanical, "every specialist faction has 1-3 living roster masters with the trait, high Crafting and its tradition; other factions have none"),
-        new PlannedCase(Credit, Levels.Mechanical, "a specialist faction's generated gear in its specialty names one of its roster masters; its other gear and crafted gear do not"),
+        new PlannedCase(Credit, Levels.Mechanical, "a specialist faction's tagged gear in its specialty names one of its roster masters; its other gear and crafted gear do not"),
         new PlannedCase(Groups, Levels.Mechanical, "with the group chance at 1, a raid and a trader caravan of a specialist faction each bring one of its masters"),
         new PlannedCase(Cleanup, Levels.Mechanical, "every master, including one spawned and passed back to the world unpinned, is kept by cleanup and survives three cleanup passes"),
         new PlannedCase(Before, Levels.Mechanical, "rosters are fingerprinted and a credited item is left on the map"),
@@ -100,6 +100,8 @@ public sealed class RostersBatch : Batch
                 var maker = MakerRecords.Get(credited).MakerName;
                 c.Observe("credited maker", maker);
                 c.Step(names.Contains(maker), "the faction's gear in its specialty names one of its roster masters");
+                var tags = CompMakerTags.Of(credited)?.Tags;
+                c.Step(tags != null && tags.Any(t => t.SameAs(tradition)), "and it carries the faction's tradition tag");
                 var again = Make(inSpecialty);
                 MakerRecords.Stamp(again, specialist, null, specialist.Name, null, "Unnamed smith");
                 c.Step(names.Contains(MakerRecords.Get(again).MakerName), "and so does a second item");

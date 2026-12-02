@@ -137,7 +137,7 @@ public sealed partial class MakersMarkWorld
 [StaticConstructorOnStartup]
 public static class MasterRoster
 {
-    /// <summary>Where crediting runs among the stamp contributors.</summary>
+    /// <summary>Where crediting runs among the stamp contributors: before <see cref="GearTagger.Order"/>.</summary>
     public const int CreditOrder = 20;
 
     /// <summary>The chance a raid, caravan or other pawn group of the faction brings one of its free masters.</summary>
