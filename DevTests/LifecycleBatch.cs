@@ -133,11 +133,12 @@ public sealed class LifecycleBatch : Batch
             GenGuest.PrisonerRelease(captive);
             world.MaintainRosters();
             c.Observe("after release", Roster(data));
-            c.Step(!captive.IsPrisoner && world.RosterEntryOf(captive)?.held == false, "released, the master works for the faction again");
+            c.Step(captive.guest.Released && world.RosterEntryOf(captive)?.held == false, "released, the master works for the faction again");
             c.Step(data.ActiveCount == cap && data.Vacancies.Count == 0, "and the vacancy is cancelled");
-            // Leaving the map, as a released prisoner does.
-            captive.DeSpawn();
-            Find.WorldPawns.PassToWorld(captive);
+            // Walking off the map, as a released prisoner does, ends their prisoner status.
+            captive.ExitMap(false, Rot4.Invalid);
+            world.MaintainRosters();
+            c.Step(!captive.IsPrisoner && captive.IsWorldPawn() && world.RosterEntryOf(captive)?.held == false && data.ActiveCount == cap, "after leaving the map they are a free master in the world");
             var kept = Find.WorldPawns.gc.AccumulatePawnGCDataImmediate();
             c.Step(kept.TryGetValue(captive, out var reason) && reason == Patch_WorldPawnGC_GetCriticalPawnReason.Reason, "back in the world, cleanup keeps them as a roster master");
             c.Conclude();
@@ -207,11 +208,16 @@ public sealed class LifecycleBatch : Batch
 
         {
             var c = ctx.Begin(Defeated);
-            var faction = Find.FactionManager.AllFactionsListForReading.First(f => f.loadID.ToString() == ctx.Recall("faction"));
+            // The faction holding a prisoner master over the save, and one whose masters are free to be credited.
+            var heldFaction = Find.FactionManager.AllFactionsListForReading.First(f => f.loadID.ToString() == ctx.Recall("faction"));
+            var faction = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => f != heldFaction && world.Get(f)?.ActiveCount > 0)
+                ?? heldFaction;
             var data = world.Get(faction);
+            var heldData = world.Get(heldFaction);
             var tradition = data.specialty;
-            var former = data.Masters.Select(m => m.pawn).ToList();
-            var names = former.Select(p => p.Name.ToStringFull).ToList();
+            var names = data.Masters.Where(m => m.Active).Select(m => m.pawn.Name.ToStringFull).ToList();
+            var former = data.Masters.Concat(heldData.Masters).Select(m => m.pawn).Distinct().ToList();
+            c.Observe("held faction", heldFaction.Name + ": " + Roster(heldData));
             var inSpecialty = GearClassifier.DefsIn(tradition.category).FirstOrDefault(tradition.AppliesTo);
             if (!Kit.Require(ctx, Defeated, (inSpecialty != null, "the specialty has an item at the faction's tech level"))) yield break;
             var item = Make(inSpecialty);
@@ -223,9 +229,11 @@ public sealed class LifecycleBatch : Batch
             c.Step(names.Contains(maker), "before the defeat, the item names one of its masters");
 
             faction.defeated = true;
+            heldFaction.defeated = true;
             world.MaintainRosters();
             c.Step(world.MastersOf(faction).Count == 0 && data.Vacancies.Count == 0, "the defeated faction has no roster and no replacement pending");
-            c.Step(former.All(p => !world.IsRosterMaster(p)), "its masters are no longer roster masters");
+            c.Step(world.MastersOf(heldFaction).Count == 0 && heldData.Vacancies.Count == 0, "nor has a defeated faction whose master was held prisoner");
+            c.Step(former.All(p => !world.IsRosterMaster(p)), "their masters, free or held, are no longer roster masters");
             var kept = Find.WorldPawns.gc.AccumulatePawnGCDataImmediate();
             c.Step(former.All(p => !kept.TryGetValue(p, out var r) || r != Patch_WorldPawnGC_GetCriticalPawnReason.Reason), "and cleanup no longer keeps them as roster masters");
             var fresh = Make(inSpecialty);

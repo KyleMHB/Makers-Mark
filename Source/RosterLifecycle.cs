@@ -100,7 +100,8 @@ public sealed partial class MakersMarkWorld
         var p = master.pawn;
         if (p == null || p.Dead || p.Discarded || p.Destroyed) MasterLeft(p, RosterLeaveReason.Died);
         else if (p.Faction != faction) MasterLeft(p, RosterLeaveReason.Joined);
-        else if (p.IsPrisoner) MasterLeft(p, RosterLeaveReason.Prisoner);
+        // A released prisoner stays a prisoner until they walk off the map, but is already on their way home.
+        else if (p.IsPrisoner && !p.guest.Released) MasterLeft(p, RosterLeaveReason.Prisoner);
         else if (master.held) MasterReturned(data, master);
     }
 
