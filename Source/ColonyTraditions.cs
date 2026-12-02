@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using MakerRecord;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+
+namespace MakersMark;
+
+/// <summary>
+/// The traditions the colony has learned. There is no limit, and each is a copy of the tradition as it was, so it stays after
+/// the master who taught it leaves or the faction is destroyed. Later features that teach a tradition (licenses, quest rewards)
+/// call <see cref="Learn"/>; features that spend one (reforging) read <see cref="Known"/> and <see cref="KnownFor"/>.
+/// Also holds how far each prisoner master's tradition has been learned.
+/// </summary>
+public sealed class ColonyTraditions : WorldComponent
+{
+    private List<Tradition> known = new List<Tradition>();
+    private List<LearnProgress> progress = new List<LearnProgress>();
+
+    public ColonyTraditions(World world) : base(world) { }
+
+    /// <summary>The current world's colony traditions, or null outside a game.</summary>
+    public static ColonyTraditions Current => Find.World?.GetComponent<ColonyTraditions>();
+
+    /// <summary>Every tradition the colony knows, in the order they were learned.</summary>
+    public IReadOnlyList<Tradition> Known => known;
+
+    /// <summary>True when the colony knows the same faction's craft in the same category (the trait is not compared).</summary>
+    public bool Knows(Tradition tradition) => tradition != null && known.Any(k => k.SameAs(tradition));
+
+    /// <summary>
+    /// Learns a copy of the tradition. Does nothing when the colony already knows it. Returns true when it was new.
+    /// </summary>
+    public bool Learn(Tradition tradition)
+    {
+        if (tradition == null || Knows(tradition)) return false;
+        known.Add(Copy(tradition));
+        if (Verse.Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null)
+            Messages.Message("MakersMark_TraditionLearned".Translate(tradition.factionName, tradition.category.Label(), tradition.Describe()),
+                MessageTypeDefOf.PositiveEvent, historical: false);
+        return true;
+    }
+
+    /// <summary>The known traditions that may go on an item of this def: right category, at or below the faction's tech level, strongest first.</summary>
+    public List<Tradition> KnownFor(ThingDef def) =>
+        known.Where(t => t.AppliesTo(def)).OrderByDescending(t => t.percent).ToList();
+
+    /// <summary>True when the pawn is a colonist master: the master trait, in the player's colony. Only they craft with faction tags.</summary>
+    public static bool IsColonyMaster(Pawn pawn) =>
+        pawn != null && pawn.Faction == Faction.OfPlayer && pawn.story?.traits != null
+        && MakersMarkTraitDefOf.MakersMark_MasterCraftsman != null && pawn.story.traits.HasTrait(MakersMarkTraitDefOf.MakersMark_MasterCraftsman);
+
+    /// <summary>How many sessions of talk a warden needs to learn a captured master's tradition: a few days at two a day.</summary>
+    public static int SessionsNeeded = 6;
+
+    /// <summary>The prisoner's tradition as a captured master, or null when the pawn is not a roster master.</summary>
+    public static Tradition TraditionOf(Pawn prisoner) => MakersMarkWorld.Current?.RosterEntryOf(prisoner)?.tradition;
+
+    public int SessionsDone(Pawn prisoner) => progress.Find(p => p.pawn == prisoner)?.sessions ?? 0;
+
+    /// <summary>
+    /// Counts one finished talking session with the captured master. On the last session the colony learns their tradition and
+    /// true is returned.
+    /// </summary>
+    public bool AddSession(Pawn prisoner)
+    {
+        var tradition = TraditionOf(prisoner);
+        if (tradition == null) return false;
+        var entry = progress.Find(p => p.pawn == prisoner);
+        if (entry == null) progress.Add(entry = new LearnProgress { pawn = prisoner });
+        entry.sessions++;
+        if (entry.sessions < SessionsNeeded) return false;
+        progress.Remove(entry);
+        Learn(tradition);
+        return true;
+    }
+
+    private static Tradition Copy(Tradition t) => new Tradition
+    {
+        factionLoadId = t.factionLoadId, factionName = t.factionName, category = t.category,
+        bonusDefName = t.bonusDefName, percent = t.percent, techLevel = t.techLevel,
+    };
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Collections.Look(ref known, "makersMarkKnownTraditions", LookMode.Deep);
+        Scribe_Collections.Look(ref progress, "makersMarkLearnProgress", LookMode.Deep);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            known ??= new List<Tradition>();
+            progress ??= new List<LearnProgress>();
+            progress.RemoveAll(p => p?.pawn == null || p.pawn.Discarded);
+        }
+    }
+
+    private sealed class LearnProgress : IExposable
+    {
+        public Pawn pawn;
+        public int sessions;
+
+        public void ExposeData()
+        {
+            Scribe_References.Look(ref pawn, "makersMarkPawn");
+            Scribe_Values.Look(ref sessions, "makersMarkSessions");
+        }
+    }
+}
+
+/// <summary>A master who joins the colony by any route (recruited prisoner, quest joiner, trade) teaches their tradition at once.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.SetFaction), new[] { typeof(Faction), typeof(Pawn) })]
+public static class Patch_Pawn_SetFaction_LearnFromMaster
+{
+    // A prefix: by the postfix the pawn has left the faction and the roster maintenance may already have dropped them.
+    public static void Prefix(Pawn __instance, Faction newFaction)
+    {
+        if (newFaction == null || !newFaction.IsPlayer || __instance.Faction == newFaction) return;
+        var tradition = ColonyTraditions.TraditionOf(__instance);
+        if (tradition != null) ColonyTraditions.Current?.Learn(tradition);
+    }
+}
+
+/// <summary>
+/// Puts the colony's known traditions on gear a colony master crafts. Tradition tags go on at the stamp, which happens before
+/// the item's quality is set; how many fit is the tag comp's business.
+/// </summary>
+[StaticConstructorOnStartup]
+public static class MasterCrafting
+{
+    /// <summary>Where it runs among the stamp contributors: after crediting (20), before the faction tagger (100).</summary>
+    public const int Order = 60;
+
+    static MasterCrafting()
+    {
+        MakerStampHook.Add(Contribute, Order);
+    }
+
+    private static void Contribute(MakerStamp stamp)
+    {
+        var thing = stamp.Thing;
+        if (thing == null || !ColonyTraditions.IsColonyMaster(stamp.Crafter)) return;
+        var colony = ColonyTraditions.Current;
+        var tags = CompMakerTags.Of(thing);
+        if (colony == null || tags == null) return;
+        // Strongest first, so when the item has fewer slots than there are traditions the best ones are kept.
+        foreach (var tradition in colony.KnownFor(thing.def)) tags.AddBeforeQuality(tradition);
+    }
+}

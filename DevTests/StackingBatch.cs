@@ -18,7 +18,7 @@ public sealed class StackingBatch : Batch
     // Budget for perf.tagged-colony-stats: one full recalculation, in ms, of every tag-affected stat for 30 pawns each carrying
     // 4-tag gear, over and above the same pass on untagged twins. A real tick recalculates a small part of this.
     public const string Perf = "perf.tagged-colony-stats";
-    private const double PerfBudgetMs = 2.0;
+    private const double PerfBudgetMs = 0.5;
 
     public override string Id => "makersmark-stacking";
     public override int SegmentCount => 1;
@@ -63,6 +63,21 @@ public sealed class StackingBatch : Batch
             c.Step(MakerRecords.Get(legendary)?.FactionName == Faction.OfPlayer.Name, "the colony's craft carries the colony's mark");
             c.Step(comp2.Tags.Count == 0 && comp2.FreeSlots == 4, "the mark takes no slot: a Legendary craft still has all 4 free");
 
+            // A crafting step adds every known tradition at the stamp, before quality is set; setting the quality keeps the first ones
+            // that fit.
+            int trimWrong = 0;
+            foreach (var kv in expected)
+            {
+                var crafted = ThingMaker.MakeThing(sword, GenStuff.DefaultStuffFor(sword));
+                var cc = CompMakerTags.Of(crafted);
+                for (int i = 0; i < 4; i++) cc.AddBeforeQuality(Fake(i, GearCategory.Blade, "MakersMark_Blade_Damage", 10 + i));
+                crafted.TryGetComp<CompQuality>().SetQuality(kv.Key, ArtGenerationContext.Colony);
+                bool kept = cc.Tags.Count == kv.Value && cc.Tags.Select((t, i) => t.factionLoadId == 900000 + i).All(b => b);
+                c.Note($"crafted {kv.Key}: stamped 4, holds {cc.Tags.Count}, first ones kept {kept}");
+                if (!kept) trimWrong++;
+            }
+            c.Step(trimWrong == 0, "tags added before the quality is set are trimmed to the quality's slots, keeping the earliest");
+
             // A full item: overwrite replaces a filled slot, and refuses a tradition it already holds.
             var full = MakeAt(sword, QualityCategory.Normal);
             var fc = CompMakerTags.Of(full);
@@ -89,7 +104,13 @@ public sealed class StackingBatch : Batch
             CompMakerTags.Of(both).Add(penetration);
             c.Observe("damage", both.GetStatValue(StatDefOf.MeleeWeapon_DamageMultiplier)).Observe("penetration", both.GetStatValue(AveragePenetration));
             c.Step(Close(both.GetStatValue(StatDefOf.MeleeWeapon_DamageMultiplier), baseDamage * 1.12f), "the damage tag applies in full beside a penetration tag");
-            c.Step(Close(both.GetStatValue(AveragePenetration), basePen * 1.15f), "the penetration tag applies in full beside a damage tag");
+            // The game scales a weapon's armour penetration by its damage multiplier, so the reference is the penetration of the same
+            // sword with the damage tag alone.
+            var damageOnly = MakeAt(sword, QualityCategory.Legendary);
+            CompMakerTags.Of(damageOnly).Add(damage);
+            float penWithDamage = damageOnly.GetStatValue(AveragePenetration);
+            c.Observe("penetrationBase", basePen).Observe("penetrationWithDamageTag", penWithDamage);
+            c.Step(Close(both.GetStatValue(AveragePenetration), penWithDamage * 1.15f), "the penetration tag applies in full beside a damage tag");
             c.Step(CompMakerTags.Of(both).ShareOf(0) == 1f && CompMakerTags.Of(both).ShareOf(1) == 1f, "neither tag is reduced");
 
             // Two on one stat: the stronger counts in full, the other at half, in either order.
@@ -108,7 +129,10 @@ public sealed class StackingBatch : Batch
             comp.Add(damage);
             comp.Add(penetration);
             c.Step(comp.ShareOf(0) == 0.5f && comp.ShareOf(1) == 1f && comp.ShareOf(2) == 1f, "the weaker damage tag counts 50%, the stronger damage tag and the penetration tag count 100%");
-            c.Step(Close(stacked.GetStatValue(AveragePenetration), basePen * 1.15f), "a repeat on one stat leaves the other stat's tag in full");
+            var damagePair = MakeAt(sword, QualityCategory.Legendary);
+            CompMakerTags.Of(damagePair).Add(damage2);
+            CompMakerTags.Of(damagePair).Add(damage);
+            c.Step(Close(stacked.GetStatValue(AveragePenetration), damagePair.GetStatValue(AveragePenetration) * 1.15f), "a repeat on one stat leaves the other stat's tag in full");
 
             var entries = stacked.SpecialDisplayStats().Where(e => e.LabelCap.ToString() == "Tradition tag").ToList();
             c.Observe("cardValues", string.Join(" | ", entries.Select(e => e.ValueString)));
@@ -182,7 +206,6 @@ public sealed class StackingBatch : Batch
                     .Observe("situation", "one full pass of every tag-affected stat for 30 pawns each carrying 4-tag gear");
                 c.Expect("addedMs", $"< {PerfBudgetMs}");
                 c.Check(added < PerfBudgetMs, $"tags add {added:F3} ms to a full pass, over the {PerfBudgetMs} ms budget");
-                c.Conclude();
             }
             finally
             {

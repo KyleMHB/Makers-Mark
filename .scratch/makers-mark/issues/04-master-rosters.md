@@ -1,6 +1,6 @@
 # 04: Master rosters
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** Maker Record 03, 01
 

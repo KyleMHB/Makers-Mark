@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using Verse;
 
@@ -91,6 +92,27 @@ public class CompMakerTags : ThingComp
         return true;
     }
 
+    /// <summary>
+    /// Adds a tradition at stamping time, before the item's quality is set, so it ignores the slot count: that cannot be known yet.
+    /// Add the traditions strongest first. <see cref="QualityChanged"/> trims the item to its slots once the quality is set, keeping
+    /// the earliest. Returns true when a tag was added.
+    /// </summary>
+    public bool AddBeforeQuality(Tradition tradition)
+    {
+        if (tradition == null || Has(tradition)) return false;
+        tags.Add(Copy(tradition));
+        resolved = null;
+        return true;
+    }
+
+    /// <summary>Called when the item's quality is set: drops the tags beyond its slots, latest first, and refreshes the cached stats.</summary>
+    public void QualityChanged()
+    {
+        int capacity = SlotCapacity;
+        if (tags.Count > capacity) tags.RemoveRange(capacity, tags.Count - capacity);
+        resolved = null;
+    }
+
     private static Tradition Copy(Tradition tradition) => new Tradition
     {
         factionLoadId = tradition.factionLoadId,
@@ -135,7 +157,8 @@ public class CompMakerTags : ThingComp
     {
         if (resolved != null) return resolved;
         var list = new List<Resolved>(tags.Count);
-        foreach (var tag in tags)
+        // Only the tags that fit the item's slots count, whatever a crafting step has added so far.
+        foreach (var tag in tags.Take(SlotCapacity))
         {
             var bonus = tag.Bonus;
             if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.percent) });
@@ -178,7 +201,7 @@ public class CompMakerTags : ThingComp
     {
         // Under Maker Record's maker lines (4900 and up), in the same category.
         int priority = 4899;
-        for (int i = 0; i < tags.Count; i++)
+        for (int i = 0; i < Math.Min(tags.Count, SlotCapacity); i++)
         {
             var tag = tags[i];
             float share = ShareOf(i);
@@ -195,6 +218,13 @@ public class CompMakerTags : ThingComp
             yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagLabel".Translate(), value, description, priority--);
         }
     }
+}
+
+/// <summary>An item's quality sets its slots, so a change of quality trims the tags a crafting step added before it was known.</summary>
+[HarmonyPatch(typeof(CompQuality), nameof(CompQuality.SetQuality))]
+public static class Patch_CompQuality_SetQuality
+{
+    public static void Postfix(CompQuality __instance) => __instance.parent.GetComp<CompMakerTags>()?.QualityChanged();
 }
 
 /// <summary>Puts the tag comp on every weapon and piece of apparel that can take a tag, at startup.</summary>

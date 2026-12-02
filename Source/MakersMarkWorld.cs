@@ -59,10 +59,16 @@ public sealed partial class MakersMarkWorld : WorldComponent
     public override void WorldComponentTick()
     {
         // Once, for the factions the world made. Factions added later roll on their first lookup.
-        if (swept) return;
-        swept = true;
-        foreach (var faction in Find.FactionManager.AllFactionsListForReading) Get(faction);
+        if (!swept)
+        {
+            swept = true;
+            foreach (var faction in Find.FactionManager.AllFactionsListForReading) Get(faction);
+        }
+        TickRoster();
     }
+
+    /// <summary>Hook for the master roster (ticket 04): builds and tidies rosters.</summary>
+    partial void TickRoster();
 
     public override void ExposeData()
     {
