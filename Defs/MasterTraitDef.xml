@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The master craftsman trait. Masters are only spawned, onto a specialist faction's roster: commonality 0 keeps the trait
+       out of random rolls, so no pawn gains it any other way. -->
+  <TraitDef>
+    <defName>MakersMark_MasterCraftsman</defName>
+    <commonality>0</commonality>
+    <forcedPassions>
+      <li>Crafting</li>
+    </forcedPassions>
+    <degreeDatas>
+      <li>
+        <label>master craftsman</label>
+        <description>[PAWN_nameDef] is a master of [PAWN_possessive] people's craft. Gear from [PAWN_possessive] faction's workshops carries [PAWN_possessive] name.</description>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+</Defs>
