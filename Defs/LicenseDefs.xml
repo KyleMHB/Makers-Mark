@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- A license teaches the colony one faction's tradition. Its label and details come from the tradition it holds. It is used
+       (Use license) rather than consumed by the trade: destroying a thing while it is bought breaks the trade.
+       questRewardChance: the chance a quest reward from a specialist faction also holds that faction's license (rare).
+       The trader's chance is on its stock generator, in Patches/LicenseStock.xml. -->
+  <ThingDef>
+    <defName>MakersMark_License</defName>
+    <label>craft license</label>
+    <description>A sealed document in a faction's name that teaches its craft tradition to whoever reads it. Using it teaches the colony the tradition; a colony master can then work it into the gear they make. It is used up on reading.</description>
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <graphicData>
+      <texPath>Things/Item/MakersMark_License</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <useHitPoints>true</useHitPoints>
+    <selectable>true</selectable>
+    <altitudeLayer>Item</altitudeLayer>
+    <alwaysHaulable>true</alwaysHaulable>
+    <drawGUIOverlay>false</drawGUIOverlay>
+    <stackLimit>1</stackLimit>
+    <tradeability>Buyable</tradeability>
+    <thingCategories>
+      <li>Items</li>
+    </thingCategories>
+    <statBases>
+      <MarketValue>600</MarketValue>
+      <MaxHitPoints>40</MaxHitPoints>
+      <Mass>0.1</Mass>
+      <Flammability>1</Flammability>
+      <DeteriorationRate>1</DeteriorationRate>
+    </statBases>
+    <comps>
+      <li Class="MakersMark.CompProperties_License">
+        <questRewardChance>0.04</questRewardChance>
+      </li>
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>Use {0_label}</useLabel>
+        <useDuration>300</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_UseEffect">
+        <compClass>MakersMark.CompUseEffect_LearnTradition</compClass>
+      </li>
+      <li Class="CompProperties_UseEffectDestroySelf" />
+    </comps>
+  </ThingDef>
+</Defs>

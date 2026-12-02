@@ -6,7 +6,7 @@
   "devBuild": "work/devtests/MakersMark.DevTests.dll",
   "devProject": "DevTests/MakersMark.DevTests.csproj",
   "evidenceFolder": "MakersMarkTests",
-  "runtimeFolders": ["About", "1.6", "1.7", "Languages", "Defs", "Patches"],
+  "runtimeFolders": ["About", "1.6", "1.7", "Languages", "Defs", "Patches", "Textures"],
   "runtimeFiles": ["LoadFolders.xml", "LICENSE"],
   "modSets": {
     "default": ["brrainz.harmony", "ludeon.rimworld", "kylemhb.makerrecord", "kylemhb.makersmark"],
@@ -16,6 +16,7 @@
   "batchModSets": {
     "makersmark-specialties": "dlcs",
     "makersmark-tags": "dlcs",
-    "makersmark-traditions": "dlcs"
+    "makersmark-traditions": "dlcs",
+    "makersmark-licenses": "dlcs"
   }
 }
