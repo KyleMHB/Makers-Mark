@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using Verse;
 
@@ -11,8 +13,9 @@ public class CompProperties_MakerTags : CompProperties
 }
 
 /// <summary>
-/// The faction tradition tags an item carries, as a list so later features can hold several. A tag is a copy of the tradition
-/// the item was made under, so it keeps working after the faction is gone. The tags change the item's stats through
+/// The faction tradition tags an item carries. A tag is a copy of the tradition the item was made under, so it keeps working
+/// after the faction is gone. The item's quality sets how many tags it holds (<see cref="SlotCapacity"/>). Tags on different
+/// stats apply in full; repeats on one stat shrink (100%, 50%, 25%). The tags change the item's stats through
 /// <see cref="StatPart_MakerTag"/> and, for melee armour penetration, <see cref="Patch_VerbProperties_AdjustedArmorPenetration"/>.
 /// </summary>
 public class CompMakerTags : ThingComp
@@ -22,34 +25,111 @@ public class CompMakerTags : ThingComp
     // The tags' traits resolved once: stats are asked for far more often than tags change.
     private struct Resolved
     {
+        public Tradition Source;
         public CraftBonusDef Bonus;
+        /// <summary>The factor the tag puts on its stat after diminishing returns.</summary>
         public float Factor;
+        /// <summary>How much of the tag's strength counts: 1 for the first tag on a stat, then 0.5, 0.25.</summary>
+        public float Share;
     }
     private List<Resolved> resolved;
 
     public IReadOnlyList<Tradition> Tags => tags;
 
+    /// <summary>How many tags an item of this quality can hold. The colony's own origin mark is separate and takes no slot.</summary>
+    public static int SlotsFor(QualityCategory quality)
+    {
+        switch (quality)
+        {
+            case QualityCategory.Legendary: return 4;
+            case QualityCategory.Masterwork: return 3;
+            case QualityCategory.Good:
+            case QualityCategory.Excellent: return 2;
+            default: return 1;
+        }
+    }
+
+    /// <summary>The strength of a tag at <paramref name="rank"/> among the item's tags on one stat (0 is the strongest): 100%, 50%, 25%.</summary>
+    public static float ShareAt(int rank) => 1f / (1 << Math.Min(rank, 30));
+
+    /// <summary>How many tags this item can hold, set by its quality.</summary>
+    public int SlotCapacity => parent.TryGetQuality(out var quality) ? SlotsFor(quality) : 1;
+
+    public int FreeSlots => Math.Max(0, SlotCapacity - tags.Count);
+
+    public bool HasFreeSlot => tags.Count < SlotCapacity;
+
+    /// <summary>True when the item already carries a tag of this faction and category.</summary>
+    public bool Has(Tradition tradition) => tradition != null && tags.Any(t => t.SameAs(tradition));
+
     /// <summary>The item's tag comp, or null when the item cannot take tags (no quality, a unique or persona weapon, not gear).</summary>
     public static CompMakerTags Of(Thing thing) => (thing as ThingWithComps)?.GetComp<CompMakerTags>();
 
     /// <summary>
-    /// Adds a copy of the tradition as a tag. Does nothing when the item already carries a tag of the same faction and
-    /// category. Returns true when a tag was added.
+    /// Fills a free slot with a copy of the tradition. Does nothing, and returns false, when the item has no free slot or
+    /// already carries a tag of the same faction and category (a second copy would only be a weaker repeat).
     /// </summary>
     public bool Add(Tradition tradition)
     {
-        if (tradition == null || tags.Any(t => t.SameAs(tradition))) return false;
-        tags.Add(new Tradition
-        {
-            factionLoadId = tradition.factionLoadId,
-            factionName = tradition.factionName,
-            category = tradition.category,
-            bonusDefName = tradition.bonusDefName,
-            percent = tradition.percent,
-            techLevel = tradition.techLevel,
-        });
+        if (tradition == null || !HasFreeSlot || Has(tradition)) return false;
+        tags.Add(Copy(tradition));
         resolved = null;
         return true;
+    }
+
+    /// <summary>
+    /// Replaces the tag in the filled slot <paramref name="slot"/> (0-based, in the order the tags were added) with a copy of
+    /// the tradition. Returns false when the slot is not filled, or when another slot already holds a tag of the same faction
+    /// and category.
+    /// </summary>
+    public bool Overwrite(int slot, Tradition tradition)
+    {
+        if (tradition == null || slot < 0 || slot >= tags.Count) return false;
+        for (int i = 0; i < tags.Count; i++)
+            if (i != slot && tags[i].SameAs(tradition)) return false;
+        tags[slot] = Copy(tradition);
+        resolved = null;
+        return true;
+    }
+
+    /// <summary>
+    /// Adds a tradition at stamping time, before the item's quality is set, so it ignores the slot count: that cannot be known yet.
+    /// Add the traditions strongest first. <see cref="QualityChanged"/> trims the item to its slots once the quality is set, keeping
+    /// the earliest. Returns true when a tag was added.
+    /// </summary>
+    public bool AddBeforeQuality(Tradition tradition)
+    {
+        if (tradition == null || Has(tradition)) return false;
+        tags.Add(Copy(tradition));
+        resolved = null;
+        return true;
+    }
+
+    /// <summary>Called when the item's quality is set: drops the tags beyond its slots, latest first, and refreshes the cached stats.</summary>
+    public void QualityChanged()
+    {
+        int capacity = SlotCapacity;
+        if (tags.Count > capacity) tags.RemoveRange(capacity, tags.Count - capacity);
+        resolved = null;
+    }
+
+    private static Tradition Copy(Tradition tradition) => new Tradition
+    {
+        factionLoadId = tradition.factionLoadId,
+        factionName = tradition.factionName,
+        category = tradition.category,
+        bonusDefName = tradition.bonusDefName,
+        percent = tradition.percent,
+        techLevel = tradition.techLevel,
+    };
+
+    /// <summary>The share of the tag in <paramref name="slot"/> that counts (1, 0.5, 0.25): below 1 when the item has a stronger tag on the same stat.</summary>
+    public float ShareOf(int slot)
+    {
+        if (slot < 0 || slot >= tags.Count) return 1f;
+        foreach (var r in Resolve())
+            if (r.Source == tags[slot]) return r.Share;
+        return 1f;
     }
 
     /// <summary>
@@ -77,13 +157,34 @@ public class CompMakerTags : ThingComp
     {
         if (resolved != null) return resolved;
         var list = new List<Resolved>(tags.Count);
-        foreach (var tag in tags)
+        // Only the tags that fit the item's slots count, whatever a crafting step has added so far.
+        foreach (var tag in tags.Take(SlotCapacity))
         {
             var bonus = tag.Bonus;
-            if (bonus != null) list.Add(new Resolved { Bonus = bonus, Factor = bonus.FactorAt(tag.percent) });
+            if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.percent) });
+        }
+        // Tags on different stats stack in full. Repeats on one stat shrink: the strongest counts in full, the next at half,
+        // then a quarter, so the order the tags were added in does not change the result.
+        for (int i = 0; i < list.Count; i++)
+        {
+            int rank = 0;
+            float mine = Math.Abs(list[i].Factor - 1f);
+            for (int j = 0; j < list.Count; j++)
+            {
+                if (j == i || !SameStat(list[i].Bonus, list[j].Bonus)) continue;
+                float other = Math.Abs(list[j].Factor - 1f);
+                if (other > mine || (other == mine && j < i)) rank++;
+            }
+            if (rank == 0) continue;
+            var r = list[i];
+            r.Share = ShareAt(rank);
+            r.Factor = 1f + (r.Factor - 1f) * r.Share;
+            list[i] = r;
         }
         return resolved = list;
     }
+
+    private static bool SameStat(CraftBonusDef a, CraftBonusDef b) => a.kind == b.kind && a.stat == b.stat && a.wearer == b.wearer;
 
     public override void PostExposeData()
     {
@@ -100,13 +201,30 @@ public class CompMakerTags : ThingComp
     {
         // Under Maker Record's maker lines (4900 and up), in the same category.
         int priority = 4899;
-        foreach (var tag in tags)
+        for (int i = 0; i < Math.Min(tags.Count, SlotCapacity); i++)
         {
-            yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagLabel".Translate(),
-                "MakersMark_TagValue".Translate(tag.factionName, tag.category.Label(), tag.Describe()).Resolve(),
-                "MakersMark_TagDesc".Translate(tag.factionName), priority--);
+            var tag = tags[i];
+            float share = ShareOf(i);
+            string value = "MakersMark_TagValue".Translate(tag.factionName, tag.category.Label(), tag.Describe()).Resolve();
+            string description = "MakersMark_TagDesc".Translate(tag.factionName).Resolve();
+            if (share < 1f)
+            {
+                string percent = (share * 100f).ToString("0.#") + "%";
+                value += " " + "MakersMark_TagShare".Translate(percent).Resolve();
+                description += "\n\n" + "MakersMark_TagShareDesc".Translate(percent).Resolve();
+            }
+            if (i == 0)
+                description += "\n\n" + "MakersMark_TagSlotsDesc".Translate(tags.Count, SlotCapacity).Resolve();
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagLabel".Translate(), value, description, priority--);
         }
     }
+}
+
+/// <summary>An item's quality sets its slots, so a change of quality trims the tags a crafting step added before it was known.</summary>
+[HarmonyPatch(typeof(CompQuality), nameof(CompQuality.SetQuality))]
+public static class Patch_CompQuality_SetQuality
+{
+    public static void Postfix(CompQuality __instance) => __instance.parent.GetComp<CompMakerTags>()?.QualityChanged();
 }
 
 /// <summary>Puts the tag comp on every weapon and piece of apparel that can take a tag, at startup.</summary>

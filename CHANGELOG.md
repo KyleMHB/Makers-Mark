@@ -15,3 +15,4 @@
 - When a master dies, joins another faction or is taken prisoner, their faction trains a replacement about a year later, up to its usual number. A released master goes back to their faction's roster.
 - A defeated faction keeps no masters. World-pawn cleanup no longer keeps its former masters, and items that name them keep their maker and tags.
 - A faction added during play gets its specialty and masters right away.
+- A specialist faction's traders sometimes sell a craft license (6% of stock generations by default), and its quest rewards sometimes include one (4%). Using the license teaches the colony that faction's tradition, with or without a master in the colony. A license for a tradition the colony already knows is never offered. Both rates are set in XML.

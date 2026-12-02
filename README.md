@@ -30,6 +30,10 @@ Gear sorts automatically. If an item lands in the wrong category, add `MakersMar
 
 A specialist faction rolls one `MakersMark.CraftBonusDef` that lists its category. See `Defs/CraftBonusDefs.xml`. A trait changes one stat by 10-15%.
 
+### Licenses
+
+A craft license teaches the colony one faction's tradition when used. Specialist factions' traders offer it through `MakersMark.StockGenerator_License`, added to every trader kind by `Patches/LicenseStock.xml`; its `chance` is the share of stock generations that include one. The chance that a quest reward from a specialist faction includes a license is `questRewardChance` on the license def (`Defs/LicenseDefs.xml`). To sell something else from specialist traders, subclass `StockGenerator_Specialist`.
+
 ### Modded factions
 
 A faction specialises if it is humanlike, is not hidden or temporary, and declares a tech level.

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Every trader kind that has stock generators may offer its faction's license. Orbital traders belong to no faction and
+       never do. chance: how often a stock generation includes one for a faction that has a specialty (rare by default).
+       Raise it to see more licenses; set 0 to turn the trade route off. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef/stockGenerators</xpath>
+    <value>
+      <li Class="MakersMark.StockGenerator_License">
+        <chance>0.06</chance>
+      </li>
+    </value>
+  </Operation>
+</Patch>

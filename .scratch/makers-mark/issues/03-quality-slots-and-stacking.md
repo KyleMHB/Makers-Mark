@@ -1,6 +1,6 @@
 # 03: Quality slots and stacking
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02
 

@@ -1,6 +1,6 @@
 # 07: Licenses and quest rewards
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 06
 
