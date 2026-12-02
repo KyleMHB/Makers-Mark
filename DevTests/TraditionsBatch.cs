@@ -1,0 +1,185 @@
+using System.Collections.Generic;
+using System.Linq;
+using MakerRecord;
+using RimWorld;
+using RimWorldDevTests;
+using Verse;
+
+namespace MakersMark.DevTests;
+
+// Ticket 06: the colony learns traditions from captured masters (a warden's talks) and from masters who join, and only a
+// colony master crafts with them. Known traditions survive a save.
+public sealed class TraditionsBatch : Batch
+{
+    private const string P = "makersmark.traditions.";
+    private const string Canary = P + "canary", Warden = P + "warden-learns-from-captured-master", Recruit = P + "recruited-master-teaches-at-once",
+        Crafting = P + "only-colony-masters-craft-with-traditions", Before = P + "before-save", After = P + "reload-keeps-known-traditions";
+
+    public override string Id => "makersmark-traditions";
+    public override int SegmentCount => 2;
+    public override int MapSize => 50;
+
+    public override IReadOnlyList<PlannedCase> Plan => new[]
+    {
+        new PlannedCase(Canary, Levels.Mechanical, "the learn interaction, work giver, job and talk are loaded, the colony starts knowing nothing, and two specialist factions have masters"),
+        new PlannedCase(Warden, Levels.PlayerWorkflow, "a warden with the interaction on talks to a captured master over separate sessions: the tradition is not known after the first and is known after the last"),
+        new PlannedCase(Recruit, Levels.Mechanical, "a master of another faction who joins the colony teaches their tradition at once, and it stays after they leave the roster"),
+        new PlannedCase(Crafting, Levels.Mechanical, "gear a colony master crafts carries a known tradition in its category; the same gear from a non-master, an unknown tradition or the wrong category does not"),
+        new PlannedCase(Before, Levels.Mechanical, "the known traditions are fingerprinted"),
+        new PlannedCase(After, Levels.Mechanical, "after save and load the colony still knows the same traditions, and the recruited master still crafts with them"),
+    };
+
+    public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
+    {
+        var world = MakersMarkWorld.Current;
+        if (index == 1)
+        {
+            yield return Wait.Ticks(2);
+            var c = ctx.Begin(After);
+            var colony = ColonyTraditions.Current;
+            if (!Kit.Require(ctx, After, (colony != null, "the colony traditions component is on the loaded world"))) yield break;
+            c.Observe("before", ctx.Recall("known")).Observe("after", Fingerprint(colony));
+            c.Step(Fingerprint(colony) == ctx.Recall("known"), "the colony knows the same traditions as before the save");
+            c.Step(colony.Known.All(t => t.Bonus != null), "every known tradition still resolves to its trait");
+            var master = Find.CurrentMap.mapPawns.FreeColonistsSpawned.FirstOrDefault(p => p.thingIDNumber.ToString() == ctx.Recall("master"));
+            if (master == null) c.Note("the recruited master is not on the loaded map");
+            else
+            {
+                var def = GearClassifier.DefsIn(colony.Known[0].category).FirstOrDefault(colony.Known[0].AppliesTo);
+                var item = Make(def);
+                MakerRecords.Stamp(item, Faction.OfPlayer, master, Faction.OfPlayer.Name, null, master.Name.ToStringFull);
+                c.Step(CompMakerTags.Of(item)?.Tags.Any(t => t.SameAs(colony.Known[0])) == true, "the master crafts with a tradition learned before the save");
+            }
+            var unresolved = Log.Messages.Where(m => (m.text ?? "").Contains("Could not resolve reference")).ToList();
+            c.Step(unresolved.Count == 0, "loading logged no unresolved reference");
+            c.Conclude();
+            yield break;
+        }
+
+        yield return Wait.Ticks(2);
+        var colonyNow = ColonyTraditions.Current;
+        List<Faction> specialists = null;
+        {
+            var c = ctx.Begin(Canary);
+            c.Step(colonyNow != null, "the colony traditions component exists");
+            c.Step(MakersMarkLearnDefOf.MakersMark_LearnTradition != null && MakersMarkLearnDefOf.MakersMark_LearnTradition_Job != null
+                && MakersMarkLearnDefOf.MakersMark_LearnTraditionTalk != null, "the interaction, job and talk defs are loaded");
+            c.Step(DefDatabase<WorkGiverDef>.GetNamedSilentFail("MakersMark_LearnTradition") != null, "the work giver is loaded");
+            if (colonyNow == null || world == null) yield break;
+            c.Step(colonyNow.Known.Count == 0, "a new colony knows no tradition");
+            specialists = Find.FactionManager.AllFactionsListForReading.Where(f => world.MastersOf(f).Any(m => m.pawn != null && !m.pawn.Dead)).ToList();
+            c.Observe("specialists with masters", string.Join(", ", specialists.Select(f => f.Name)));
+            c.Step(specialists.Count >= 2, "two specialist factions have masters");
+            if (specialists.Count < 2) yield break;
+            c.Conclude();
+        }
+
+        var captive = world.MastersOf(specialists[0])[0].pawn;
+        var captiveTradition = world.MastersOf(specialists[0])[0].tradition;
+        int needed = ColonyTraditions.SessionsNeeded;
+        ColonyTraditions.SessionsNeeded = 2;
+        {
+            var c = ctx.Begin(Warden);
+            var map = ctx.Map;
+            GenSpawn.Spawn(captive, map.Center + new IntVec3(4, 0, 0), map);
+            captive.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+            captive.guest.ToggleNonExclusiveInteraction(MakersMarkLearnDefOf.MakersMark_LearnTradition, true);
+            var warden = Kit.Worker(ctx, map.Center, WorkTypeDefOf.Warden, SkillDefOf.Social);
+            ctx.Setup($"{captive.LabelShort}, a {specialists[0].Name} master, is a prisoner with Learn tradition switched on; {warden.LabelShort} is the only warden");
+            c.Observe("tradition", captiveTradition.category + " " + captiveTradition.Describe());
+            c.Step(!colonyNow.Knows(captiveTradition), "the tradition is not known before any talk");
+
+            // One session, then past the wait between sessions.
+            for (int t = 0; t < 8 && colonyNow.SessionsDone(captive) < 1; t++) yield return Wait.Ticks(500);
+            c.Observe("sessions after first wait", colonyNow.SessionsDone(captive));
+            c.Step(colonyNow.SessionsDone(captive) == 1, "the warden finished one talking session");
+            c.Step(!colonyNow.Knows(captiveTradition), "the tradition is still not known after one session");
+            captive.mindState.lastAssignedInteractTime = -99999;
+            captive.mindState.interactionsToday = 0;
+            for (int t = 0; t < 16 && !colonyNow.Knows(captiveTradition); t++) yield return Wait.Ticks(500);
+            c.Step(colonyNow.Knows(captiveTradition), "the colony knows the tradition after the last session");
+            c.Step(colonyNow.Known.Any(k => k.SameAs(captiveTradition) && k.percent == captiveTradition.percent), "and the known list shows it with the master's trait size");
+            c.Step(colonyNow.Known.Count == 1, "and nothing else was learned");
+            c.Conclude();
+            // Done with the prisoner: leave the map quiet for the remaining cases.
+            captive.guest.ToggleNonExclusiveInteraction(MakersMarkLearnDefOf.MakersMark_LearnTradition, false);
+            warden.workSettings.SetPriority(WorkTypeDefOf.Warden, 0);
+        }
+        ColonyTraditions.SessionsNeeded = needed;
+
+        var joiner = world.MastersOf(specialists[1])[0].pawn;
+        var joinerEntry = world.MastersOf(specialists[1])[0];
+        var joinerTradition = joinerEntry.tradition;
+        {
+            var c = ctx.Begin(Recruit);
+            GenSpawn.Spawn(joiner, ctx.Map.Center + new IntVec3(-4, 0, 0), ctx.Map);
+            c.Step(!colonyNow.Knows(joinerTradition), "the second faction's tradition is not known before the master joins");
+            joiner.SetFaction(Faction.OfPlayer);
+            c.Step(joiner.Faction == Faction.OfPlayer, "the master is now a colonist");
+            c.Step(colonyNow.Knows(joinerTradition), "their tradition is known at once");
+            c.Step(colonyNow.Known.Count == 2, "and the colony now knows two traditions");
+            // The roster drops them at its next pass; the tradition stays.
+            var data = world.Get(specialists[1]);
+            world.RemoveMaster(data, joiner);
+            c.Step(!world.IsRosterMaster(joiner) && colonyNow.Knows(joinerTradition), "the tradition stays after the master leaves their faction's roster");
+            c.Step(!ReferenceEquals(colonyNow.Known.First(k => k.SameAs(joinerTradition)), joinerTradition), "the colony keeps its own copy");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Crafting);
+            var known = colonyNow.Known[0];
+            var def = GearClassifier.DefsIn(known.category).FirstOrDefault(known.AppliesTo);
+            var otherCategory = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => GearClassifier.TakesTags(d)
+                && colonyNow.Known.All(k => GearClassifier.Classify(d) != k.category));
+            var plain = Kit.Worker(ctx, ctx.Map.Center + new IntVec3(0, 0, 4), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            if (!Kit.Require(ctx, Crafting, (def != null, "a known tradition's category has an item at the faction's tech level"))) yield break;
+            c.Observe("item", def.defName).Observe("tradition", known.category + " " + known.Describe());
+
+            var byMaster = Make(def);
+            MakerRecords.Stamp(byMaster, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
+            var tags = CompMakerTags.Of(byMaster)?.Tags;
+            c.Step(tags != null && tags.Any(t => t.SameAs(known)), "gear the colony master crafts carries the known tradition");
+
+            var byPlain = Make(def);
+            MakerRecords.Stamp(byPlain, Faction.OfPlayer, plain, Faction.OfPlayer.Name, null, plain.Name.ToStringFull);
+            c.Step(CompMakerTags.Of(byPlain)?.Tags.Count == 0, "the same gear from a non-master crafter carries no tag");
+
+            if (otherCategory != null)
+            {
+                var elsewhere = Make(otherCategory);
+                MakerRecords.Stamp(elsewhere, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
+                c.Step(CompMakerTags.Of(elsewhere)?.Tags.Count == 0, "gear in a category the colony knows no tradition for carries no tag from the master");
+            }
+            else c.Note("every tag-taking category has a known tradition in this world");
+
+            // Wrong era: a known tradition never lands on gear above its faction's tech level.
+            var above = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => GearClassifier.TakesTags(d)
+                && GearClassifier.Classify(d) == known.category && !GearClassifier.AtOrBelow(d, known.techLevel));
+            if (above == null) c.Note("no gear in the category sits above the faction's tech level");
+            else
+            {
+                var tooNew = Make(above);
+                MakerRecords.Stamp(tooNew, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
+                c.Step(CompMakerTags.Of(tooNew)?.Tags.Any(t => t.SameAs(known)) != true, "gear above the tradition's era does not take it");
+            }
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Before);
+            var fingerprint = Fingerprint(colonyNow);
+            c.Observe("known", fingerprint);
+            c.Step(colonyNow.Known.Count == 2, "two traditions are known");
+            c.Conclude();
+            ctx.Remember("known", fingerprint);
+            ctx.Remember("master", joiner.thingIDNumber.ToString());
+        }
+        yield return Wait.Reload();
+    }
+
+    private static Thing Make(ThingDef def) => ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
+
+    private static string Fingerprint(ColonyTraditions colony) =>
+        string.Join(";", colony.Known.Select(t => t.factionLoadId + "/" + t.factionName + "/" + t.category + "/" + t.bonusDefName + "/" + t.percent + "/" + t.techLevel));
+}
