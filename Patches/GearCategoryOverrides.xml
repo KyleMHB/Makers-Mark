@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Moves an item to another gear category, overriding the automatic sort. Copy this operation for any item, from this game
+       or another mod, that the sort puts somewhere unexpected. Valid categories: Blade, Blunt, Bow, Pistol, Rifle, Shotgun,
+       Heavy, Armour, Clothing, Headgear, Utility, or None to take the item out of every tradition. -->
+
+  <!-- The stats put the breach axe with the clubs, but it is an axe. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="MeleeWeapon_BreachAxe"]</xpath>
+    <value>
+      <li Class="MakersMark.GearCategoryExtension">
+        <category>Blade</category>
+      </li>
+    </value>
+  </Operation>
+</Patch>

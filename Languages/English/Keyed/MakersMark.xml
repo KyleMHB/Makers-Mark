@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Gear categories a faction can specialise in. -->
+  <MakersMark_Category_Blade>Blade</MakersMark_Category_Blade>
+  <MakersMark_Category_Blunt>Blunt</MakersMark_Category_Blunt>
+  <MakersMark_Category_Bow>Bow</MakersMark_Category_Bow>
+  <MakersMark_Category_Pistol>Pistol</MakersMark_Category_Pistol>
+  <MakersMark_Category_Rifle>Rifle</MakersMark_Category_Rifle>
+  <MakersMark_Category_Shotgun>Shotgun</MakersMark_Category_Shotgun>
+  <MakersMark_Category_Heavy>Heavy</MakersMark_Category_Heavy>
+  <MakersMark_Category_Armour>Armour</MakersMark_Category_Armour>
+  <MakersMark_Category_Clothing>Clothing</MakersMark_Category_Clothing>
+  <MakersMark_Category_Headgear>Headgear</MakersMark_Category_Headgear>
+  <MakersMark_Category_Utility>Utility</MakersMark_Category_Utility>
+  <MakersMark_Category_None>None</MakersMark_Category_None>
+  <!-- A trait: {0} is the signed percentage, such as +12%, and {1} the stat, such as damage. -->
+  <MakersMark_BonusLine>{0} {1}</MakersMark_BonusLine>
+  <!-- A faction's info card. -->
+  <MakersMark_FactionSpecialty>Specialty: {0}</MakersMark_FactionSpecialty>
+  <MakersMark_FactionTrait>Trait: {0}</MakersMark_FactionTrait>
+</LanguageData>
