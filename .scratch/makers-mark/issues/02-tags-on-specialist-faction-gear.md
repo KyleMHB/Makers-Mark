@@ -1,6 +1,6 @@
 # 02: Tags on specialist faction gear
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** Maker Record 02, 01
 
