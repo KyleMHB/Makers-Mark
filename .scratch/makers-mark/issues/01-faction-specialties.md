@@ -1,6 +1,6 @@
 # 01: Faction specialties
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** Maker Record 01
 
