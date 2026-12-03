@@ -24,9 +24,8 @@ public class CompProperties_Seal : CompProperties
     public float questRewardChance = 0.08f;
     public IntRange questRewardCount = new IntRange(1, 2);
 
-    /// <summary>A visiting non-hostile specialist faction leaves seals among its gifts: allies more often than the rest.</summary>
+    /// <summary>A visiting allied specialist faction leaves seals among its gifts.</summary>
     public float giftChanceAlly = 0.35f;
-    public float giftChanceFriendly = 0.12f;
     public IntRange giftCount = new IntRange(1, 2);
 
     /// <summary>A hostile specialist faction's roster master in a raid carries a seal; so does the strongest raider, its leader.</summary>

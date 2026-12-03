@@ -19,11 +19,11 @@ public static class SealSources
     public static bool HasSeals(Faction faction) =>
         faction != null && !faction.IsPlayer && !faction.defeated && MakersMarkWorld.Current?.SpecialtyOf(faction) != null;
 
-    /// <summary>Whether the faction would leave a gift at all, and the chance its gift holds seals.</summary>
+    /// <summary>The chance a gift from the faction holds seals: only an ally, whose goodwill is high, sends them.</summary>
     public static float GiftChance(Faction faction, CompProperties_Seal props)
     {
         if (!HasSeals(faction) || faction.HostileTo(Faction.OfPlayer)) return 0f;
-        return faction.PlayerRelationKind == FactionRelationKind.Ally ? props.giftChanceAlly : props.giftChanceFriendly;
+        return faction.PlayerRelationKind == FactionRelationKind.Ally ? props.giftChanceAlly : 0f;
     }
 
     /// <summary>Adds the faction's seals to the gifts it is about to leave, at the set chance.</summary>
@@ -60,11 +60,14 @@ public static class SealSources
         if (seals != null && !pawn.inventory.innerContainer.TryAdd(seals)) seals.Destroy();
     }
 
-    /// <summary>Leaves seals lying inside a settlement of a specialist faction, for whoever takes the settlement.</summary>
+    /// <summary>
+    /// Leaves seals lying inside a settlement of a specialist faction, for whoever takes the settlement. Only a hostile faction's:
+    /// a settlement is entered as an attack when its faction is hostile, and a friendly one's seals are not there for the taking.
+    /// </summary>
     public static void DropInSettlement(Map map, Faction faction, CellRect rect)
     {
         var props = Props;
-        if (props == null || map == null || !HasSeals(faction) || !Rand.Chance(props.settlementDropChance)) return;
+        if (props == null || map == null || !HasSeals(faction) || !faction.HostileTo(Faction.OfPlayer) || !Rand.Chance(props.settlementDropChance)) return;
         var cells = rect.Cells.Where(c => c.InBounds(map) && c.Standable(map) && c.GetFirstItem(map) == null).ToList();
         var cell = cells.Where(c => c.Roofed(map)).RandomElementWithFallback(cells.RandomElementWithFallback(rect.CenterCell));
         var seals = FactionSeals.Make(faction, props.settlementDropCount.RandomInRange);

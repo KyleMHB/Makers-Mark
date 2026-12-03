@@ -32,15 +32,14 @@
     </statBases>
     <comps>
       <!-- Where seals come from besides trade. Every value is a chance per event (0 turns that source off) or a count range.
-           questReward: a quest from a specialist faction also pays seals. gift: a visiting friendly specialist leaves seals
-           among its gifts, allies more often. hostile carry: a hostile specialist's master, and its strongest raider (the
+           questReward: a quest from a specialist faction also pays seals. gift: a visiting allied specialist leaves seals
+           among its gifts. hostile carry: a hostile specialist's master, and its strongest raider (the
            leader), carry seals in a raid and drop them when they fall; this is how an always-hostile faction's seals are
            reached. settlementDrop: a specialist's settlement the colony attacks has seals lying inside. -->
       <li Class="MakersMark.CompProperties_Seal">
         <questRewardChance>0.08</questRewardChance>
         <questRewardCount>1~2</questRewardCount>
         <giftChanceAlly>0.35</giftChanceAlly>
-        <giftChanceFriendly>0.12</giftChanceFriendly>
         <giftCount>1~2</giftCount>
         <hostileMasterCarryChance>0.6</hostileMasterCarryChance>
         <hostileLeaderCarryChance>0.25</hostileLeaderCarryChance>

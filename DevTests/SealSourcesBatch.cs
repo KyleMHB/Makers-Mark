@@ -8,12 +8,12 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Seals also come from quest rewards, goodwill gifts of friendly and allied specialists, hostile masters and raid
+// Seals also come from quest rewards, goodwill gifts of allied specialists, hostile masters and raid
 // leaders, and attacked settlements; a permanently hostile specialist is reached through the carried and dropped ones.
 public sealed class SealSourcesBatch : Batch
 {
     private const string P = "makersmark.sealsources.";
-    private const string Canary = P + "canary", Reward = P + "quest-reward-can-include-seals", Gift = P + "friendly-and-allied-gifts-can-include-seals",
+    private const string Canary = P + "canary", Reward = P + "quest-reward-can-include-seals", Gift = P + "allied-gifts-can-include-seals",
         Carry = P + "hostile-master-and-leader-carry-seals", Settlement = P + "attacked-settlement-holds-seals", Hostile = P + "permanently-hostile-faction-seals-obtainable";
 
     public override string Id => "makersmark-sealsources";
@@ -24,7 +24,7 @@ public sealed class SealSourcesBatch : Batch
     {
         new PlannedCase(Canary, Levels.Mechanical, "the four hooks are patched in and the rates are in XML, rare by default"),
         new PlannedCase(Reward, Levels.Mechanical, "a quest reward from a specialist faction holds its seals at the set chance, never for another giver, a disallowed quest or chance 0"),
-        new PlannedCase(Gift, Levels.Mechanical, "a friendly or allied specialist's gifts hold its seals at the set chance, allies more often; a hostile faction's and a plain faction's do not"),
+        new PlannedCase(Gift, Levels.Mechanical, "an allied specialist's gifts hold its seals at the set chance; a friendly non-ally's, a hostile faction's and a plain faction's do not"),
         new PlannedCase(Carry, Levels.Mechanical, "a hostile specialist's raid has its master and its strongest raider carrying its seal, which drops when they die; a friendly raid carries none"),
         new PlannedCase(Settlement, Levels.Mechanical, "an attacked specialist settlement gets seals of its faction inside its rect at the set chance, none at chance 0"),
         new PlannedCase(Hostile, Levels.Mechanical, "a permanently hostile specialist cannot trade, yet its carried and dropped seals exist"),
@@ -39,7 +39,7 @@ public sealed class SealSourcesBatch : Batch
         var sealDef = MakersMarkSealDefOf.MakersMark_Seal;
         var saved = props == null ? null : new CompProperties_Seal
         {
-            questRewardChance = props.questRewardChance, giftChanceAlly = props.giftChanceAlly, giftChanceFriendly = props.giftChanceFriendly,
+            questRewardChance = props.questRewardChance, giftChanceAlly = props.giftChanceAlly,
             hostileMasterCarryChance = props.hostileMasterCarryChance, hostileLeaderCarryChance = props.hostileLeaderCarryChance,
             settlementDropChance = props.settlementDropChance,
         };
@@ -56,11 +56,10 @@ public sealed class SealSourcesBatch : Batch
                 var c = ctx.Begin(Canary);
                 c.Step(props != null && sealDef != null, "the seal def and its source rates are loaded");
                 if (props == null) yield break;
-                c.Observe("rates", $"quest {props.questRewardChance}, gift ally {props.giftChanceAlly} / friendly {props.giftChanceFriendly}, master {props.hostileMasterCarryChance}, leader {props.hostileLeaderCarryChance}, settlement {props.settlementDropChance}");
-                foreach (var rate in new[] { props.questRewardChance, props.giftChanceAlly, props.giftChanceFriendly, props.hostileMasterCarryChance, props.hostileLeaderCarryChance, props.settlementDropChance })
+                c.Observe("rates", $"quest {props.questRewardChance}, gift ally {props.giftChanceAlly}, master {props.hostileMasterCarryChance}, leader {props.hostileLeaderCarryChance}, settlement {props.settlementDropChance}");
+                foreach (var rate in new[] { props.questRewardChance, props.giftChanceAlly, props.hostileMasterCarryChance, props.hostileLeaderCarryChance, props.settlementDropChance })
                     c.Step(rate > 0f && rate <= 1f, "a rate is on and a chance: " + rate);
-                c.Step(props.giftChanceAlly > props.giftChanceFriendly, "allies give more often than other friendly factions");
-                c.Step(props.questRewardChance <= 0.2f && props.giftChanceFriendly <= 0.2f, "quest and plain-friendly gift routes are rare");
+                c.Step(props.questRewardChance <= 0.2f, "the quest route is rare");
                 foreach (var (type, name) in new[] { (typeof(Reward_Items), "InitFromValue"), (typeof(VisitorGiftForPlayerUtility), "GenerateGifts"),
                     (typeof(PawnGroupKindWorker), "GeneratePawns"), (typeof(GenStep_Settlement), "ScatterAt") })
                 {
@@ -109,7 +108,7 @@ public sealed class SealSourcesBatch : Batch
                 var c = ctx.Begin(Gift);
                 friendly.TryAffectGoodwillWith(Faction.OfPlayer, 200, false, false, null, null);
                 c.Step(friendly.PlayerRelationKind == FactionRelationKind.Ally, "the friendly specialist is now an ally");
-                props.giftChanceAlly = 1f; props.giftChanceFriendly = 0f;
+                props.giftChanceAlly = 1f;
                 var gifts = VisitorGiftForPlayerUtility.GenerateGifts(friendly, map);
                 c.Observe("ally gifts", string.Join(", ", gifts.Select(t => t.LabelCap)));
                 c.Step(gifts.Any(t => FactionSeals.IsSealOf(t, friendly.loadID)), "an ally's gifts hold its seal at chance 1");
@@ -119,13 +118,12 @@ public sealed class SealSourcesBatch : Batch
                 c.Observe("relation", friendly.PlayerRelationKind + " goodwill " + friendly.PlayerGoodwill);
                 if (!friendly.HostileTo(Faction.OfPlayer) && friendly.PlayerRelationKind != FactionRelationKind.Ally)
                 {
-                    c.Step(SealSources.GiftChance(friendly, props) == 0f, "a friendly non-ally uses its own chance (0 here)");
-                    props.giftChanceFriendly = 1f;
-                    c.Step(VisitorGiftForPlayerUtility.GenerateGifts(friendly, map).Any(t => FactionSeals.IsSealOf(t, friendly.loadID)), "at chance 1 a friendly non-ally's gifts hold its seal");
+                    c.Step(SealSources.GiftChance(friendly, props) == 0f, "a friendly non-ally sends no seals as gifts");
+                    c.Step(!VisitorGiftForPlayerUtility.GenerateGifts(friendly, map).Any(t => FactionSeals.IsSealOf(t, friendly.loadID)), "even at an ally's chance of 1");
                 }
                 else c.Note("could not settle the faction at a non-ally friendly level");
                 friendly.TryAffectGoodwillWith(Faction.OfPlayer, -300, false, false, null, null);
-                props.giftChanceAlly = 1f; props.giftChanceFriendly = 1f;
+                props.giftChanceAlly = 1f;
                 c.Step(friendly.HostileTo(Faction.OfPlayer), "the faction is hostile now");
                 c.Step(!VisitorGiftForPlayerUtility.GenerateGifts(friendly, map).Any(t => t.def == sealDef), "a hostile faction's gifts hold none");
                 if (plain != null) c.Step(!VisitorGiftForPlayerUtility.GenerateGifts(plain, map).Any(t => t.def == sealDef), "a plain faction's gifts hold none");
@@ -197,6 +195,13 @@ public sealed class SealSourcesBatch : Batch
                     SealSources.DropInSettlement(map, plain, rect);
                     c.Step(!map.listerThings.ThingsOfDef(sealDef).Any(t => FactionSeals.IsSealOf(t, plain.loadID)), "a faction without a specialty drops none");
                 }
+                if (!friendly.def.permanentEnemy)
+                {
+                    friendly.TryAffectGoodwillWith(Faction.OfPlayer, 300, false, false, null, null);
+                    c.Step(!friendly.HostileTo(Faction.OfPlayer), "a specialist friendly to the colony");
+                    SealSources.DropInSettlement(map, friendly, rect);
+                    c.Step(Seals(map, friendly) == 0, "its settlement drops none: only an attacked (hostile) faction's does");
+                }
                 SealSources.DropInSettlement(map, Faction.OfPlayer, rect);
                 c.Step(!map.listerThings.ThingsOfDef(sealDef).Any(t => FactionSeals.IsSealOf(t, Faction.OfPlayer.loadID)), "the player's own settlement drops none");
                 c.Conclude();
@@ -232,7 +237,7 @@ public sealed class SealSourcesBatch : Batch
         {
             if (saved != null)
             {
-                props.questRewardChance = saved.questRewardChance; props.giftChanceAlly = saved.giftChanceAlly; props.giftChanceFriendly = saved.giftChanceFriendly;
+                props.questRewardChance = saved.questRewardChance; props.giftChanceAlly = saved.giftChanceAlly;
                 props.hostileMasterCarryChance = saved.hostileMasterCarryChance; props.hostileLeaderCarryChance = saved.hostileLeaderCarryChance;
                 props.settlementDropChance = saved.settlementDropChance;
             }
