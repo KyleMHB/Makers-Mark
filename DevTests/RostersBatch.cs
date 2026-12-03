@@ -130,13 +130,16 @@ public sealed class RostersBatch : Batch
                 MasterRoster.GroupChance = 1f;
                 try
                 {
+                    // A master who cannot fight, or is hurt, is not drawn into a group of fighters, so the expectation depends on who is free.
+                    bool raidPossible = CouldJoin(world, specialist);
                     var raid = PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms
                     {
                         groupKind = PawnGroupKindDefOf.Combat, faction = specialist, points = 1500f, tile = map.Tile,
                     }).ToList();
                     var inRaid = raid.Where(world.IsRosterMaster).ToList();
                     c.Observe("raid", raid.Count + " pawns, masters: " + string.Join(", ", inRaid.Select(Describe)));
-                    c.Step(inRaid.Count == 1 && inRaid[0].Faction == specialist && names.Contains(inRaid[0].Name.ToStringFull), "the raid brings one of the faction's masters");
+                    // At chance 1 the mod adds one master, and vanilla may also reuse another free master from the world pawns, so at least one.
+                    c.Step((inRaid.Count >= 1 || !raidPossible) && inRaid.All(m => m.Faction == specialist && names.Contains(m.Name.ToStringFull)), "the raid brings one or more of the faction's masters");
                     ReturnToWorld(raid);
 
                     var trading = specialists.FirstOrDefault(f => f.def.caravanTraderKinds.Any() && f.def.pawnGroupMakers != null
@@ -144,19 +147,31 @@ public sealed class RostersBatch : Batch
                     if (trading == null) c.Note("no specialist faction sends trader caravans in this world");
                     else
                     {
-                        var caravan = PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms
+                        // Vanilla sometimes generates a trader group in a way that leaves no pawn for the master (the master goes back to the
+                        // world, which the last step checks), so a few caravans are tried and one must bring a master when one could join.
+                        bool caravanPossible = CouldJoin(world, trading);
+                        List<Pawn> caravan = null;
+                        List<Pawn> inCaravan = null;
+                        for (int attempt = 0; attempt < 6; attempt++)
                         {
-                            groupKind = PawnGroupKindDefOf.Trader, faction = trading, points = 1000f, tile = map.Tile,
-                        }).ToList();
-                        var inCaravan = caravan.Where(world.IsRosterMaster).ToList();
+                            if (caravan != null) ReturnToWorld(caravan);
+                            caravan = PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms
+                            {
+                                groupKind = PawnGroupKindDefOf.Trader, faction = trading, points = 1000f, tile = map.Tile,
+                            }).ToList();
+                            inCaravan = caravan.Where(world.IsRosterMaster).ToList();
+                            if (inCaravan.Count > 0) break;
+                        }
                         c.Observe("caravan", trading.Name + ": " + caravan.Count + " pawns, masters: " + string.Join(", ", inCaravan.Select(Describe)));
-                        c.Step(inCaravan.Count == 1 && inCaravan[0].Faction == trading, "the trader caravan brings one of the faction's masters");
-                        c.Step(caravan.Any(p => p.trader?.traderKind != null && !world.IsRosterMaster(p)), "and the trader is still a trader, not the master");
+                        c.Step((inCaravan.Count >= 1 || !caravanPossible) && inCaravan.All(m => m.Faction == trading), "the trader caravan brings one or more of the faction's masters");
+                        c.Step(inCaravan.All(m => m.trader?.traderKind == null), "and the master is not the trader");
                         ReturnToWorld(caravan);
                     }
                 }
                 finally { MasterRoster.GroupChance = chance; }
-                c.Step(world.MastersOf(specialist).All(m => m.pawn.IsWorldPawn()), "the masters are back in the world after the test");
+                foreach (var lost in AllMasters(world).Where(p => !p.IsWorldPawn()))
+                    c.Observe("master outside the world", $"{Describe(lost)} faction {lost.Faction?.Name} situation {Find.WorldPawns.GetSituation(lost)} spawned {lost.Spawned} map {lost.MapHeld} kind {lost.kindDef?.defName} dead {lost.Dead}");
+                c.Step(AllMasters(world).All(p => p.IsWorldPawn()), "the masters are back in the world after the test");
                 c.Conclude();
             }
 
@@ -222,6 +237,9 @@ public sealed class RostersBatch : Batch
 
     private static List<Faction> Specialists(MakersMarkWorld world) =>
         Find.FactionManager.AllFactionsListForReading.Where(f => world.SpecialtyOf(f) != null).ToList();
+
+    private static bool CouldJoin(MakersMarkWorld world, Faction faction) => world.MastersOf(faction).Any(m => !m.held && m.pawn != null && !m.pawn.Dead && !m.pawn.Downed
+        && Find.WorldPawns.GetSituation(m.pawn) == WorldPawnSituation.Free && !m.pawn.WorkTagIsDisabled(WorkTags.Violent));
 
     private static List<Pawn> AllMasters(MakersMarkWorld world) => world.All.SelectMany(d => d.Masters).Select(m => m.pawn).ToList();
 

@@ -160,6 +160,9 @@ public static class MasterRoster
         var groups = PawnGroupKindWorker.pawnsBeingGeneratedNow;
         if (groups.Count == 0 || request.ForceGenerateNewPawn || request.Faction == null || request.KindDef == null || request.KindDef.trader) return null;
         if ((request.AllowedDevelopmentalStages & DevelopmentalStage.Adult) == 0) return null;
+        // Only for a kind the faction's groups are made of: the game also generates pawns for other purposes while a group is
+        // being made (a relative of a raider, say), and a master spent there would not be in the group.
+        if (!MakesGroupsOf(request.Faction.def, request.KindDef)) return null;
         var world = MakersMarkWorld.Current;
         if (world == null) return null;
         var masters = world.MastersOf(request.Faction);
@@ -179,7 +182,33 @@ public static class MasterRoster
         groupWantsMaster = false;
         PawnGenerator.RedressPawn(master, request);
         Find.WorldPawns.RemovePawn(master);
+        taken.Add(new KeyValuePair<List<Pawn>, Pawn>(group, master));
         return master;
+    }
+
+    private static bool MakesGroupsOf(FactionDef faction, PawnKindDef kind) =>
+        faction.pawnGroupMakers != null && faction.pawnGroupMakers.Any(g =>
+            (g.options != null && g.options.Any(o => o.kind == kind)) || (g.traders != null && g.traders.Any(o => o.kind == kind))
+            || (g.carriers != null && g.carriers.Any(o => o.kind == kind)) || (g.guards != null && g.guards.Any(o => o.kind == kind)));
+
+    // Masters taken for a group, with the group's list, so one the game did not keep in the finished group can be put back.
+    private static readonly List<KeyValuePair<List<Pawn>, Pawn>> taken = new List<KeyValuePair<List<Pawn>, Pawn>>();
+
+    /// <summary>
+    /// After a group is generated: a master taken for it that is not in the result (the game used the request for something else
+    /// and dropped the pawn) would be in no world pawn list, on no map and saved nowhere, and the roster would lose them on the next
+    /// load. Put them back in the world.
+    /// </summary>
+    public static void ReturnUnused(List<Pawn> group)
+    {
+        for (int i = taken.Count - 1; i >= 0; i--)
+        {
+            if (!ReferenceEquals(taken[i].Key, group)) continue;
+            var master = taken[i].Value;
+            taken.RemoveAt(i);
+            if (group.Contains(master) || master.Spawned || master.Dead || master.Discarded || Find.WorldPawns.Contains(master)) continue;
+            Find.WorldPawns.PassToWorld(master);
+        }
     }
 }
 
@@ -206,4 +235,11 @@ public static class Patch_WorldPawnGC_GetCriticalPawnReason
         if (__result == null && !pawn.Discarded && !pawn.Dead && MakersMarkWorld.Current?.IsRosterMaster(pawn) == true)
             __result = Reason;
     }
+}
+
+/// <summary>Puts back a master a pawn group took but did not keep. See <see cref="MasterRoster.ReturnUnused"/>.</summary>
+[HarmonyPatch(typeof(PawnGroupKindWorker), nameof(PawnGroupKindWorker.GeneratePawns), new[] { typeof(PawnGroupMakerParms), typeof(PawnGroupMaker), typeof(bool) })]
+public static class Patch_PawnGroupKindWorker_ReturnUnusedMasters
+{
+    public static void Postfix(List<Pawn> __result) => MasterRoster.ReturnUnused(__result);
 }
