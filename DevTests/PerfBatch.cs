@@ -14,9 +14,10 @@ public sealed class PerfBatch : Batch
 {
     public const string Raid = "perf.raid-60-pawns";
 
-    // Measured on the dev machine before this was set (2026-12-03): a raid of 69 pawns takes about 28 ms to generate and the mod added
-    // about 3.5 ms (2.4 for the master redress, 0.6 for the seal postfix, the rest tagging). The budget is 15 ms: four times that,
-    // so timing noise and slower machines pass, and still under the generation cost it rides on.
+    // Measured on the dev machine before this was set (2026-12-03, three seeds, the same seeded raid each round): a raid of 67 to 74
+    // pawns takes 20 to 24 ms to generate and the mod added 1 to 3 ms (mostly the master redress, the rest tagging and the seal
+    // postfix). The budget is 15 ms: five times the worst, so timing noise and slower machines pass, and still under the generation
+    // cost it rides on.
     private const double PerfBudgetMs = 15;
 
     public override string Id => "makersmark-perf";
@@ -55,9 +56,15 @@ public sealed class PerfBatch : Batch
             void OneRaid()
             {
                 var made = new List<Pawn>();
+                // The same raid every round, so the rounds differ only by what the mod adds.
+                Rand.PushState(20261203);
+                try
+                {
                 while (made.Count < 60)
                     made.AddRange(PawnGroupMakerUtility.GeneratePawns(
                         new PawnGroupMakerParms { groupKind = PawnGroupKindDefOf.Combat, tile = map.Tile, faction = raider, points = 2500, generateFightersOnly = true, inhabitants = false }, false));
+                }
+                finally { Rand.PopState(); }
                 pawns = made.Count;
                 foreach (var p in made.ToList())
                     if (!world.IsRosterMaster(p)) Find.WorldPawns.PassToWorld(p, PawnDiscardDecideMode.Discard);
@@ -72,15 +79,15 @@ public sealed class PerfBatch : Batch
                     AccessTools.Method(typeof(PawnGroupKindWorker), nameof(PawnGroupKindWorker.GeneratePawns), new[] { typeof(PawnGroupMakerParms), typeof(PawnGroupMaker), typeof(bool) }),
                 })
             {
-                var cost = PerfTiming.PatchCost(original, OneRaid, calls: 1);
+                var cost = PerfTiming.PatchCost(original, OneRaid, calls: 2);
                 c.Observe(original.Name + " patches add (ms)", cost.AddedMsPerCall);
                 patches += cost.AddedMsPerCall;
             }
 
             // Tagging and crediting ride Maker Record's stamp hook: compare the same raid with and without the specialty.
-            double with = PerfTiming.MsPerCall(OneRaid, 1);
+            double with = PerfTiming.MsPerCall(OneRaid, 2);
             data.specialty = null;
-            double without = PerfTiming.MsPerCall(OneRaid, 1);
+            double without = PerfTiming.MsPerCall(OneRaid, 2);
             data.specialty = specialty;
             double added = patches + System.Math.Max(0, with - without);
             c.Observe("pawnsPerRaid", pawns).Observe("raidWithSpecialtyMs", with).Observe("raidWithoutSpecialtyMs", without).Observe("patchesMs", patches).Observe("addedMs", added)
