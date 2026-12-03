@@ -138,7 +138,26 @@ public static class MasterCrafting
         var colony = ColonyTraditions.Current;
         var tags = CompMakerTags.Of(thing);
         if (colony == null || tags == null) return;
-        // Strongest first, so when the item has fewer slots than there are traditions the best ones are kept.
-        foreach (var tradition in colony.KnownFor(thing.def)) tags.AddBeforeQuality(tradition);
+        foreach (var tradition in SpreadFirst(colony.KnownFor(thing.def))) tags.AddBeforeQuality(tradition);
+    }
+
+    /// <summary>
+    /// The order to add traditions to an item whose slot count is not known yet (it is trimmed from the end once quality is set).
+    /// Strongest first, but a tradition that changes a stat no earlier one does goes ahead of one that only repeats a stat: tags on
+    /// different stats stack in full and repeats shrink to half and a quarter, so with few slots the spread is worth more than the
+    /// strongest few. Takes the traditions strongest first.
+    /// </summary>
+    public static List<Tradition> SpreadFirst(IEnumerable<Tradition> strongestFirst)
+    {
+        var ordered = new List<Tradition>();
+        var repeats = new List<Tradition>();
+        foreach (var tradition in strongestFirst)
+        {
+            var bonus = tradition.Bonus;
+            if (bonus == null || !ordered.Any(o => o.Bonus != null && CompMakerTags.SameStat(o.Bonus, bonus))) ordered.Add(tradition);
+            else repeats.Add(tradition);
+        }
+        ordered.AddRange(repeats);
+        return ordered;
     }
 }

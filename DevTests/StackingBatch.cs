@@ -78,6 +78,22 @@ public sealed class StackingBatch : Batch
             }
             c.Step(trimWrong == 0, "tags added before the quality is set are trimmed to the quality's slots, keeping the earliest");
 
+            // A master crafting with several traditions adds one per different stat before any repeat, so a 2-slot item gets two
+            // stats rather than the two strongest of one.
+            var known = new List<Tradition>
+            {
+                Fake(0, GearCategory.Blade, "MakersMark_Blade_Damage", 14), Fake(1, GearCategory.Blade, "MakersMark_Blade_Damage", 13),
+                Fake(2, GearCategory.Blade, "MakersMark_Blade_Penetration", 11),
+            };
+            var spread = MasterCrafting.SpreadFirst(known);
+            c.Observe("order", string.Join(", ", spread.Select(t => t.factionLoadId - 900000)));
+            c.Step(spread.Select(t => t.factionLoadId - 900000).SequenceEqual(new[] { 0, 2, 1 }), "a repeat of a stat goes after the first tradition on each other stat");
+            var twoSlot = ThingMaker.MakeThing(sword, GenStuff.DefaultStuffFor(sword));
+            var tc = CompMakerTags.Of(twoSlot);
+            foreach (var t in spread) tc.AddBeforeQuality(t);
+            twoSlot.TryGetComp<CompQuality>().SetQuality(QualityCategory.Good, ArtGenerationContext.Colony);
+            c.Step(tc.Tags.Count == 2 && tc.ShareOf(0) == 1f && tc.ShareOf(1) == 1f, "so a Good sword holds a damage and a penetration tag, both in full");
+
             // A full item: overwrite replaces a filled slot, and refuses a tradition it already holds.
             var full = MakeAt(sword, QualityCategory.Normal);
             var fc = CompMakerTags.Of(full);

@@ -174,7 +174,8 @@ public class CompMakerTags : ThingComp
         return resolved = list;
     }
 
-    private static bool SameStat(CraftBonusDef a, CraftBonusDef b) => a.kind == b.kind && a.stat == b.stat && a.wearer == b.wearer;
+    /// <summary>True when both traits change the same thing (same kind, stat and wearer flag), so they shrink each other.</summary>
+    public static bool SameStat(CraftBonusDef a, CraftBonusDef b) => a.kind == b.kind && a.stat == b.stat && a.wearer == b.wearer;
 
     public override void PostExposeData()
     {
