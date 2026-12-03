@@ -225,21 +225,22 @@ public static class Reforging
     private static UnityEngine.Texture2D reforgeIcon;
     private static UnityEngine.Texture2D ReforgeIcon => reforgeIcon ??= ContentFinder<UnityEngine.Texture2D>.Get("Designations/MakersMark_Reforge");
 
-    private static List<FloatMenuOption> Options(Thing item)
+    /// <summary>The Reforge menu: for each known tradition the gear can take, adding to a free slot (if any) and overwriting each filled slot.</summary>
+    public static List<FloatMenuOption> Options(Thing item)
     {
         var options = new List<FloatMenuOption>();
         var tags = CompMakerTags.Of(item);
         foreach (var tradition in ColonyTraditions.Current.KnownFor(item.def))
         {
             if (tags.Has(tradition)) continue;
+            // A free slot is offered as well as every filled one, since a filled slot can always be overwritten.
             if (tags.HasFreeSlot) options.Add(Option(item, tradition, -1, "MakersMark_ReforgeAdd".Translate(item.LabelNoCount, tradition.factionName, tradition.category.Label(), tradition.Describe(), "")));
-            else
-                for (int i = 0; i < Math.Min(tags.Tags.Count, tags.SlotCapacity); i++)
-                {
-                    var old = tags.Tags[i];
-                    string oldText = old.factionName + " " + old.category.Label() + " (" + old.Describe() + ")";
-                    options.Add(Option(item, tradition, i, "MakersMark_ReforgeReplace".Translate(item.LabelNoCount, tradition.factionName, tradition.category.Label(), tradition.Describe(), oldText)));
-                }
+            for (int i = 0; i < Math.Min(tags.Tags.Count, tags.SlotCapacity); i++)
+            {
+                var old = tags.Tags[i];
+                string oldText = old.factionName + " " + old.category.Label() + " (" + old.Describe() + ")";
+                options.Add(Option(item, tradition, i, "MakersMark_ReforgeReplace".Translate(item.LabelNoCount, tradition.factionName, tradition.category.Label(), tradition.Describe(), oldText)));
+            }
         }
         if (options.Count == 0) options.Add(new FloatMenuOption("MakersMark_ReforgeNone".Translate(), null));
         return options;

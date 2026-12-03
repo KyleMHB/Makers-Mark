@@ -142,6 +142,10 @@ public sealed class ReforgingBatch : Batch
             // A second tradition: another faction's, in the same category, learned from a license-like route.
             t2 = Variant(t1, f2.loadID, f2.Name, t1.percent + 2);
             colony.Learn(t2);
+            // One slot is free and one is filled: the menu offers adding to the free one and overwriting the filled one.
+            var offered = Reforging.Options(item);
+            c.Observe("menu", string.Join(" | ", offered.Select(o => o.Label)));
+            c.Step(tags.HasFreeSlot && offered.Count == 2 && offered.Select(o => o.Label).Distinct().Count() == 2, "gear with a free slot is offered both adding the new tag and overwriting the filled slot");
             var quality = item.TryGetComp<CompQuality>().Quality;
             GenSpawn.Spawn(item, Shop(shop, 4, 6), map);
             Kit.Place(ctx, "HandTailoringBench", Shop(shop, 8, 6));
