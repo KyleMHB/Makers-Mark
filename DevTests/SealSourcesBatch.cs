@@ -8,7 +8,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 09: seals also come from quest rewards, goodwill gifts of friendly and allied specialists, hostile masters and raid
+// Seals also come from quest rewards, goodwill gifts of friendly and allied specialists, hostile masters and raid
 // leaders, and attacked settlements; a permanently hostile specialist is reached through the carried and dropped ones.
 public sealed class SealSourcesBatch : Batch
 {

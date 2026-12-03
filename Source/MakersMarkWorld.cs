@@ -67,7 +67,7 @@ public sealed partial class MakersMarkWorld : WorldComponent
         TickRoster();
     }
 
-    /// <summary>Hook for the master roster (ticket 04): builds and tidies rosters.</summary>
+    /// <summary>Hook for the master roster: builds and tidies rosters.</summary>
     partial void TickRoster();
 
     public override void ExposeData()

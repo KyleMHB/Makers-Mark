@@ -9,7 +9,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 02: a specialist faction's gear carries its tradition tag, the tag's trait changes the stat, tags stop at the faction's
+// A specialist faction's gear carries its tradition tag, the tag's trait changes the stat, tags stop at the faction's
 // tech level, unique and persona weapons take none, and tags survive a save.
 public sealed class TagsBatch : Batch
 {

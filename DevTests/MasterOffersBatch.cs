@@ -8,7 +8,7 @@ using Verse.AI.Group;
 
 namespace MakersMark.DevTests;
 
-// Ticket 10: a wandering master joiner quest and a caravan that offers a master for hire. Either way the master joins, teaches
+// A wandering master joiner quest and a caravan that offers a master for hire. Either way the master joins, teaches
 // their tradition at once and leaves their faction's roster for the lifecycle rules.
 public sealed class MasterOffersBatch : Batch
 {

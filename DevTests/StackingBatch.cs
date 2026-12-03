@@ -9,7 +9,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 03: quality sets how many tags an item holds, tags on different stats stack in full and repeats on one stat shrink, and
+// Quality sets how many tags an item holds, tags on different stats stack in full and repeats on one stat shrink, and
 // stat calculations for a colony of fully tagged gear stay cheap.
 public sealed class StackingBatch : Batch
 {

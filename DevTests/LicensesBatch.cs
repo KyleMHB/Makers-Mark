@@ -7,7 +7,7 @@ using Verse.AI;
 
 namespace MakersMark.DevTests;
 
-// Ticket 07: a specialist faction's trader can stock its license, a quest reward can include one, using it teaches the
+// A specialist faction's trader can stock its license, a quest reward can include one, using it teaches the
 // colony the tradition, and both routes are rare by default with their rates in XML.
 public sealed class LicensesBatch : Batch
 {

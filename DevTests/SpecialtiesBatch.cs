@@ -6,7 +6,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 01: gear categories, specialties rolled under the era rule, traits, the faction info card, and saves.
+// Gear categories, specialties rolled under the era rule, traits, the faction info card, and saves.
 public sealed class SpecialtiesBatch : Batch
 {
     private const string P = "makersmark.specialties.";

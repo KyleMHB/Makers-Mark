@@ -9,7 +9,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 05: masters who die or are captured are replaced after the cooldown, released masters rejoin, factions added during
+// Masters who die or are captured are replaced after the cooldown, released masters rejoin, factions added during
 // play get a roster at once, and a defeated faction's roster is dropped without breaking the items that name its masters.
 public sealed class LifecycleBatch : Batch
 {

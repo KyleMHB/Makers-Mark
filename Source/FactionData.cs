@@ -35,6 +35,6 @@ public sealed partial class FactionData : IExposable
         ExposeRoster();
     }
 
-    /// <summary>Hook for the master roster (ticket 04): save its fields here.</summary>
+    /// <summary>Hook for the master roster: save its fields here.</summary>
     partial void ExposeRoster();
 }

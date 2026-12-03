@@ -8,7 +8,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 04: master rosters built at world generation, credited on specialty gear, kept through world-pawn cleanup and saves,
+// Master rosters built at world generation, credited on specialty gear, kept through world-pawn cleanup and saves,
 // and drawn into their faction's raids and caravans.
 public sealed class RostersBatch : Batch
 {

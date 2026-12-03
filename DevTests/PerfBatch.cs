@@ -8,7 +8,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 11: what Maker's Mark adds to generating a big raid. (Stat calculations for a tagged colony are perf.tagged-colony-stats in
+// What Maker's Mark adds to generating a big raid. (Stat calculations for a tagged colony are perf.tagged-colony-stats in
 // the stacking batch; the shared `perf` batch measures the tick.)
 public sealed class PerfBatch : Batch
 {

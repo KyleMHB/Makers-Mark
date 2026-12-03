@@ -46,12 +46,6 @@ public static class MakerStampHook
         contributors.Insert(at, new Entry { Contributor = contributor, Order = order });
     }
 
-    public static void Remove(MakerContributor contributor)
-    {
-        int at = contributors.FindIndex(e => e.Contributor == contributor);
-        if (at >= 0) contributors.RemoveAt(at);
-    }
-
     private static void Run(MakerStamp stamp)
     {
         foreach (var entry in contributors.ToArray())

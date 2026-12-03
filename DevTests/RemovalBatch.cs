@@ -9,7 +9,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 11: removing the mod from a save. The runner ships inside this mod, so the harness cannot load a save without it.
+// Removing the mod from a save. The runner ships inside this mod, so the harness cannot load a save without it.
 // This batch builds the save that is most likely to break (gear and a seal in a master's pack mid-reforge, a prisoner set to
 // learn a tradition, tagged gear on the ground and in hand, a license, roster masters) and writes what the removal check
 // should find to removal-expect.txt. tools/removal-check/removal_check.py then loads that save with the mod switched off.

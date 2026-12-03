@@ -7,7 +7,7 @@ using Verse;
 namespace MakersMark;
 
 /// <summary>
-/// Where seals come from besides trade (ticket 09), all built with <see cref="FactionSeals.Make(Faction, int)"/> and tuned in
+/// Where seals come from besides trade, all built with <see cref="FactionSeals.Make(Faction, int)"/> and tuned in
 /// <see cref="CompProperties_Seal"/> (Defs/SealDefs.xml). Trade only reaches friendly factions, so a faction that is always
 /// hostile is reached through the carried and dropped seals.
 /// </summary>

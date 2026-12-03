@@ -206,7 +206,7 @@ public static class Reforging
             {
                 defaultLabel = "MakersMark_ReforgeCancel".Translate(),
                 defaultDesc = "MakersMark_ReforgeCancelDesc".Translate(),
-                icon = Designations,
+                icon = ReforgeIcon,
                 action = () => orders.Cancel(item),
             };
             yield break;
@@ -217,13 +217,13 @@ public static class Reforging
         {
             defaultLabel = "MakersMark_ReforgeGizmo".Translate(),
             defaultDesc = "MakersMark_ReforgeGizmoDesc".Translate(),
-            icon = Designations,
+            icon = ReforgeIcon,
             action = () => Find.WindowStack.Add(new FloatMenu(Options(item))),
         };
     }
 
-    private static UnityEngine.Texture2D designations;
-    private static UnityEngine.Texture2D Designations => designations ??= ContentFinder<UnityEngine.Texture2D>.Get("Designations/MakersMark_Reforge");
+    private static UnityEngine.Texture2D reforgeIcon;
+    private static UnityEngine.Texture2D ReforgeIcon => reforgeIcon ??= ContentFinder<UnityEngine.Texture2D>.Get("Designations/MakersMark_Reforge");
 
     private static List<FloatMenuOption> Options(Thing item)
     {

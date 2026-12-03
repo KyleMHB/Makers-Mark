@@ -7,7 +7,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 08: faction seals and reforging. Friendly specialist traders stock seals; a colony master reforges a known tradition
+// Faction seals and reforging. Friendly specialist traders stock seals; a colony master reforges a known tradition
 // onto gear at a smithy, spending a seal and materials; a filled slot can be overwritten; it is refused without a seal, without
 // a master, on unique or persona weapons and above the faction's tech level.
 public sealed class ReforgingBatch : Batch

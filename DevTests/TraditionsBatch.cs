@@ -7,7 +7,7 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Ticket 06: the colony learns traditions from captured masters (a warden's talks) and from masters who join, and only a
+// The colony learns traditions from captured masters (a warden's talks) and from masters who join, and only a
 // colony master crafts with them. Known traditions survive a save.
 public sealed class TraditionsBatch : Batch
 {
