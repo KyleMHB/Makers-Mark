@@ -108,8 +108,10 @@ public sealed class MasterOffersBatch : Batch
             {
                 var c = ctx.Begin(Caravan);
                 left.Clear();
-                var faction = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => f.def.caravanTraderKinds.Count > 0 && !f.def.permanentEnemy && FreeMasters.Of(f).Any() && !colony.Knows(world.SpecialtyOf(f)));
-                if (!Kit.Require(ctx, Caravan, (faction != null, "a faction that sends caravans has a free master whose tradition the colony does not know yet"))) yield break;
+                var faction = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => f.def.caravanTraderKinds.Count > 0 && !f.def.permanentEnemy && FreeMasters.Of(f).Any());
+                if (!Kit.Require(ctx, Caravan, (faction != null, "a faction that sends caravans has a free master"))) yield break;
+                // The joiner case may have taught this faction's tradition: on some seeds it is the only faction that sends caravans.
+                ForgetAll(colony);
                 if (faction.HostileTo(Faction.OfPlayer)) faction.TryAffectGoodwillWith(Faction.OfPlayer, 100 - faction.PlayerGoodwill, false, false);
                 foreach (var g in generators) g.chance = 1f;
                 var negotiator = Kit.Worker(ctx, ctx.Map.Center + new IntVec3(3, 0, 0), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
@@ -182,5 +184,12 @@ public sealed class MasterOffersBatch : Batch
             MakersMarkWorld.MasterLeftRoster -= listen;
             foreach (var kv in chances) kv.Key.chance = kv.Value;
         }
+    }
+
+    // Known is read-only to the mod; the test clears it by reflection on the private list, and restores nothing (a new colony per batch).
+    private static void ForgetAll(ColonyTraditions colony)
+    {
+        var field = typeof(ColonyTraditions).GetField("known", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        ((List<Tradition>)field.GetValue(colony)).Clear();
     }
 }
