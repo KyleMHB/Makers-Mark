@@ -13,7 +13,8 @@ public sealed class TraditionsBatch : Batch
 {
     private const string P = "makersmark.traditions.";
     private const string Canary = P + "canary", Warden = P + "warden-learns-from-captured-master", Recruit = P + "recruited-master-teaches-at-once",
-        Crafting = P + "only-colony-masters-craft-with-traditions", Before = P + "before-save", After = P + "reload-keeps-known-traditions";
+        Crafting = P + "only-colony-masters-craft-with-traditions", Before = P + "before-save", After = P + "reload-keeps-known-traditions",
+        Defeated = P + "held-master-teaches-after-faction-defeat", Enslaved = P + "enslaved-master-rejoins-roster-when-freed";
 
     public override string Id => "makersmark-traditions";
     public override int SegmentCount => 2;
@@ -25,8 +26,10 @@ public sealed class TraditionsBatch : Batch
         new PlannedCase(Warden, Levels.PlayerWorkflow, "a warden with the interaction on talks to a captured master over separate sessions: the tradition is not known after the first and is known after the last"),
         new PlannedCase(Recruit, Levels.Mechanical, "a master of another faction who joins the colony teaches their tradition at once, and it stays after they leave the roster"),
         new PlannedCase(Crafting, Levels.Mechanical, "gear a colony master crafts carries a known tradition in its category; the same gear from a non-master, an unknown tradition or the wrong category does not"),
+        new PlannedCase(Enslaved, Levels.Mechanical, "an enslaved master leaves the roster; handed back by imprisoning, or emancipated and gone home, they rejoin it and the vacancy is cancelled"),
+        new PlannedCase(Defeated, Levels.Mechanical, "a master the colony holds keeps their tradition to teach after their faction is defeated and its roster dropped"),
         new PlannedCase(Before, Levels.Mechanical, "the known traditions are fingerprinted"),
-        new PlannedCase(After, Levels.Mechanical, "after save and load the colony still knows the same traditions, and the recruited master still crafts with them"),
+        new PlannedCase(After, Levels.Mechanical, "after save and load the colony still knows the same traditions, the recruited master still crafts with them, and the held master of the defeated faction can still teach"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -50,6 +53,10 @@ public sealed class TraditionsBatch : Batch
                 MakerRecords.Stamp(item, Faction.OfPlayer, master, Faction.OfPlayer.Name, null, master.Name.ToStringFull);
                 c.Step(CompMakerTags.Of(item)?.Tags.Any(t => t.SameAs(colony.Known[0])) == true, "the master crafts with a tradition learned before the save");
             }
+            var held = Find.CurrentMap.mapPawns.PrisonersOfColony.FirstOrDefault(p => p.thingIDNumber.ToString() == ctx.Recall("held"));
+            var heldTradition = held == null ? null : ColonyTraditions.TraditionOf(held);
+            c.Step(heldTradition != null && heldTradition.factionLoadId + "/" + heldTradition.category == ctx.Recall("heldTradition"),
+                "the held master of the defeated faction can still teach their tradition");
             var unresolved = Log.Messages.Where(m => (m.text ?? "").Contains("Could not resolve reference")).ToList();
             int unresolvedBefore = int.Parse(ctx.Recall("unresolvedBefore") ?? "0");
             c.Step(unresolved.Count <= unresolvedBefore, "loading logged no unresolved reference");
@@ -185,10 +192,52 @@ public sealed class TraditionsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Enslaved);
+            var home = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => f != specialists[0] && world.Get(f)?.ActiveCount > 0);
+            if (!Kit.Require(ctx, Enslaved, (home != null, "a specialist faction besides the held master's has a free master"))) yield break;
+            var data = world.Get(home);
+            int active = data.ActiveCount, vacancies = data.Vacancies.Count;
+            var slave = data.Masters.First(m => m.Active).pawn;
+            c.Observe("faction", home.Name).Observe("roster", active + " active of " + data.rosterCap + ", " + vacancies + " pending");
+            GenSpawn.Spawn(slave, Kit.Area(ctx, 5, 5).CenterCell, ctx.Map);
+            slave.guest.CapturedBy(Faction.OfPlayer);
+            world.MaintainRosters();
+            slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave);
+            c.Step(slave.IsSlave && slave.Faction == Faction.OfPlayer && !world.IsRosterMaster(slave), "enslaved, the master leaves their faction's roster");
+            // Imprisoning a slave hands them back to the faction they were taken from.
+            slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+            c.Step(slave.Faction == home && world.IsRosterMaster(slave), "imprisoned, they are back in their faction and on its roster");
+            world.MaintainRosters();
+            c.Step(world.RosterEntryOf(slave)?.held == true, "held, as any captured master is");
+            slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave);
+            c.Step(!world.IsRosterMaster(slave), "enslaved again, off the roster");
+            GenGuest.EmancipateSlave(slave, slave);
+            slave.ExitMap(false, Rot4.Invalid);
+            world.MaintainRosters();
+            c.Observe("after", "faction " + slave.Faction?.Name + ", roster " + data.ActiveCount + " active, " + data.Vacancies.Count + " pending");
+            c.Step(slave.Faction == home && world.RosterEntryOf(slave)?.held == false, "emancipated, they go home and work for their faction again");
+            c.Step(data.ActiveCount == active && data.Vacancies.Count == vacancies, "the roster is as it was, with no replacement pending");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Defeated);
+            // The warden case's captive is still held in their cell.
+            c.Step(captive.IsPrisonerOfColony, "the first faction's master is still the colony's prisoner");
+            specialists[0].defeated = true;
+            world.MaintainRosters();
+            c.Step(!world.IsRosterMaster(captive), "the defeated faction's roster is dropped, the held master with it");
+            c.Step(ColonyTraditions.TraditionOf(captive)?.SameAs(captiveTradition) == true, "the held master still has their tradition to teach");
+            c.Conclude();
+            ctx.Remember("held", captive.thingIDNumber.ToString());
+            ctx.Remember("heldTradition", captiveTradition.factionLoadId + "/" + captiveTradition.category);
+        }
+
+        {
             var c = ctx.Begin(Before);
             var fingerprint = Fingerprint(colonyNow);
             c.Observe("known", fingerprint);
-            c.Step(colonyNow.Known.Count == 2, "two traditions are known");
+            c.Step(colonyNow.Knows(captiveTradition) && colonyNow.Knows(joinerTradition), "the warden's and the recruit's traditions are known");
             c.Conclude();
             ctx.Remember("known", fingerprint);
             // Earlier batches in the same session may have logged unresolved references of their own; only new ones count.

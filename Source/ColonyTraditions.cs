@@ -55,8 +55,27 @@ public sealed class ColonyTraditions : WorldComponent
     /// <summary>How many sessions of talk a warden needs to learn a captured master's tradition: a few days at two a day.</summary>
     public static int SessionsNeeded = 6;
 
-    /// <summary>The prisoner's tradition as a captured master, or null when the pawn is not a roster master.</summary>
-    public static Tradition TraditionOf(Pawn prisoner) => MakersMarkWorld.Current?.RosterEntryOf(prisoner)?.tradition;
+    /// <summary>
+    /// The prisoner's tradition as a captured master, or null when the pawn is not one. A master the colony holds keeps their
+    /// tradition after their faction is defeated and drops its roster, so wardens can still learn it.
+    /// </summary>
+    public static Tradition TraditionOf(Pawn prisoner) =>
+        MakersMarkWorld.Current?.RosterEntryOf(prisoner)?.tradition
+        ?? Current?.heldAfterDefeat.Find(h => h.pawn == prisoner && prisoner.IsPrisonerOfColony)?.tradition;
+
+    // Captured masters whose faction was defeated while the colony held them: off every roster, but still able to teach.
+    private List<HeldMaster> heldAfterDefeat = new List<HeldMaster>();
+
+    static ColonyTraditions()
+    {
+        MakersMarkWorld.MasterLeftRoster += (entry, reason) =>
+        {
+            if (reason != RosterLeaveReason.FactionDefeated || entry.pawn?.IsPrisonerOfColony != true) return;
+            var current = Current;
+            if (current == null || current.heldAfterDefeat.Any(h => h.pawn == entry.pawn)) return;
+            current.heldAfterDefeat.Add(new HeldMaster { pawn = entry.pawn, tradition = entry.tradition });
+        };
+    }
 
     public int SessionsDone(Pawn prisoner) => progress.Find(p => p.pawn == prisoner)?.sessions ?? 0;
 
@@ -81,12 +100,29 @@ public sealed class ColonyTraditions : WorldComponent
     {
         base.ExposeData();
         Scribe_Collections.Look(ref known, "makersMarkKnownTraditions", LookMode.Deep);
+        // Once released, recruited, sold or dead they no longer teach as prisoners, and a discarded pawn would not resolve on load.
+        if (Scribe.mode == LoadSaveMode.Saving) heldAfterDefeat.RemoveAll(h => h.pawn == null || h.pawn.Discarded || !h.pawn.IsPrisonerOfColony);
         Scribe_Collections.Look(ref progress, "makersMarkLearnProgress", LookMode.Deep);
+        Scribe_Collections.Look(ref heldAfterDefeat, "makersMarkHeldAfterDefeat", LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             known ??= new List<Tradition>();
             progress ??= new List<LearnProgress>();
             progress.RemoveAll(p => p?.pawn == null || p.pawn.Discarded);
+            heldAfterDefeat ??= new List<HeldMaster>();
+            heldAfterDefeat.RemoveAll(h => h?.pawn == null);
+        }
+    }
+
+    private sealed class HeldMaster : IExposable
+    {
+        public Pawn pawn;
+        public Tradition tradition;
+
+        public void ExposeData()
+        {
+            Scribe_References.Look(ref pawn, "makersMarkPawn");
+            Scribe_Deep.Look(ref tradition, "makersMarkTradition");
         }
     }
 
