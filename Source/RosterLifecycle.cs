@@ -63,12 +63,27 @@ public sealed partial class MakersMarkWorld
         return entry;
     }
 
-    /// <summary>A held master who was released works for the faction again, and the vacancy they left is cancelled.</summary>
+    /// <summary>
+    /// A held master who was released works for the faction again, and the vacancy they left is cancelled. When the faction already
+    /// made a replacement while they were held, the roster would be over its cap: the returning master keeps their place (a
+    /// released master goes back on the roster) and the newest replacement is taken off it, becoming an ordinary world pawn.
+    /// </summary>
     public void MasterReturned(FactionData data, RosterMaster entry)
     {
         if (!entry.held) return;
         entry.held = false;
-        data.CancelVacancy();
+        // Over the cap means a replacement already used up the vacancy; otherwise the vacancy is still pending.
+        if (data.ActiveCount <= data.rosterCap)
+        {
+            data.CancelVacancy();
+            return;
+        }
+        while (data.ActiveCount > data.rosterCap)
+        {
+            var surplus = data.Masters.LastOrDefault(m => m != entry && m.Active);
+            if (surplus == null) break;
+            RemoveMaster(data, surplus.pawn);
+        }
     }
 
     /// <summary>

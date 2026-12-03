@@ -141,6 +141,33 @@ public sealed class LifecycleBatch : Batch
             c.Step(!captive.IsPrisoner && captive.IsWorldPawn() && world.RosterEntryOf(captive)?.held == false && data.ActiveCount == cap, "after leaving the map they are a free master in the world");
             var kept = Find.WorldPawns.gc.AccumulatePawnGCDataImmediate();
             c.Step(kept.TryGetValue(captive, out var reason) && reason == Patch_WorldPawnGC_GetCriticalPawnReason.Reason, "back in the world, cleanup keeps them as a roster master");
+
+            // Held long enough for a replacement to be made: the release must not leave the roster over its cap.
+            int oldCooldown = MakersMarkWorld.ReplacementCooldown;
+            MakersMarkWorld.ReplacementCooldown = ShortCooldown;
+            Pawn again = null, surplus = null;
+            try
+            {
+                again = data.Masters.First(m => m.Active).pawn;
+                GenSpawn.Spawn(again, CellFinder.RandomClosewalkCellNear(ctx.Map.Center, ctx.Map, 5), ctx.Map);
+                again.guest.CapturedBy(Faction.OfPlayer);
+                world.MaintainRosters();
+                c.Step(world.RosterEntryOf(again)?.held == true && data.Vacancies.Count == 1, "captured again, with a replacement due");
+                yield return Wait.Ticks(ShortCooldown + 5);
+                world.MaintainRosters();
+                surplus = data.Masters.LastOrDefault()?.pawn;
+                c.Step(data.ActiveCount == cap && data.Masters.Count == cap + 1 && surplus != again, "a replacement was made while they were held");
+                GenGuest.PrisonerRelease(again);
+                world.MaintainRosters();
+                c.Observe("after the late release", Roster(data));
+                c.Step(world.RosterEntryOf(again)?.held == false && data.ActiveCount == cap, "released, they return and the roster is at its cap, not over it");
+                c.Step(data.Masters.Count == cap && !world.IsRosterMaster(surplus), "the newest replacement is off the roster to make room");
+                world.MaintainRosters();
+                c.Step(data.Masters.Count == cap && data.Vacancies.Count == 0, "and no further master is made");
+                again.ExitMap(false, Rot4.Invalid);
+                world.MaintainRosters();
+            }
+            finally { MakersMarkWorld.ReplacementCooldown = oldCooldown; }
             c.Conclude();
         }
 
