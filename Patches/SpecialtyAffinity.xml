@@ -51,6 +51,8 @@
 
   <!-- The Empire and the Traders Guild: high-tech weapons and armour. -->
   <Operation Class="PatchOperationAddModExtension">
+    <!-- Neither faction is in the game without its DLC, so a miss is fine. -->
+    <success>Always</success>
     <xpath>/Defs/FactionDef[defName="Empire" or defName="TradersGuild"]</xpath>
     <value>
       <li Class="MakersMark.SpecialtyAffinityExtension">
