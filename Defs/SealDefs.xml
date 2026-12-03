@@ -12,6 +12,8 @@
     <graphicData>
       <texPath>Things/Item/MakersMark_Seal</texPath>
       <graphicClass>Graphic_Single</graphicClass>
+      <!-- A seal is a small token; at a full cell its art would read as a floor tile. -->
+      <drawSize>0.5</drawSize>
     </graphicData>
     <useHitPoints>true</useHitPoints>
     <selectable>true</selectable>

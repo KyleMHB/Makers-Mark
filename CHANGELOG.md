@@ -28,6 +28,9 @@
 - Seals no longer come from the gifts of friendly factions that are not allies, and an attacked settlement drops seals only when its faction is hostile.
 - A colony master crafting with several known traditions picks one per different stat first, so a two-slot item gets two stats instead of two repeats of one.
 - A released master goes back to their roster without pushing it past its cap: if a replacement was already made, the newest replacement leaves the roster.
+- A master the colony holds prisoner can still teach their tradition after their faction is defeated.
+- An enslaved master rejoins their faction's roster when emancipated, and walks home to that faction instead of staying in yours. Imprisoning an enslaved master also hands them back to their faction's roster, as a held prisoner.
+- Seals have new art and lie on the map at half their old size.
 
 ### Fixed
 
