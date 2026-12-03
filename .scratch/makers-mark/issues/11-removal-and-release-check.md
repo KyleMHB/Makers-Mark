@@ -1,6 +1,6 @@
 # 11: Removal and release check
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01-10, Maker Record 01-03
 
