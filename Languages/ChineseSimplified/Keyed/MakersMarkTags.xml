@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-	<MakersMark_TagLabel>特质</MakersMark_TagLabel>
 	<MakersMark_TagValue>{0}（{1}）：{2}</MakersMark_TagValue>
 	<MakersMark_TagShare>（计入{0}）</MakersMark_TagShare>
 	<MakersMark_TagSlotsDesc>已用特质槽位：{0}/{1}。品质越高，可容纳的特质越多。</MakersMark_TagSlotsDesc>

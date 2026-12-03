@@ -203,32 +203,30 @@ public class CompMakerTags : ThingComp
         // and category of each in the text shown when the line is clicked.
         int count = Math.Min(tags.Count, SlotCapacity);
         if (count == 0) yield break;
-        var effects = new List<string>(count);
         var lines = new List<string>(count);
         bool reduced = false;
         for (int i = 0; i < count; i++)
         {
-            effects.Add(tags[i].Describe());
             lines.Add("MakersMark_TagsDescLine".Translate(TagValue(i)).Resolve());
             reduced |= ShareOf(i) < 1f;
         }
         string description = "MakersMark_TagsDesc".Translate().Resolve() + "\n\n" + string.Join("\n", lines);
         if (reduced) description += "\n\n" + "MakersMark_TagsShareDesc".Translate().Resolve();
         description += "\n\n" + "MakersMark_TagSlotsDesc".Translate(tags.Count, SlotCapacity).Resolve();
-        yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagsLabel".Translate(), string.Join(", ", effects), description, 4899);
+        yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagsLabel".Translate(), Effects(count), description, 4899);
     }
 
-    // Hover tooltip, shown in a pawn's Gear tab among other places. Some tag effects are folded into derived info card rows
-    // (melee damage per second), so this is where a player sees an item's tags without opening its card.
+    // Hover tooltip, shown in a pawn's Gear tab among other places: the same one line as the info card. Some tag effects are
+    // folded into derived info card rows (melee damage per second), so this is where a player sees an item's traits without
+    // opening its card.
     public override string CompTipStringExtra()
     {
         int count = Math.Min(tags.Count, SlotCapacity);
-        if (count == 0) return null;
-        var lines = new List<string>(count);
-        for (int i = 0; i < count; i++)
-            lines.Add("MakersMark_TagTip".Translate("MakersMark_TagLabel".Translate(), TagValue(i)).Resolve());
-        return string.Join("\n", lines);
+        return count == 0 ? null : "MakersMark_TagTip".Translate("MakersMark_TagsLabel".Translate(), Effects(count)).Resolve();
     }
+
+    /// <summary>The first <paramref name="count"/> traits' effects, joined by commas, such as "+12% damage, +10% attack speed".</summary>
+    private string Effects(int count) => string.Join(", ", tags.Take(count).Select(t => t.Describe()));
 
     /// <summary>A tag as the info card and tooltip show it, such as "Free Town (Blade): +12% damage (counts 50%)".</summary>
     private string TagValue(int slot)

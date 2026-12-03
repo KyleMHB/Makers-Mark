@@ -166,11 +166,9 @@ public sealed class TagsBatch : Batch
 
             string tip = weapon.GetTooltip().text;
             c.Observe("tooltip", tip.Replace("\n", " | "));
-            foreach (var tag in comp.Tags)
-            {
-                string line = $"Trait: {tag.factionName} (Blade): {tag.Describe()}";
-                c.Step(tip.IndexOf(line, StringComparison.OrdinalIgnoreCase) >= 0, "the hover tooltip lists " + line);
-            }
+            string line = "Traits: " + string.Join(", ", comp.Tags.Select(t => t.Describe()));
+            c.Step(tip.IndexOf(line, StringComparison.OrdinalIgnoreCase) >= 0 && tip.Split('\n').Count(l => l.StartsWith("Trait")) == 1,
+                "the hover tooltip lists the traits on one line: " + line);
 
             var dps = DefDatabase<StatDef>.GetNamed("MeleeWeapon_AverageDPS");
             string dpsNote = $"Traits: damage x{damage.FactorAt(14).ToString("0.###")}, cooldown x{speed.FactorAt(12).ToString("0.###")}, included in the figures above";

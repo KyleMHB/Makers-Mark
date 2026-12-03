@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <!-- A trait on a piece of gear, from a faction's speciality. {0} is the faction, {1} the gear category, {2} the effect such as +12% damage. -->
-  <MakersMark_TagLabel>Trait</MakersMark_TagLabel>
   <MakersMark_TagValue>{0} ({1}): {2}</MakersMark_TagValue>
   <!-- The info card's one line for an item's traits: the label, then each trait's effect, joined by commas. -->
   <MakersMark_TagsLabel>Traits</MakersMark_TagsLabel>
@@ -16,7 +15,7 @@
   <MakersMark_TagSlotsDesc>Trait slots used: {0} of {1}. Better quality holds more traits.</MakersMark_TagSlotsDesc>
   <!-- A line in a stat's breakdown: {0} is the factor the traits multiply the stat by, such as 1.12. -->
   <MakersMark_TagStatPart>Traits: x{0}</MakersMark_TagStatPart>
-  <!-- Hover tooltip line, one per trait: {0} is "Trait", {1} the trait as the info card shows it, such as "Free Town (Blade): +12% damage". -->
+  <!-- Hover tooltip, one line: {0} is "Traits", {1} the info card line's value, such as "+12% damage, +10% attack speed". -->
   <MakersMark_TagTip>{0}: {1}</MakersMark_TagTip>
   <!-- A note in the melee damage per second and armour penetration breakdowns, whose figures already include the traits. {0} is
        "Traits", {1} the effects joined by commas, each one MakersMark_NoteEffect, such as "damage x1.12, cooldown x0.88". -->

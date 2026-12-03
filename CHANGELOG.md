@@ -22,7 +22,7 @@
 - Seals also come from quest rewards of a specialist faction (8%), from the gifts of a visiting allied specialist (35%), from a hostile specialist's masters and raid leaders (60% and 25%), who drop them when they fall, and from attacked specialist settlements (60%). A faction that is always hostile can only be reached through the last two. All rates are set in XML.
 - A faction's type tilts what it specialises in: tribes favour bows, blades, blunt weapons and clothing, pirates and outlanders favour guns, and the Empire and Traders Guild favour blades, rifles and armour. A faction can still only roll what its tech level allows, and specialities already rolled in a save stay. A faction def can carry an affinity extension to set its own favourites.
 - Reforging can overwrite a filled trait slot even when the gear has a free one. Any bench that carries the reforge bench extension can be used, so modded smithies and tailoring benches can opt in.
-- Hovering over gear with traits, such as a row in a pawn's Gear tab, lists its traits and what each one does.
+- Hovering over gear with traits, such as a row in a pawn's Gear tab, shows its traits on one line, as the info card does.
 - The melee damage per second and armour penetration breakdowns on the info card name the traits their figures include. Before, a damage, attack speed or penetration trait changed those numbers without saying so.
 
 ### Changed
