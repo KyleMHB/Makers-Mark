@@ -13,6 +13,8 @@
     <graphicData>
       <texPath>Things/Item/MakersMark_License</texPath>
       <graphicClass>Graphic_Single</graphicClass>
+      <!-- A single sheet; at a full cell it would dwarf the gear around it. -->
+      <drawSize>0.6</drawSize>
     </graphicData>
     <useHitPoints>true</useHitPoints>
     <selectable>true</selectable>

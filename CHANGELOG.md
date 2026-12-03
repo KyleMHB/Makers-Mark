@@ -31,6 +31,7 @@
 - A master the colony holds prisoner can still teach their tradition after their faction is defeated.
 - An enslaved master rejoins their faction's roster when emancipated, and walks home to that faction instead of staying in yours. Imprisoning an enslaved master also hands them back to their faction's roster, as a held prisoner.
 - Seals have new art and lie on the map at half their old size.
+- The craft license and the reforge command have new art, and a license lies on the map at a little over half a cell.
 
 ### Fixed
 
