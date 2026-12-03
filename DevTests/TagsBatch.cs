@@ -15,7 +15,7 @@ public sealed class TagsBatch : Batch
 {
     private const string P = "makersmark.tags.";
     private const string Canary = P + "canary", Raider = P + "raider-gear", Penetration = P + "melee-penetration-and-wearer",
-        TechCap = P + "tech-level-cap", OneOff = P + "unique-and-persona", Before = P + "before-save", After = P + "reload-keeps-tags";
+        TechCap = P + "tech-level-cap", Visible = P + "tooltip-and-derived-notes", OneOff = P + "unique-and-persona", Before = P + "before-save", After = P + "reload-keeps-tags";
 
     public override string Id => "makersmark-tags";
     public override int SegmentCount => 2;
@@ -26,6 +26,7 @@ public sealed class TagsBatch : Batch
         new PlannedCase(Canary, Levels.Mechanical, "gear that can take a tag has the tag comp, gear that cannot has none, and every stat a trait changes has the tag stat part"),
         new PlannedCase(Raider, Levels.PlayerWorkflow, "raiders generated for a specialist faction carry tagged gear in its specialty, with the maker's mark, the tag on the info card and the bonus in the stat"),
         new PlannedCase(Penetration, Levels.Mechanical, "a melee armour penetration tag raises the weapon's penetration, and a wearer tag changes the wearer's move speed"),
+        new PlannedCase(Visible, Levels.Mechanical, "a tagged longsword's hover tooltip lists its tags, and the melee damage per second and armour penetration breakdowns note the tags their figures include"),
         new PlannedCase(TechCap, Levels.Mechanical, "for every faction and category, every item at or below the faction's tech level is tagged and none above it is"),
         new PlannedCase(OneOff, Levels.Mechanical, "unique (Odyssey) and persona (Royalty) weapons take no tag from a specialist but keep the maker's mark, where a normal weapon of the category is tagged"),
         new PlannedCase(Before, Levels.Mechanical, "a tagged item is spawned on the map and its tags are recorded"),
@@ -59,6 +60,8 @@ public sealed class TagsBatch : Batch
             var missing = DefDatabase<CraftBonusDef>.AllDefsListForReading.Where(b => b.kind == BonusKind.Stat && (b.stat.parts == null || !b.stat.parts.Any(p => p is StatPart_MakerTag))).Select(b => b.defName).ToList();
             c.Observe("traitsWithoutPart", string.Join(", ", missing));
             c.Step(missing.Count == 0, "every stat a trait changes has the tag stat part");
+            c.Step(new[] { "MeleeWeapon_AverageDPS", "MeleeWeapon_AverageArmorPenetration" }.All(n => DefDatabase<StatDef>.GetNamed(n).parts?.Any(p => p is StatPart_MakerTagNote) == true),
+                "melee damage per second and average armour penetration carry the tag note");
             c.Conclude();
         }
 
@@ -143,6 +146,49 @@ public sealed class TagsBatch : Batch
             float faster = wearer.GetStatValue(StatDefOf.MoveSpeed);
             c.Observe("speedWithout", speed).Observe("speedWith", faster);
             c.Step(speed > 0f && Close(faster, speed * 1.10f), "a +10% move speed tag on a worn belt raises the wearer's move speed by 10%");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Visible);
+            var sword = DefDatabase<ThingDef>.GetNamed("MeleeWeapon_LongSword");
+            var weapon = ThingMaker.MakeThing(sword, GenStuff.DefaultStuffFor(sword));
+            weapon.TryGetComp<CompQuality>().SetQuality(QualityCategory.Good, ArtGenerationContext.Outsider);
+            var comp = CompMakerTags.Of(weapon);
+            var damage = DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Damage");
+            var speed = DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_AttackSpeed");
+            // An item holds one tag per faction and category, so the second tag comes from another faction.
+            var other = able.First(f => f != faction);
+            c.Step(comp.Add(new Tradition(faction, GearCategory.Blade, damage, 14)) && comp.Add(new Tradition(other, GearCategory.Blade, speed, 12)), "a good longsword takes a damage and an attack speed tag");
+            ctx.Setup($"Made a good {weapon.LabelCap} and gave it {faction.Name}'s +14% damage and {other.Name}'s +12% attack speed tags");
+
+            string tip = weapon.GetTooltip().text;
+            c.Observe("tooltip", tip.Replace("\n", " | "));
+            foreach (var tag in comp.Tags)
+            {
+                string line = $"Tradition tag: {tag.factionName} (Blade): {tag.Describe()}";
+                c.Step(tip.IndexOf(line, StringComparison.OrdinalIgnoreCase) >= 0, "the hover tooltip lists " + line);
+            }
+
+            var dps = DefDatabase<StatDef>.GetNamed("MeleeWeapon_AverageDPS");
+            string dpsNote = $"Tradition tag: damage x{damage.FactorAt(14).ToString("0.###")}, cooldown x{speed.FactorAt(12).ToString("0.###")}, included in the figures above";
+            string dpsExplanation = dps.Worker.GetExplanationFull(StatRequest.For(weapon), dps.toStringNumberSense, weapon.GetStatValue(dps));
+            c.Observe("dpsExplanation", dpsExplanation.Replace("\n", " | "));
+            c.Step(dpsExplanation.IndexOf(dpsNote, StringComparison.OrdinalIgnoreCase) >= 0, "the melee damage per second breakdown says: " + dpsNote);
+
+            var plain = Twin(weapon);
+            string plainExplanation = dps.Worker.GetExplanationFull(StatRequest.For(plain), dps.toStringNumberSense, plain.GetStatValue(dps));
+            c.Step(plainExplanation.IndexOf("Tradition tag", StringComparison.OrdinalIgnoreCase) < 0 && plain.GetTooltip().text.IndexOf("Tradition tag", StringComparison.OrdinalIgnoreCase) < 0,
+                "an untagged longsword shows no tag line in its tooltip or damage per second breakdown");
+            c.Step(Close(weapon.GetStatValue(dps), plain.GetStatValue(dps) * damage.FactorAt(14) / speed.FactorAt(12)), "the note changes nothing: the tagged sword's damage per second is the untagged value with both tags");
+
+            var penetrating = ThingMaker.MakeThing(sword, weapon.Stuff);
+            var blade = DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Penetration");
+            CompMakerTags.Of(penetrating).Add(new Tradition(faction, GearCategory.Blade, blade, 15));
+            string apNote = $"Tradition tag: armour penetration x{blade.FactorAt(15).ToString("0.###")}, included in the figures above";
+            string apExplanation = AveragePenetration.Worker.GetExplanationFull(StatRequest.For(penetrating), AveragePenetration.toStringNumberSense, penetrating.GetStatValue(AveragePenetration));
+            c.Observe("apExplanation", apExplanation.Replace("\n", " | "));
+            c.Step(apExplanation.IndexOf(apNote, StringComparison.OrdinalIgnoreCase) >= 0, "the average armour penetration breakdown says: " + apNote);
             c.Conclude();
         }
 

@@ -2,7 +2,7 @@
 <Patch>
   <!-- Gives every stat a craft trait can change the part that applies an item's tradition tags. A stat with no parts is cached
        for good per thing, so the part has to be here, before defs finish loading, not added at startup. Keep this list equal to
-       the stats named in Defs/CraftBonusDefs.xml. -->
+       the stats named in Defs/CraftBonusDefs.xml. The last two operations add notes, not effects: see below. -->
 
   <Operation Class="PatchOperationConditional">
     <xpath>/Defs/StatDef[defName="MeleeWeapon_DamageMultiplier"]/parts</xpath>
@@ -193,6 +193,43 @@
     <nomatch Class="PatchOperationAdd">
       <xpath>/Defs/StatDef[defName="MoveSpeed"]</xpath>
       <value><parts><li Class="MakersMark.StatPart_MakerTag" /></parts></value>
+    </nomatch>
+  </Operation>
+
+  <!-- Notes for the derived melee stats. They are worked out from each attack's figures, which already include the tags, and
+       vanilla lists no factors for them, so these parts change nothing and only say which tags the figures include. -->
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="MeleeWeapon_AverageDPS"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_AverageDPS"]/parts</xpath>
+      <value>
+        <li Class="MakersMark.StatPart_MakerTagNote">
+          <stats><li>MeleeWeapon_DamageMultiplier</li><li>MeleeWeapon_CooldownMultiplier</li></stats>
+        </li>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_AverageDPS"]</xpath>
+      <value>
+        <parts>
+          <li Class="MakersMark.StatPart_MakerTagNote">
+            <stats><li>MeleeWeapon_DamageMultiplier</li><li>MeleeWeapon_CooldownMultiplier</li></stats>
+          </li>
+        </parts>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="MeleeWeapon_AverageArmorPenetration"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_AverageArmorPenetration"]/parts</xpath>
+      <value><li Class="MakersMark.StatPart_MakerTagNote"><meleePenetration>true</meleePenetration></li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeWeapon_AverageArmorPenetration"]</xpath>
+      <value><parts><li Class="MakersMark.StatPart_MakerTagNote"><meleePenetration>true</meleePenetration></li></parts></value>
     </nomatch>
   </Operation>
 </Patch>

@@ -205,19 +205,38 @@ public class CompMakerTags : ThingComp
         {
             var tag = tags[i];
             float share = ShareOf(i);
-            string value = "MakersMark_TagValue".Translate(tag.factionName, tag.category.Label(), tag.Describe()).Resolve();
             string description = "MakersMark_TagDesc".Translate(tag.factionName).Resolve();
             if (share < 1f)
-            {
-                string percent = (share * 100f).ToString("0.#") + "%";
-                value += " " + "MakersMark_TagShare".Translate(percent).Resolve();
-                description += "\n\n" + "MakersMark_TagShareDesc".Translate(percent).Resolve();
-            }
+                description += "\n\n" + "MakersMark_TagShareDesc".Translate(SharePercent(share)).Resolve();
             if (i == 0)
                 description += "\n\n" + "MakersMark_TagSlotsDesc".Translate(tags.Count, SlotCapacity).Resolve();
-            yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagLabel".Translate(), value, description, priority--);
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagLabel".Translate(), TagValue(i), description, priority--);
         }
     }
+
+    // Hover tooltip, shown in a pawn's Gear tab among other places. Some tag effects are folded into derived info card rows
+    // (melee damage per second), so this is where a player sees an item's tags without opening its card.
+    public override string CompTipStringExtra()
+    {
+        int count = Math.Min(tags.Count, SlotCapacity);
+        if (count == 0) return null;
+        var lines = new List<string>(count);
+        for (int i = 0; i < count; i++)
+            lines.Add("MakersMark_TagTip".Translate("MakersMark_TagLabel".Translate(), TagValue(i)).Resolve());
+        return string.Join("\n", lines);
+    }
+
+    /// <summary>A tag as the info card and tooltip show it, such as "Free Town (Blade): +12% damage (counts 50%)".</summary>
+    private string TagValue(int slot)
+    {
+        var tag = tags[slot];
+        string value = "MakersMark_TagValue".Translate(tag.factionName, tag.category.Label(), tag.Describe()).Resolve();
+        float share = ShareOf(slot);
+        if (share < 1f) value += " " + "MakersMark_TagShare".Translate(SharePercent(share)).Resolve();
+        return value;
+    }
+
+    private static string SharePercent(float share) => (share * 100f).ToString("0.#") + "%";
 }
 
 /// <summary>An item's quality sets its slots, so a change of quality trims the tags a crafting step added before it was known.</summary>

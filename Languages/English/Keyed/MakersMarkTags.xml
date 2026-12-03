@@ -11,4 +11,14 @@
   <MakersMark_TagSlotsDesc>Tag slots used: {0} of {1}. Better quality holds more tags.</MakersMark_TagSlotsDesc>
   <!-- A line in a stat's breakdown: {0} is the factor the tags multiply the stat by, such as 1.12. -->
   <MakersMark_TagStatPart>Tradition tag: x{0}</MakersMark_TagStatPart>
+  <!-- Hover tooltip line, one per tag: {0} is "Tradition tag", {1} the tag as the info card shows it, such as "Free Town (Blade): +12% damage". -->
+  <MakersMark_TagTip>{0}: {1}</MakersMark_TagTip>
+  <!-- A note in the melee damage per second and armour penetration breakdowns, whose figures already include the tags. {0} is
+       "Tradition tag", {1} the effects joined by commas, each one MakersMark_NoteEffect, such as "damage x1.12, cooldown x0.88". -->
+  <MakersMark_TagIncluded>{0}: {1}, included in the figures above</MakersMark_TagIncluded>
+  <!-- {0} is what the tag changes (one of the three below), {1} the factor, such as 1.12. -->
+  <MakersMark_NoteEffect>{0} x{1}</MakersMark_NoteEffect>
+  <MakersMark_NoteDamage>damage</MakersMark_NoteDamage>
+  <MakersMark_NoteCooldown>cooldown</MakersMark_NoteCooldown>
+  <MakersMark_NotePenetration>armour penetration</MakersMark_NotePenetration>
 </LanguageData>
