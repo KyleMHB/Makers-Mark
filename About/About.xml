@@ -17,6 +17,7 @@
     <li>
       <packageId>kylemhb.makerrecord</packageId>
       <displayName>Maker Record</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3850181130</steamWorkshopUrl>
       <downloadUrl>https://github.com/KyleMHB/Maker-Record</downloadUrl>
     </li>
   </modDependencies>

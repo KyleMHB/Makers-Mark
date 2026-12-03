@@ -51,7 +51,7 @@ Seals come from a friendly faction's traders, its quest rewards, gifts from alli
 [h2]Requirements and compatibility[/h2]
 
 [list]
-[*]Requires Harmony and [url=https://github.com/KyleMHB/Maker-Record]Maker Record[/url].
+[*]Requires Harmony and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850181130]Maker Record[/url].
 [*]Safe to add to an existing save. Factions roll their specialities and masters when the save loads.
 [*]Removing it from a save is not supported. The save still loads, but traits and seals stop working and the game logs errors.
 [*]Modded factions specialise if they are humanlike and declare a tech level. Modded gear sorts into categories from its stats.
