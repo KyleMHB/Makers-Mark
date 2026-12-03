@@ -205,6 +205,8 @@ public sealed class RostersBatch : Batch
                 c.Step(credited.Spawned, "the credited item is on the map");
                 c.Conclude();
                 ctx.Remember("fingerprint", fingerprint);
+                // Earlier batches in the same session may have logged unresolved references of their own; only new ones count.
+                ctx.Remember("unresolvedBefore", Log.Messages.Count(m => (m.text ?? "").Contains("Could not resolve reference")).ToString());
                 ctx.Remember("item", credited.thingIDNumber.ToString());
                 ctx.Remember("maker", MakerRecords.Get(credited).MakerName);
             }
@@ -230,7 +232,7 @@ public sealed class RostersBatch : Batch
             c.Step(all.All(p => !p.Discarded && p.IsWorldPawn()) && before == Fingerprint(world), "rosters survive " + GcPasses + " more cleanup passes");
             var unresolved = Log.Messages.Where(m => (m.text ?? "").Contains("Could not resolve reference")).ToList();
             foreach (var m in unresolved.Take(3)) c.Note("logged: " + m.text.Split('\n')[0]);
-            c.Step(unresolved.Count == 0, "loading logged no unresolved reference");
+            c.Step(unresolved.Count <= int.Parse(ctx.Recall("unresolvedBefore") ?? "0"), "loading logged no unresolved reference");
             c.Conclude();
         }
     }

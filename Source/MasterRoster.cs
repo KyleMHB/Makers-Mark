@@ -163,6 +163,8 @@ public static class MasterRoster
         // Only for a kind the faction's groups are made of: the game also generates pawns for other purposes while a group is
         // being made (a relative of a raider, say), and a master spent there would not be in the group.
         if (!MakesGroupsOf(request.Faction.def, request.KindDef)) return null;
+        // The trader of a caravan is picked from the group's trader kinds, which are not always flagged as trader kinds.
+        if (request.Faction.def.pawnGroupMakers.Any(g => g.traders != null && g.traders.Any(o => o.kind == request.KindDef))) return null;
         var world = MakersMarkWorld.Current;
         if (world == null) return null;
         var masters = world.MastersOf(request.Faction);
