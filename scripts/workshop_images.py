@@ -1,8 +1,9 @@
 """Builds the Workshop description panels as parchment cards in the style of Maker Record's preview image.
 
-  python scripts/workshop_images.py
+  python scripts/workshop_images.py            # the description cards
+  python scripts/workshop_images.py preview    # About/Preview.png
 
-Writes docs/images/workshop/*.png. The values on each card are copied from in-game captures in work/showcase, so retake
+Writes docs/images/workshop/*.png, or the Workshop preview. The values on each card are copied from in-game captures in work/showcase, so retake
 the capture and update the card when the mod's text changes. Colours are sampled from Maker Record's About/Preview.png.
 """
 from pathlib import Path
@@ -22,6 +23,8 @@ INK = (69, 45, 19)              # dark brown text and border
 # Bahnschrift is a plain, readable face close to the preview's title lettering. RimWorld's own font draws % badly, and
 # every trait is a percentage.
 FONT = "C:/Windows/Fonts/bahnschrift.ttf"
+# RimWorld's own face, for the mod name on the preview only. The title has no % for it to draw badly.
+RIMWORLD_FONT = "E:/Coding/Rimworld/Configurable Quality/artifacts/steam-page-mockup/RimWordFont.ttf"
 
 # Drawn at twice the ~636 px description column, so the text stays sharp when Steam scales it down.
 SCALE = 2
@@ -120,6 +123,49 @@ def card(title: str, rows: list[tuple[str, str]], notes: list[str], name: str, a
     print("wrote", OUT / f"{name}.png", sheet.size)
 
 
+def preview() -> None:
+    """The Workshop preview, About/Preview.png: Maker Record's preview layout with this mod's seal, a heavy SMG and its
+    traits, in the same readable face as the cards."""
+    w, h = 1280, 720
+    global WIDTH
+    saved, WIDTH = WIDTH, w
+    sheet = paper(h)
+    WIDTH = saved
+    draw = ImageDraw.Draw(sheet)
+
+    # The widest size that leaves the gun clear, as in Maker Record's preview.
+    size = 132
+    while ImageFont.truetype(RIMWORLD_FONT, size).getlength("MAKER'S") > 560:
+        size -= 2
+    title = ImageFont.truetype(RIMWORLD_FONT, size)
+    draw.text((30, 138), "MAKER'S", font=title, fill=INK, anchor="ls")
+    draw.text((30, 268), "MARK", font=title, fill=INK, anchor="ls")
+
+    gun = Image.open(ART / "HeavySMG.png").convert("RGBA")
+    gun = gun.crop(gun.getbbox())
+    gun = gun.resize((gun.width * 3, gun.height * 3), Image.LANCZOS).rotate(-28, expand=True, resample=Image.BICUBIC)
+    sheet.paste(gun, (790 - gun.width // 2, 165 - gun.height // 2), gun)
+
+    seal = Image.open(SEAL).convert("RGBA").resize((250, 250), Image.LANCZOS)
+    sheet.paste(seal, (w - 270, 30), seal)
+
+    label = ImageFont.truetype(FONT, 58)
+    value = ImageFont.truetype(FONT, 58)
+    value.set_variation_by_name("SemiBold")
+    rows = [("Item:", "Heavy SMG (masterwork)"), ("Made by:", "Daichi Frost"),
+            ("Speciality:", "Southeastern Shoin Rifle"), ("Traits:", "+15% range, -12% aim time")]
+    y = 340
+    for k, v in rows:
+        draw.text((34, y), k, font=label, fill=INK)
+        draw.text((w - 34, y), v, font=value, fill=INK, anchor="ra")
+        y += 92
+    draw.rectangle([0, 0, w - 1, h - 1], outline=INK, width=8)
+
+    out = ROOT / "About" / "Preview.png"
+    sheet.save(out, optimize=True)
+    print("wrote", out)
+
+
 def main() -> None:
     # Traits on gear, from work/showcase/traits-info-card-crop.png: a masterwork heavy SMG with three rifle traits.
     card(
@@ -166,4 +212,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    preview() if sys.argv[1:] == ["preview"] else main()
