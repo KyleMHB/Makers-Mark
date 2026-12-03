@@ -72,7 +72,7 @@ public class CompMakerTags : ThingComp
     public bool Add(Tradition tradition)
     {
         if (tradition == null || !HasFreeSlot || Has(tradition)) return false;
-        tags.Add(Copy(tradition));
+        tags.Add(tradition.Copy());
         resolved = null;
         return true;
     }
@@ -87,7 +87,7 @@ public class CompMakerTags : ThingComp
         if (tradition == null || slot < 0 || slot >= tags.Count) return false;
         for (int i = 0; i < tags.Count; i++)
             if (i != slot && tags[i].SameAs(tradition)) return false;
-        tags[slot] = Copy(tradition);
+        tags[slot] = tradition.Copy();
         resolved = null;
         return true;
     }
@@ -100,7 +100,7 @@ public class CompMakerTags : ThingComp
     public bool AddBeforeQuality(Tradition tradition)
     {
         if (tradition == null || Has(tradition)) return false;
-        tags.Add(Copy(tradition));
+        tags.Add(tradition.Copy());
         resolved = null;
         return true;
     }
@@ -112,16 +112,6 @@ public class CompMakerTags : ThingComp
         if (tags.Count > capacity) tags.RemoveRange(capacity, tags.Count - capacity);
         resolved = null;
     }
-
-    private static Tradition Copy(Tradition tradition) => new Tradition
-    {
-        factionLoadId = tradition.factionLoadId,
-        factionName = tradition.factionName,
-        category = tradition.category,
-        bonusDefName = tradition.bonusDefName,
-        percent = tradition.percent,
-        techLevel = tradition.techLevel,
-    };
 
     /// <summary>The share of the tag in <paramref name="slot"/> that counts (1, 0.5, 0.25): below 1 when the item has a stronger tag on the same stat.</summary>
     public float ShareOf(int slot)

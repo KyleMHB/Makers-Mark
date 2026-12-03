@@ -43,11 +43,7 @@ public class CompLicense : ThingComp
         var thing = ThingMaker.MakeThing(MakersMarkLicenseDefOf.MakersMark_License);
         var comp = Of(thing);
         if (comp == null) return null;
-        comp.tradition = new Tradition
-        {
-            factionLoadId = tradition.factionLoadId, factionName = tradition.factionName, category = tradition.category,
-            bonusDefName = tradition.bonusDefName, percent = tradition.percent, techLevel = tradition.techLevel,
-        };
+        comp.tradition = tradition.Copy();
         return thing;
     }
 

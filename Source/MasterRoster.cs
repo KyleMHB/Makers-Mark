@@ -83,7 +83,7 @@ public sealed partial class MakersMarkWorld
     public void AddMaster(FactionData data, Pawn pawn)
     {
         if (data.Masters.Any(m => m.pawn == pawn)) return;
-        data.AddEntry(new RosterMaster(pawn, Copy(data.specialty)));
+        data.AddEntry(new RosterMaster(pawn, data.specialty.Copy()));
         rosterPawns = null;
     }
 
@@ -110,11 +110,6 @@ public sealed partial class MakersMarkWorld
     public RosterMaster RosterEntryOf(Pawn pawn) =>
         IsRosterMaster(pawn) ? All.SelectMany(d => d.Masters).FirstOrDefault(m => m.pawn == pawn) : null;
 
-    private static Tradition Copy(Tradition t) => new Tradition
-    {
-        factionLoadId = t.factionLoadId, factionName = t.factionName, category = t.category,
-        bonusDefName = t.bonusDefName, percent = t.percent, techLevel = t.techLevel,
-    };
 }
 
 /// <summary>Credits a specialist faction's gear in its specialty to one of its roster masters, and puts masters in its groups.</summary>

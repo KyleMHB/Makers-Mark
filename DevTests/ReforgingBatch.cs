@@ -30,6 +30,16 @@ public sealed class ReforgingBatch : Batch
     };
 
     // Offsets here were laid out from the map centre; they now count from the cleared patch (3 and 2 are the old origin).
+    // Another faction's tradition in the same category and trait as the original, at its own strength.
+    private static Tradition Variant(Tradition original, int factionLoadId, string factionName, int percent)
+    {
+        var copy = original.Copy();
+        copy.factionLoadId = factionLoadId;
+        copy.factionName = factionName;
+        copy.percent = percent;
+        return copy;
+    }
+
     private static IntVec3 Shop(CellRect shop, int dx, int dz) => new IntVec3(shop.minX + dx - 3, 0, shop.minZ + dz - 2);
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -130,7 +140,7 @@ public sealed class ReforgingBatch : Batch
             c.Step(tags.Tags.Count == 1 && tags.Tags[0].SameAs(t1), "the master's gear carries the learned tradition in one of two slots");
 
             // A second tradition: another faction's, in the same category, learned from a license-like route.
-            t2 = new Tradition { factionLoadId = f2.loadID, factionName = f2.Name, category = t1.category, bonusDefName = t1.bonusDefName, percent = t1.percent + 2, techLevel = t1.techLevel };
+            t2 = Variant(t1, f2.loadID, f2.Name, t1.percent + 2);
             colony.Learn(t2);
             var quality = item.TryGetComp<CompQuality>().Quality;
             GenSpawn.Spawn(item, Shop(shop, 4, 6), map);
@@ -162,7 +172,7 @@ public sealed class ReforgingBatch : Batch
         {
             var c = ctx.Begin(Refused);
             var tags = CompMakerTags.Of(item);
-            var t3 = new Tradition { factionLoadId = 777001, factionName = "Test Folk", category = t1.category, bonusDefName = t1.bonusDefName, percent = 9, techLevel = t1.techLevel };
+            var t3 = Variant(t1, 777001, "Test Folk", 9);
             colony.Learn(t3);
             var fresh = Make(item.def);
             fresh.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Good, ArtGenerationContext.Colony);
@@ -220,7 +230,7 @@ public sealed class ReforgingBatch : Batch
             var c = ctx.Begin(Overwrite);
             var tags = CompMakerTags.Of(item);
             var f3 = Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer && f != specialists[0] && f != f2);
-            var t3 = new Tradition { factionLoadId = f3.loadID, factionName = f3.Name, category = t1.category, bonusDefName = t1.bonusDefName, percent = t1.percent + 4, techLevel = t1.techLevel };
+            var t3 = Variant(t1, f3.loadID, f3.Name, t1.percent + 4);
             colony.Learn(t3);
             var quality = item.TryGetComp<CompQuality>().Quality;
             var kept = tags.Tags[1];

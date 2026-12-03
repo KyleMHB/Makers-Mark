@@ -36,7 +36,7 @@ public sealed class ColonyTraditions : WorldComponent
     public bool Learn(Tradition tradition)
     {
         if (tradition == null || Knows(tradition)) return false;
-        known.Add(Copy(tradition));
+        known.Add(tradition.Copy());
         if (Verse.Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null)
             Messages.Message("MakersMark_TraditionLearned".Translate(tradition.factionName, tradition.category.Label(), tradition.Describe()),
                 MessageTypeDefOf.PositiveEvent, historical: false);
@@ -76,12 +76,6 @@ public sealed class ColonyTraditions : WorldComponent
         Learn(tradition);
         return true;
     }
-
-    private static Tradition Copy(Tradition t) => new Tradition
-    {
-        factionLoadId = t.factionLoadId, factionName = t.factionName, category = t.category,
-        bonusDefName = t.bonusDefName, percent = t.percent, techLevel = t.techLevel,
-    };
 
     public override void ExposeData()
     {

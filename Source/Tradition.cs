@@ -38,6 +38,13 @@ public sealed class Tradition : IExposable
         this.percent = percent;
     }
 
+    /// <summary>An independent copy, so a tag, a roster entry or a license can keep a tradition after the original changes or goes.</summary>
+    public Tradition Copy() => new Tradition
+    {
+        factionLoadId = factionLoadId, factionName = factionName, category = category,
+        bonusDefName = bonusDefName, percent = percent, techLevel = techLevel,
+    };
+
     /// <summary>The trait's def, or null when the def is gone (the mod that added it was removed).</summary>
     public CraftBonusDef Bonus => DefDatabase<CraftBonusDef>.GetNamedSilentFail(bonusDefName);
 
