@@ -72,7 +72,26 @@ public sealed partial class MakersMarkWorld
     {
         if (!entry.held) return;
         entry.held = false;
-        // Over the cap means a replacement already used up the vacancy; otherwise the vacancy is still pending.
+        SettleReturn(data, entry);
+    }
+
+    /// <summary>
+    /// A master who was enslaved by the player and has gone back to their faction, by being freed or imprisoned, rejoins its roster
+    /// as a released master does. Nothing happens when the faction has no roster or the pawn is already on it.
+    /// </summary>
+    public void MasterRejoined(Pawn pawn, Faction faction)
+    {
+        if (pawn == null || pawn.Dead || faction == null || faction.defeated) return;
+        var data = Get(faction);
+        if (data?.specialty == null || !data.rosterBuilt || IsRosterMaster(pawn)) return;
+        AddMaster(data, pawn);
+        SettleReturn(data, data.Masters.First(m => m.pawn == pawn));
+    }
+
+    // A returning master cancels the vacancy they left. Over the cap means a replacement already used it up: the returning master
+    // keeps their place and the newest replacement is taken off the roster, becoming an ordinary world pawn.
+    private void SettleReturn(FactionData data, RosterMaster entry)
+    {
         if (data.ActiveCount <= data.rosterCap)
         {
             data.CancelVacancy();
@@ -144,6 +163,53 @@ public sealed partial class MakersMarkWorld
         data.rosterBuilt = true;
         data.ClearVacancies();
         foreach (var master in data.Masters.ToList()) MasterLeft(master.pawn, RosterLeaveReason.FactionDefeated);
+    }
+}
+
+/// <summary>Which masters are former roster masters the player enslaved, and the faction they were taken from.</summary>
+internal static class EnslavedMasters
+{
+    /// <summary>The faction the master was enslaved from, or null when the pawn is not an enslaved master.</summary>
+    public static Faction HomeOf(Pawn pawn)
+    {
+        var trait = MakersMarkTraitDefOf.MakersMark_MasterCraftsman;
+        if (pawn == null || !pawn.IsSlave || trait == null || pawn.story?.traits?.HasTrait(trait) != true) return null;
+        var home = pawn.SlaveFaction;
+        return home != null && !home.IsPlayer ? home : null;
+    }
+}
+
+/// <summary>
+/// Imprisoning a slave hands them back to the faction they were enslaved from (as a prisoner). An enslaved master who goes back
+/// that way rejoins its roster; being held, the next roster check marks them held as with any captured master.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.SetFaction), new[] { typeof(Faction), typeof(Pawn) })]
+public static class Patch_Pawn_SetFaction_SlaveReturns
+{
+    public static void Prefix(Pawn __instance, Faction newFaction, out bool __state) =>
+        __state = newFaction != null && EnslavedMasters.HomeOf(__instance) == newFaction;
+
+    public static void Postfix(Pawn __instance, Faction newFaction, bool __state)
+    {
+        if (__state) MakersMarkWorld.Current?.MasterRejoined(__instance, newFaction);
+    }
+}
+
+/// <summary>
+/// An emancipated slave walks off the map and, in vanilla, stays in the player's faction as a world pawn. An emancipated master
+/// goes home instead: back to the faction they were enslaved from, and onto its roster.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.ExitMap))]
+public static class Patch_Pawn_ExitMap_FreedMasterGoesHome
+{
+    public static void Prefix(Pawn __instance, out Faction __state) =>
+        __state = __instance.guest?.Released == true ? EnslavedMasters.HomeOf(__instance) : null;
+
+    public static void Postfix(Pawn __instance, Faction __state)
+    {
+        if (__state == null || __instance.Dead || __instance.Discarded || __state.defeated) return;
+        if (__instance.Faction != __state) __instance.SetFaction(__state);
+        MakersMarkWorld.Current?.MasterRejoined(__instance, __state);
     }
 }
 
