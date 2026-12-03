@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_Category_Blade>刀剑</MakersMark_Category_Blade>
+	<MakersMark_Category_Blunt>钝器</MakersMark_Category_Blunt>
+	<MakersMark_Category_Bow>弓</MakersMark_Category_Bow>
+	<MakersMark_Category_Pistol>手枪</MakersMark_Category_Pistol>
+	<MakersMark_Category_Rifle>步枪</MakersMark_Category_Rifle>
+	<MakersMark_Category_Shotgun>霰弹枪</MakersMark_Category_Shotgun>
+	<MakersMark_Category_Heavy>重型</MakersMark_Category_Heavy>
+	<MakersMark_Category_Armour>护甲</MakersMark_Category_Armour>
+	<MakersMark_Category_Clothing>衣物</MakersMark_Category_Clothing>
+	<MakersMark_Category_Headgear>头饰</MakersMark_Category_Headgear>
+	<MakersMark_Category_Utility>实用装备</MakersMark_Category_Utility>
+	<MakersMark_Category_None>无</MakersMark_Category_None>
+	<MakersMark_BonusLine>{0} {1}</MakersMark_BonusLine>
+	<MakersMark_FactionSpecialty>专长：{0}</MakersMark_FactionSpecialty>
+	<MakersMark_FactionTrait>特质：{0}</MakersMark_FactionTrait>
+</LanguageData>

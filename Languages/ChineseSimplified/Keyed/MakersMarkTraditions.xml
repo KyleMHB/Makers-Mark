@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_TraditionLearned>殖民地已学会{0}的{1}工艺传统：{2}。</MakersMark_TraditionLearned>
+	<MakersMark_KnownButton>已掌握的传统（{0}）</MakersMark_KnownButton>
+	<MakersMark_KnownTitle>已掌握的传统</MakersMark_KnownTitle>
+	<MakersMark_KnownNone>殖民地尚未学会任何传统。请招募一位工艺大师，或让监管员向被俘的大师学习。</MakersMark_KnownNone>
+</LanguageData>

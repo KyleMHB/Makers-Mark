@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_TagLabel>Знак традиции</MakersMark_TagLabel>
+	<MakersMark_TagValue>{0} ({1}): {2}</MakersMark_TagValue>
+	<MakersMark_TagDesc>Ремесленная традиция фракции «{0}». Снаряжение, которое она изготавливает по своей специализации, несёт эту черту, а показатели на этой карточке уже учитывают её.</MakersMark_TagDesc>
+	<MakersMark_TagShare>(засчитывается: {0})</MakersMark_TagShare>
+	<MakersMark_TagShareDesc>На этом предмете есть более сильный знак для того же показателя, поэтому этот засчитывается в размере {0}. Знаки для разных показателей действуют полностью; второй знак для одного показателя засчитывается наполовину, третий — на четверть.</MakersMark_TagShareDesc>
+	<MakersMark_TagSlotsDesc>Занято ячеек для знаков: {0} из {1}. Чем выше качество, тем больше знаков.</MakersMark_TagSlotsDesc>
+	<MakersMark_TagStatPart>Знак традиции: x{0}</MakersMark_TagStatPart>
+</LanguageData>

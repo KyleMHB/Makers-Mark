@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_TraditionLearned>Колония освоила ремесленную традицию «{1}» фракции «{0}»: {2}.</MakersMark_TraditionLearned>
+	<MakersMark_KnownButton>Известные традиции ({0})</MakersMark_KnownButton>
+	<MakersMark_KnownTitle>Известные традиции</MakersMark_KnownTitle>
+	<MakersMark_KnownNone>Колония пока не освоила ни одной традиции. Примите в колонию мастера или поручите надзирателю перенять традицию у пленного мастера.</MakersMark_KnownNone>
+</LanguageData>

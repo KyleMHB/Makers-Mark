@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_Blade_Damage.label>урон</MakersMark_Blade_Damage.label>
+	<MakersMark_Blade_Penetration.label>пробивание брони</MakersMark_Blade_Penetration.label>
+	<MakersMark_Blade_AttackSpeed.label>скорость атаки</MakersMark_Blade_AttackSpeed.label>
+	<MakersMark_Blunt_Damage.label>урон</MakersMark_Blunt_Damage.label>
+	<MakersMark_Blunt_Penetration.label>пробивание брони</MakersMark_Blunt_Penetration.label>
+	<MakersMark_Blunt_AttackSpeed.label>скорость атаки</MakersMark_Blunt_AttackSpeed.label>
+	<MakersMark_Bow_Damage.label>урон</MakersMark_Bow_Damage.label>
+	<MakersMark_Bow_Range.label>дальность</MakersMark_Bow_Range.label>
+	<MakersMark_Ranged_AimTime.label>время прицеливания</MakersMark_Ranged_AimTime.label>
+	<MakersMark_Pistol_Accuracy.label>точность</MakersMark_Pistol_Accuracy.label>
+	<MakersMark_Ranged_FireRate.label>скорострельность</MakersMark_Ranged_FireRate.label>
+	<MakersMark_Gun_Damage.label>урон</MakersMark_Gun_Damage.label>
+	<MakersMark_Rifle_Accuracy.label>точность</MakersMark_Rifle_Accuracy.label>
+	<MakersMark_Heavy_Penetration.label>пробивание брони</MakersMark_Heavy_Penetration.label>
+	<MakersMark_Armour_Sharp.label>броня: проникновение</MakersMark_Armour_Sharp.label>
+	<MakersMark_Armour_Blunt.label>броня: удар</MakersMark_Armour_Blunt.label>
+	<MakersMark_Armour_Heat.label>броня: нагрев</MakersMark_Armour_Heat.label>
+	<MakersMark_Clothing_ColdInsulation.label>изоляция: холод</MakersMark_Clothing_ColdInsulation.label>
+	<MakersMark_Clothing_HeatInsulation.label>изоляция: тепло</MakersMark_Clothing_HeatInsulation.label>
+	<MakersMark_Utility_CarryingCapacity.label>грузоподъёмность</MakersMark_Utility_CarryingCapacity.label>
+	<MakersMark_Utility_MoveSpeed.label>скорость передвижения</MakersMark_Utility_MoveSpeed.label>
+</LanguageData>

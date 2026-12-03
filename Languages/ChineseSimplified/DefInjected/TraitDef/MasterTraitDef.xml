@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_MasterCraftsman.degreeDatas.0.label>工艺大师</MakersMark_MasterCraftsman.degreeDatas.0.label>
+	<MakersMark_MasterCraftsman.degreeDatas.0.description>[PAWN_nameDef]精通[PAWN_possessive]族人的工艺。[PAWN_possessive]派系作坊出品的装备带有[PAWN_possessive]的名字。</MakersMark_MasterCraftsman.degreeDatas.0.description>
+</LanguageData>

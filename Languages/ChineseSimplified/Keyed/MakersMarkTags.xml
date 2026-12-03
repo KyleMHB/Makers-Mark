@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_TagLabel>传统标记</MakersMark_TagLabel>
+	<MakersMark_TagValue>{0}（{1}）：{2}</MakersMark_TagValue>
+	<MakersMark_TagDesc>{0}的工艺传统。该派系按专长制作的装备带有此特质，本卡片上的数值已包含其效果。</MakersMark_TagDesc>
+	<MakersMark_TagShare>（计入{0}）</MakersMark_TagShare>
+	<MakersMark_TagShareDesc>这件物品上有针对同一属性的更强标记，因此此标记只按{0}计入。针对不同属性的标记全额生效；同一属性的第二个标记按一半计入，第三个按四分之一计入。</MakersMark_TagShareDesc>
+	<MakersMark_TagSlotsDesc>已用标记槽位：{0}/{1}。品质越高，可容纳的标记越多。</MakersMark_TagSlotsDesc>
+	<MakersMark_TagStatPart>传统标记：x{0}</MakersMark_TagStatPart>
+</LanguageData>

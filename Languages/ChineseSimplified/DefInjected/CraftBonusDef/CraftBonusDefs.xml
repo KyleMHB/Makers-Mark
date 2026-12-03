@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_Blade_Damage.label>伤害</MakersMark_Blade_Damage.label>
+	<MakersMark_Blade_Penetration.label>护甲穿透</MakersMark_Blade_Penetration.label>
+	<MakersMark_Blade_AttackSpeed.label>攻击速度</MakersMark_Blade_AttackSpeed.label>
+	<MakersMark_Blunt_Damage.label>伤害</MakersMark_Blunt_Damage.label>
+	<MakersMark_Blunt_Penetration.label>护甲穿透</MakersMark_Blunt_Penetration.label>
+	<MakersMark_Blunt_AttackSpeed.label>攻击速度</MakersMark_Blunt_AttackSpeed.label>
+	<MakersMark_Bow_Damage.label>伤害</MakersMark_Bow_Damage.label>
+	<MakersMark_Bow_Range.label>射程</MakersMark_Bow_Range.label>
+	<MakersMark_Ranged_AimTime.label>瞄准时间</MakersMark_Ranged_AimTime.label>
+	<MakersMark_Pistol_Accuracy.label>射击精度</MakersMark_Pistol_Accuracy.label>
+	<MakersMark_Ranged_FireRate.label>射速</MakersMark_Ranged_FireRate.label>
+	<MakersMark_Gun_Damage.label>伤害</MakersMark_Gun_Damage.label>
+	<MakersMark_Rifle_Accuracy.label>射击精度</MakersMark_Rifle_Accuracy.label>
+	<MakersMark_Heavy_Penetration.label>护甲穿透</MakersMark_Heavy_Penetration.label>
+	<MakersMark_Armour_Sharp.label>护甲 - 利器</MakersMark_Armour_Sharp.label>
+	<MakersMark_Armour_Blunt.label>护甲 - 钝器</MakersMark_Armour_Blunt.label>
+	<MakersMark_Armour_Heat.label>护甲 - 热能</MakersMark_Armour_Heat.label>
+	<MakersMark_Clothing_ColdInsulation.label>隔温 - 寒冷</MakersMark_Clothing_ColdInsulation.label>
+	<MakersMark_Clothing_HeatInsulation.label>隔温 - 炎热</MakersMark_Clothing_HeatInsulation.label>
+	<MakersMark_Utility_CarryingCapacity.label>携带能力</MakersMark_Utility_CarryingCapacity.label>
+	<MakersMark_Utility_MoveSpeed.label>移动速度</MakersMark_Utility_MoveSpeed.label>
+</LanguageData>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_SealLabel>{0}印章</MakersMark_SealLabel>
+	<MakersMark_SealInspect>用于以{0}的传统重铸装备。</MakersMark_SealInspect>
+	<MakersMark_SealStatLabel>派系</MakersMark_SealStatLabel>
+	<MakersMark_SealStatDesc>殖民地的工艺大师消耗一枚此印章，即可用{0}的传统重铸一件装备。</MakersMark_SealStatDesc>
+	<MakersMark_ReforgeGizmo>重铸</MakersMark_ReforgeGizmo>
+	<MakersMark_ReforgeGizmoDesc>让殖民地的工艺大师在铁匠台上，用殖民地已掌握的传统重铸这件装备。需要消耗材料、工时和一枚该派系的印章。</MakersMark_ReforgeGizmoDesc>
+	<MakersMark_ReforgeCancel>取消重铸</MakersMark_ReforgeCancel>
+	<MakersMark_ReforgeCancelDesc>不再等待工艺大师重铸这件装备。</MakersMark_ReforgeCancelDesc>
+	<MakersMark_ReforgeNone>殖民地没有掌握适用于这件装备的传统。</MakersMark_ReforgeNone>
+	<MakersMark_ReforgeAdd>添加{1}{2}传统（{3}）</MakersMark_ReforgeAdd>
+	<MakersMark_ReforgeReplace>用{1}{2}传统（{3}）替换{4}</MakersMark_ReforgeReplace>
+	<MakersMark_ReforgeOrdered>{0}将以{1}的{2}传统重铸。</MakersMark_ReforgeOrdered>
+	<MakersMark_ReforgeDone>{0}已以{1}的{2}传统重铸：{3}。</MakersMark_ReforgeDone>
+	<MakersMark_ReforgeNoTags>这件装备无法带有传统标记。</MakersMark_ReforgeNoTags>
+	<MakersMark_ReforgeWrongCategory>这不是{0}类装备。</MakersMark_ReforgeWrongCategory>
+	<MakersMark_ReforgeTooAdvanced>这件装备比该派系的工艺水平更先进。</MakersMark_ReforgeTooAdvanced>
+	<MakersMark_ReforgeNotKnown>殖民地尚未掌握这项传统。</MakersMark_ReforgeNotKnown>
+	<MakersMark_ReforgeHasTag>这件装备已带有该派系传统的标记。</MakersMark_ReforgeHasTag>
+	<MakersMark_ReforgeNoFreeSlot>这件装备没有空闲的标记槽位。</MakersMark_ReforgeNoFreeSlot>
+	<MakersMark_ReforgeNoSlot>该标记槽位为空。</MakersMark_ReforgeNoSlot>
+	<MakersMark_ReforgeNoMaster>殖民地没有工艺大师。</MakersMark_ReforgeNoMaster>
+	<MakersMark_ReforgeNoSeal>殖民地没有{0}的印章。</MakersMark_ReforgeNoSeal>
+	<MakersMark_ReforgeNoMaterials>{0}不足（需要{1}）。</MakersMark_ReforgeNoMaterials>
+</LanguageData>
