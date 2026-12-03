@@ -1,0 +1,259 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+
+namespace MakersMark;
+
+/// <summary>A reforge a player has asked for: this item, this known tradition, this slot (-1 for a free slot).</summary>
+public sealed class ReforgeOrder : IExposable
+{
+    public Thing item;
+    public Tradition tradition;
+    public int slot = -1;
+
+    public void ExposeData()
+    {
+        Scribe_References.Look(ref item, "makersMarkItem");
+        Scribe_Deep.Look(ref tradition, "makersMarkTradition");
+        Scribe_Values.Look(ref slot, "makersMarkSlot", -1);
+    }
+}
+
+/// <summary>The reforges waiting for a master. An order outlives its designation (picking the item up removes that).</summary>
+public sealed class ReforgeOrders : WorldComponent
+{
+    private List<ReforgeOrder> orders = new List<ReforgeOrder>();
+
+    public ReforgeOrders(World world) : base(world) { }
+
+    public static ReforgeOrders Current => Find.World?.GetComponent<ReforgeOrders>();
+
+    public IReadOnlyList<ReforgeOrder> All => orders;
+
+    public ReforgeOrder OrderFor(Thing item) => orders.Find(o => o.item == item);
+
+    /// <summary>Asks for the reforge, replacing any earlier order on the item, and marks the item for the masters.</summary>
+    public void Place(Thing item, Tradition tradition, int slot)
+    {
+        Cancel(item);
+        orders.Add(new ReforgeOrder { item = item, tradition = tradition, slot = slot });
+        Mark(item);
+    }
+
+    public void Cancel(Thing item)
+    {
+        orders.RemoveAll(o => o.item == item);
+        var map = item?.Map;
+        var designation = map?.designationManager.DesignationOn(item, MakersMarkSealDefOf.MakersMark_Reforge);
+        if (designation != null) map.designationManager.RemoveDesignation(designation);
+    }
+
+    /// <summary>Puts the designation on a spawned item that has an order and lost it by being picked up and put down.</summary>
+    public void Notify_Spawned(Thing item)
+    {
+        if (OrderFor(item) != null) Mark(item);
+    }
+
+    private static void Mark(Thing item)
+    {
+        var map = item?.Map;
+        if (map == null || map.designationManager.DesignationOn(item, MakersMarkSealDefOf.MakersMark_Reforge) != null) return;
+        map.designationManager.AddDesignation(new Designation(item, MakersMarkSealDefOf.MakersMark_Reforge));
+    }
+
+    public override void ExposeData()
+    {
+        base.ExposeData();
+        Scribe_Collections.Look(ref orders, "makersMarkReforgeOrders", LookMode.Deep);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            orders ??= new List<ReforgeOrder>();
+            orders.RemoveAll(o => o?.item == null || o.item.Destroyed || o.tradition == null);
+        }
+    }
+}
+
+/// <summary>
+/// Reforging: a colony master adds a known tradition's tag to a piece of gear at a smithy. It costs materials scaled by the
+/// gear's market value, work time and one seal of the tradition's faction. It takes a free slot or overwrites a filled one, and
+/// the gear's quality is untouched. Orders are placed from the gear's Reforge button and carried out by
+/// <see cref="JobDriver_Reforge"/>.
+/// </summary>
+public static class Reforging
+{
+    /// <summary>The share of the gear's market value spent on materials.</summary>
+    public static float MaterialShare = 0.25f;
+
+    /// <summary>Work ticks per silver of the gear's market value, clamped to <see cref="MinWork"/> .. <see cref="MaxWork"/>.</summary>
+    public static float WorkPerValue = 3f;
+    public static float MinWork = 600f;
+    public static float MaxWork = 5000f;
+
+    // The benches a reforge can be done at: smithies, the machining table and tailoring benches.
+    private static readonly string[] BenchNames =
+        { "FueledSmithy", "ElectricSmithy", "TableMachining", "HandTailoringBench", "ElectricTailoringBench" };
+
+    public static bool IsBench(ThingDef def) => def != null && BenchNames.Contains(def.defName);
+
+    /// <summary>True when the bench can be worked at now: built, powered and fuelled where it needs to be.</summary>
+    public static bool BenchReady(Thing bench)
+    {
+        if (bench == null || !bench.Spawned || !IsBench(bench.def)) return false;
+        var power = bench.TryGetComp<CompPowerTrader>();
+        if (power != null && !power.PowerOn) return false;
+        var fuel = bench.TryGetComp<CompRefuelable>();
+        return fuel == null || fuel.HasFuel;
+    }
+
+    /// <summary>The materials a reforge of this gear uses up: what it is made of, else the first thing in its cost list.</summary>
+    public static ThingDefCountClass Cost(Thing item)
+    {
+        ThingDef material = item.Stuff
+            ?? item.def.costList?.FirstOrDefault(c => c.thingDef != null)?.thingDef
+            ?? (item.def.IsWeapon ? ThingDefOf.Steel : ThingDefOf.Cloth);
+        float unit = Math.Max(0.01f, material.BaseMarketValue);
+        int count = Math.Max(1, (int)Math.Ceiling(item.MarketValue * MaterialShare / unit));
+        return new ThingDefCountClass(material, count);
+    }
+
+    public static float WorkFor(Thing item) => Math.Max(MinWork, Math.Min(MaxWork, item.MarketValue * WorkPerValue));
+
+    /// <summary>
+    /// Whether this tradition can go in this slot of this gear: the gear takes tags (not a unique or persona weapon), the colony
+    /// knows the tradition, it is the gear's category and not above the faction's tech level, and the slot fits. Does not look
+    /// at seals, materials or masters; see <see cref="CheckAll"/>.
+    /// </summary>
+    public static AcceptanceReport Check(Thing item, Tradition tradition, int slot)
+    {
+        var tags = CompMakerTags.Of(item);
+        if (tags == null || tradition == null) return "MakersMark_ReforgeNoTags".Translate();
+        if (ColonyTraditions.Current?.Knows(tradition) != true) return "MakersMark_ReforgeNotKnown".Translate();
+        if (GearClassifier.Classify(item.def) != tradition.category) return "MakersMark_ReforgeWrongCategory".Translate(tradition.category.Label());
+        if (!tradition.AppliesTo(item.def)) return "MakersMark_ReforgeTooAdvanced".Translate();
+        if (tags.Has(tradition)) return "MakersMark_ReforgeHasTag".Translate();
+        if (slot < 0) return tags.HasFreeSlot ? AcceptanceReport.WasAccepted : "MakersMark_ReforgeNoFreeSlot".Translate();
+        return slot < Math.Min(tags.Tags.Count, tags.SlotCapacity) ? AcceptanceReport.WasAccepted : "MakersMark_ReforgeNoSlot".Translate();
+    }
+
+    /// <summary>How much of the material lies on the map, not forbidden, wherever it is stored.</summary>
+    public static int MaterialsOn(Map map, ThingDef def) =>
+        map.listerThings.ThingsOfDef(def).Where(t => !t.IsForbidden(Faction.OfPlayer)).Sum(t => t.stackCount);
+
+    public static bool HasMaster() => PawnsFinder.AllMaps_FreeColonists.Any(ColonyTraditions.IsColonyMaster);
+
+    /// <summary>Everything a reforge needs to be possible now: <see cref="Check"/>, a master, a seal and enough materials on the item's map.</summary>
+    public static AcceptanceReport CheckAll(Thing item, Tradition tradition, int slot, Map map)
+    {
+        var report = Check(item, tradition, slot);
+        if (!report.Accepted) return report;
+        if (!HasMaster()) return "MakersMark_ReforgeNoMaster".Translate();
+        if (FactionSeals.Count(map, tradition.factionLoadId) < 1) return "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
+        var cost = Cost(item);
+        if (map != null && MaterialsOn(map, cost.thingDef) < cost.count)
+            return "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, cost.count);
+        return AcceptanceReport.WasAccepted;
+    }
+
+    /// <summary>
+    /// Finishes a reforge the pawn has everything for: spends one seal and the materials from their inventory, writes the tag
+    /// and puts the gear down at the bench. Returns false (changing nothing) when something has gone missing.
+    /// </summary>
+    public static bool Complete(Pawn pawn, Thing item, Thing bench)
+    {
+        var order = ReforgeOrders.Current?.OrderFor(item);
+        var tags = CompMakerTags.Of(item);
+        if (order == null || tags == null || !Check(item, order.tradition, order.slot).Accepted) return false;
+        var cost = Cost(item);
+        var pack = pawn.inventory.innerContainer;
+        var seal = pack.FirstOrDefault(t => FactionSeals.IsSealOf(t, order.tradition.factionLoadId));
+        if (seal == null || pack.Where(t => t.def == cost.thingDef).Sum(t => t.stackCount) < cost.count) return false;
+
+        bool applied = order.slot < 0 ? tags.Add(order.tradition) : tags.Overwrite(order.slot, order.tradition);
+        if (!applied) return false;
+        Spend(pack, seal, 1);
+        int left = cost.count;
+        foreach (var stack in pack.Where(t => t.def == cost.thingDef).ToList())
+        {
+            if (left <= 0) break;
+            int take = Math.Min(left, stack.stackCount);
+            Spend(pack, stack, take);
+            left -= take;
+        }
+        ReforgeOrders.Current.Cancel(item);
+        Messages.Message("MakersMark_ReforgeDone".Translate(item.LabelCap, order.tradition.factionName, order.tradition.category.Label(), order.tradition.Describe()),
+            item, MessageTypeDefOf.PositiveEvent, historical: false);
+        return true;
+    }
+
+    private static void Spend(ThingOwner pack, Thing stack, int count)
+    {
+        if (count >= stack.stackCount) { pack.Remove(stack); stack.Destroy(); }
+        else stack.SplitOff(count).Destroy();
+    }
+
+    /// <summary>The Reforge and Cancel buttons of a spawned piece of gear that can take a known tradition.</summary>
+    public static IEnumerable<Gizmo> Gizmos(Thing item)
+    {
+        var colony = ColonyTraditions.Current;
+        var orders = ReforgeOrders.Current;
+        if (colony == null || orders == null || !item.Spawned || CompMakerTags.Of(item) == null || item.Faction != Faction.OfPlayer && item.Faction != null) yield break;
+        if (orders.OrderFor(item) != null)
+        {
+            yield return new Command_Action
+            {
+                defaultLabel = "MakersMark_ReforgeCancel".Translate(),
+                defaultDesc = "MakersMark_ReforgeCancelDesc".Translate(),
+                icon = Designations,
+                action = () => orders.Cancel(item),
+            };
+            yield break;
+        }
+        if (!item.def.IsWeapon && !item.def.IsApparel) yield break;
+        if (!colony.KnownFor(item.def).Any()) yield break;
+        yield return new Command_Action
+        {
+            defaultLabel = "MakersMark_ReforgeGizmo".Translate(),
+            defaultDesc = "MakersMark_ReforgeGizmoDesc".Translate(),
+            icon = Designations,
+            action = () => Find.WindowStack.Add(new FloatMenu(Options(item))),
+        };
+    }
+
+    private static UnityEngine.Texture2D designations;
+    private static UnityEngine.Texture2D Designations => designations ??= ContentFinder<UnityEngine.Texture2D>.Get("Designations/MakersMark_Reforge");
+
+    private static List<FloatMenuOption> Options(Thing item)
+    {
+        var options = new List<FloatMenuOption>();
+        var tags = CompMakerTags.Of(item);
+        foreach (var tradition in ColonyTraditions.Current.KnownFor(item.def))
+        {
+            if (tags.Has(tradition)) continue;
+            if (tags.HasFreeSlot) options.Add(Option(item, tradition, -1, "MakersMark_ReforgeAdd".Translate(item.LabelNoCount, tradition.factionName, tradition.category.Label(), tradition.Describe(), "")));
+            else
+                for (int i = 0; i < Math.Min(tags.Tags.Count, tags.SlotCapacity); i++)
+                {
+                    var old = tags.Tags[i];
+                    string oldText = old.factionName + " " + old.category.Label() + " (" + old.Describe() + ")";
+                    options.Add(Option(item, tradition, i, "MakersMark_ReforgeReplace".Translate(item.LabelNoCount, tradition.factionName, tradition.category.Label(), tradition.Describe(), oldText)));
+                }
+        }
+        if (options.Count == 0) options.Add(new FloatMenuOption("MakersMark_ReforgeNone".Translate(), null));
+        return options;
+    }
+
+    private static FloatMenuOption Option(Thing item, Tradition tradition, int slot, string label)
+    {
+        var report = CheckAll(item, tradition, slot, item.Map);
+        if (!report.Accepted) return new FloatMenuOption(label + " (" + report.Reason + ")", null);
+        return new FloatMenuOption(label, () =>
+        {
+            ReforgeOrders.Current.Place(item, tradition, slot);
+            Messages.Message("MakersMark_ReforgeOrdered".Translate(item.LabelCap, tradition.factionName, tradition.category.Label()), item, MessageTypeDefOf.TaskCompletion, historical: false);
+        });
+    }
+}
+

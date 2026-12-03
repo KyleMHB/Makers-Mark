@@ -197,6 +197,15 @@ public class CompMakerTags : ThingComp
         }
     }
 
+    public override IEnumerable<Gizmo> CompGetGizmosExtra() => Reforging.Gizmos(parent);
+
+    public override void PostSpawnSetup(bool respawningAfterLoad)
+    {
+        base.PostSpawnSetup(respawningAfterLoad);
+        // Gear put down again after a master carried it keeps its reforge order; put the marker back.
+        if (!respawningAfterLoad) ReforgeOrders.Current?.Notify_Spawned(parent);
+    }
+
     public override IEnumerable<StatDrawEntry> SpecialDisplayStats()
     {
         // Under Maker Record's maker lines (4900 and up), in the same category.
