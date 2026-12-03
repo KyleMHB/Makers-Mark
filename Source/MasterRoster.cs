@@ -192,18 +192,21 @@ public static class MasterRoster
     private static readonly List<KeyValuePair<List<Pawn>, Pawn>> taken = new List<KeyValuePair<List<Pawn>, Pawn>>();
 
     /// <summary>
-    /// After a group is generated: a master taken for it that is not in the result (the game used the request for something else
-    /// and dropped the pawn) would be in no world pawn list, on no map and saved nowhere, and the roster would lose them on the next
-    /// load. Put them back in the world.
+    /// After a group is generated, or failed to be: a master taken for it that is not in the result (the game used the request
+    /// for something else and dropped the pawn, or generation threw) would be in no world pawn list, on no map and saved nowhere,
+    /// and the roster would lose them on the next load. Put them back in the world. <paramref name="group"/> is null when
+    /// generation threw and the list was lost: then every master taken for a group that is no longer being generated goes back.
     /// </summary>
     public static void ReturnUnused(List<Pawn> group)
     {
         for (int i = taken.Count - 1; i >= 0; i--)
         {
-            if (!ReferenceEquals(taken[i].Key, group)) continue;
+            var key = taken[i].Key;
+            bool done = group != null ? ReferenceEquals(key, group) : !PawnGroupKindWorker.pawnsBeingGeneratedNow.Any(g => ReferenceEquals(g, key));
+            if (!done) continue;
             var master = taken[i].Value;
             taken.RemoveAt(i);
-            if (group.Contains(master) || master.Spawned || master.Dead || master.Discarded || Find.WorldPawns.Contains(master)) continue;
+            if (group != null && group.Contains(master) || master.Spawned || master.Dead || master.Discarded || Find.WorldPawns.Contains(master)) continue;
             Find.WorldPawns.PassToWorld(master);
         }
     }
@@ -234,9 +237,13 @@ public static class Patch_WorldPawnGC_GetCriticalPawnReason
     }
 }
 
-/// <summary>Puts back a master a pawn group took but did not keep. See <see cref="MasterRoster.ReturnUnused"/>.</summary>
+/// <summary>
+/// Puts back a master a pawn group took but did not keep. A finalizer, so it also runs when generation throws: a postfix would
+/// be skipped and the master lost from the world pool. See <see cref="MasterRoster.ReturnUnused"/>.
+/// </summary>
 [HarmonyPatch(typeof(PawnGroupKindWorker), nameof(PawnGroupKindWorker.GeneratePawns), new[] { typeof(PawnGroupMakerParms), typeof(PawnGroupMaker), typeof(bool) })]
 public static class Patch_PawnGroupKindWorker_ReturnUnusedMasters
 {
-    public static void Postfix(List<Pawn> __result) => MasterRoster.ReturnUnused(__result);
+    // Void: an exception from the original still reaches the caller.
+    public static void Finalizer(List<Pawn> __result) => MasterRoster.ReturnUnused(__result);
 }
