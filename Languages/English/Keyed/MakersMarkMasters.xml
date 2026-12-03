@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The wandering master joiner. {0} the master's name. -->
+  <MakersMark_MasterJoinerLabel>{0}, a master craftsman, asks to join</MakersMark_MasterJoinerLabel>
+  <!-- {0} the master's name, {1} their faction, {2} gear category such as "Blade", {3} the trait such as +12% damage. -->
+  <MakersMark_MasterJoinerText>{0}, a master craftsman of {1}, has travelled far and asks to join your colony.\n\nThey work the {2} tradition of {1}: {3}. If you take them in, your colony learns it at once, and they can work it into the gear they make.</MakersMark_MasterJoinerText>
+  <MakersMark_MasterJoinerTextPlain>{0}, a master craftsman of {1}, has travelled far and asks to join your colony.</MakersMark_MasterJoinerTextPlain>
+</LanguageData>

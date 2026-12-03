@@ -16,3 +16,4 @@
 - A defeated faction keeps no masters. World-pawn cleanup no longer keeps its former masters, and items that name them keep their maker and tags.
 - A faction added during play gets its specialty and masters right away.
 - A specialist faction's traders sometimes sell a craft license (6% of stock generations by default), and its quest rewards sometimes include one (4%). Using the license teaches the colony that faction's tradition, with or without a master in the colony. A license for a tradition the colony already knows is never offered. Both rates are set in XML.
+- A very rare wandering master craftsman asks to join the colony, and a specialist faction's trade caravan sometimes (3% by default) brings one of its masters to hire or buy like a slave. Either way the master teaches the colony their tradition the moment they join, and they leave their faction's roster, which then trains a replacement. Both rates are set in XML.

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- A specialist faction's trade caravan may bring one of its free masters, to hire or buy like a slave. Only caravans offer
+       one: a settlement's stock is thrown away when it refreshes. chance: how often a caravan's stock generation includes a
+       master (rare by default). Set 0 to turn this route off. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef/stockGenerators</xpath>
+    <value>
+      <li Class="MakersMark.StockGenerator_MasterForHire">
+        <chance>0.03</chance>
+      </li>
+    </value>
+  </Operation>
+</Patch>
