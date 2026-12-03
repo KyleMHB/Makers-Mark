@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Every trader kind that has stock generators may offer its faction's seals, if the faction is friendly and a specialist.
+       chance: how often a stock generation includes any. sealCount: how many when it does ("a few"). Set chance 0 to turn
+       the trade route off. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef/stockGenerators</xpath>
+    <value>
+      <li Class="MakersMark.StockGenerator_Seal">
+        <chance>0.35</chance>
+        <sealCount>1~3</sealCount>
+      </li>
+    </value>
+  </Operation>
+</Patch>

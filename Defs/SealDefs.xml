@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- A faction seal: one is used up each time a colony master reforges gear with that faction's tradition. Which faction it is
+       for lives on the item, so seals of different factions never stack. Its label comes from the faction.
+       The trader's chance is on its stock generator, in Patches/SealStock.xml. -->
+  <ThingDef>
+    <defName>MakersMark_Seal</defName>
+    <label>faction seal</label>
+    <description>A craft seal in a faction's name. A colony master spends one to reforge a piece of gear with that faction's tradition, which the colony must already know.</description>
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <graphicData>
+      <texPath>Things/Item/MakersMark_Seal</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <useHitPoints>true</useHitPoints>
+    <selectable>true</selectable>
+    <altitudeLayer>Item</altitudeLayer>
+    <alwaysHaulable>true</alwaysHaulable>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <stackLimit>10</stackLimit>
+    <tradeability>Buyable</tradeability>
+    <thingCategories>
+      <li>Items</li>
+    </thingCategories>
+    <statBases>
+      <MarketValue>250</MarketValue>
+      <MaxHitPoints>40</MaxHitPoints>
+      <Mass>0.05</Mass>
+      <Flammability>0.4</Flammability>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <comps>
+      <li Class="MakersMark.CompProperties_Seal" />
+    </comps>
+  </ThingDef>
+
+  <!-- Reforging: a master adds a known tradition to a piece of gear at a smithy. The designation marks gear waiting for it. -->
+  <DesignationDef>
+    <defName>MakersMark_Reforge</defName>
+    <texturePath>Designations/MakersMark_Reforge</texturePath>
+    <targetType>Thing</targetType>
+  </DesignationDef>
+
+  <WorkGiverDef>
+    <defName>MakersMark_Reforge</defName>
+    <label>reforge gear</label>
+    <giverClass>MakersMark.WorkGiver_Reforge</giverClass>
+    <workType>Smithing</workType>
+    <verb>reforge</verb>
+    <gerund>reforging</gerund>
+    <priorityInType>45</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>MakersMark_Reforge_Job</defName>
+    <driverClass>MakersMark.JobDriver_Reforge</driverClass>
+    <reportString>reforging TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>
