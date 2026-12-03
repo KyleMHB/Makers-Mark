@@ -233,6 +233,10 @@ public sealed class LifecycleBatch : Batch
 
             faction.defeated = true;
             heldFaction.defeated = true;
+            // The roster is only cleared at the next check, so crediting must look at the defeat itself.
+            var early = Make(inSpecialty);
+            MakerRecords.Stamp(early, faction, null, faction.Name, null, "Unnamed smith");
+            c.Step(!names.Contains(MakerRecords.Get(early).MakerName), "gear stamped right after the defeat, before any roster check, credits none of its masters");
             world.MaintainRosters();
             c.Step(world.MastersOf(faction).Count == 0 && data.Vacancies.Count == 0, "the defeated faction has no roster and no replacement pending");
             c.Step(world.MastersOf(heldFaction).Count == 0 && heldData.Vacancies.Count == 0, "nor has a defeated faction whose master was held prisoner");

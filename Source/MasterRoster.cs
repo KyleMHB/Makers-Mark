@@ -133,7 +133,8 @@ public static class MasterRoster
     /// </summary>
     public static void Credit(MakerStamp stamp)
     {
-        if (stamp.Crafter != null || stamp.Faction == null || stamp.Thing == null) return;
+        // A defeated faction's masters leave the roster at the next check; until then they must not be credited.
+        if (stamp.Crafter != null || stamp.Faction == null || stamp.Faction.defeated || stamp.Thing == null) return;
         var data = MakersMarkWorld.Current?.Get(stamp.Faction);
         if (data?.specialty == null || !data.specialty.AppliesTo(stamp.Thing.def)) return;
         var living = data.Masters.Where(m => m.Active).ToList();
