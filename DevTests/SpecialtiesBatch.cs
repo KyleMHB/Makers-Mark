@@ -169,6 +169,25 @@ public sealed class SpecialtiesBatch : Batch
                 c.Step(!seen[TechLevel.Neolithic].Contains(GearCategory.Rifle), "tribes never roll Rifle");
                 c.Step(SpecialtyRoller.Roll(TechLevel.Neolithic, 7)?.Category == SpecialtyRoller.Roll(TechLevel.Neolithic, 7)?.Category, "the same seed gives the same roll");
                 c.Step(SpecialtyRoller.Roll(TechLevel.Undefined, 1) == null && SpecialtyRoller.Roll(TechLevel.Animal, 1) == null, "a faction with no tech level never rolls");
+
+                // The faction's type tilts the roll: a def that favours a category rolls it more often, and never beyond its era.
+                var tribe = DefDatabase<FactionDef>.GetNamedSilentFail("TribeCivil");
+                var pirate = DefDatabase<FactionDef>.GetNamedSilentFail("Pirate");
+                c.Step(tribe?.HasModExtension<SpecialtyAffinityExtension>() != false && pirate?.HasModExtension<SpecialtyAffinityExtension>() != false, "the vanilla tribal and pirate factions carry the affinity the patch adds");
+                var affinity = new SpecialtyAffinityExtension { favoured = new List<GearCategory> { GearCategory.Bow, GearCategory.Blade, GearCategory.Blunt, GearCategory.Clothing } };
+                var tilted = new FactionDef { defName = "MakersMarkTestTilt", techLevel = TechLevel.Neolithic, modExtensions = new List<DefModExtension> { affinity } };
+                int plainFavoured = 0, tiltedFavoured = 0, tiltedRolls = 0, tiltedBreach = 0;
+                for (int seed = 1; seed <= 2000; seed++)
+                {
+                    if (SpecialtyRoller.Roll(TechLevel.Neolithic, seed) is SpecialtyRoll p && affinity.favoured.Contains(p.Category)) plainFavoured++;
+                    if (SpecialtyRoller.Roll(TechLevel.Neolithic, seed, tilted) is not SpecialtyRoll q) continue;
+                    tiltedRolls++;
+                    if (affinity.favoured.Contains(q.Category)) tiltedFavoured++;
+                    if (GearClassifier.MinTech(q.Category) is not TechLevel low || low > TechLevel.Neolithic) tiltedBreach++;
+                }
+                c.Observe("favoured share", $"plain {plainFavoured}, tilted {tiltedFavoured} of {tiltedRolls}");
+                c.Step(tiltedFavoured > plainFavoured && tiltedFavoured > tiltedRolls / 2, "a tribal affinity makes bow, blade, blunt and clothing the likelier specialties");
+                c.Step(tiltedBreach == 0, "and still never beyond the era");
                 c.Conclude();
             }
 

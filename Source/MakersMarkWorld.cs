@@ -52,7 +52,7 @@ public sealed partial class MakersMarkWorld : WorldComponent
     private void Roll(Faction faction, FactionData data)
     {
         data.rolled = true;
-        var roll = SpecialtyRoller.Roll(faction.def.techLevel, Gen.HashCombineInt(world.info.Seed, faction.loadID));
+        var roll = SpecialtyRoller.Roll(faction.def.techLevel, Gen.HashCombineInt(world.info.Seed, faction.loadID), faction.def);
         data.specialty = roll is SpecialtyRoll r ? new Tradition(faction, r.Category, r.Bonus, r.Percent) : null;
     }
 
