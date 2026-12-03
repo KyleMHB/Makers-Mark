@@ -1,6 +1,6 @@
 # 10: More ways to get a master
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 04
 
