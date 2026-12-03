@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- The benches a master can reforge gear at. For a bench from another mod, copy this operation with its defName. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="FueledSmithy" or defName="ElectricSmithy" or defName="TableMachining" or defName="HandTailoringBench" or defName="ElectricTailoringBench"]</xpath>
+    <value>
+      <li Class="MakersMark.ReforgeBenchExtension" />
+    </value>
+  </Operation>
+</Patch>

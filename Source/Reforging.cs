@@ -76,6 +76,9 @@ public sealed class ReforgeOrders : WorldComponent
     }
 }
 
+/// <summary>Marks a work table as a place to reforge gear (Patches/ReforgeBenches.xml). Add it to a modded bench's def, or patch it in.</summary>
+public class ReforgeBenchExtension : DefModExtension { }
+
 /// <summary>
 /// Reforging: a colony master adds a known tradition's tag to a piece of gear at a smithy. It costs materials scaled by the
 /// gear's market value, work time and one seal of the tradition's faction. It takes a free slot or overwrites a filled one, and
@@ -92,11 +95,8 @@ public static class Reforging
     public static float MinWork = 600f;
     public static float MaxWork = 5000f;
 
-    // The benches a reforge can be done at: smithies, the machining table and tailoring benches.
-    private static readonly string[] BenchNames =
-        { "FueledSmithy", "ElectricSmithy", "TableMachining", "HandTailoringBench", "ElectricTailoringBench" };
-
-    public static bool IsBench(ThingDef def) => def != null && BenchNames.Contains(def.defName);
+    /// <summary>A bench that carries <see cref="ReforgeBenchExtension"/>: the vanilla smithies, machining table and tailoring benches, plus whatever other mods mark.</summary>
+    public static bool IsBench(ThingDef def) => def != null && def.HasModExtension<ReforgeBenchExtension>();
 
     /// <summary>True when the bench can be worked at now: built, powered and fuelled where it needs to be.</summary>
     public static bool BenchReady(Thing bench)
