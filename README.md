@@ -1,10 +1,16 @@
 # Maker's Mark
 
-Some factions are known for their craft. At world generation a faction may become a specialist in one kind of gear, such as blades, rifles or armour, and roll a trait within it, for example +15% armour penetration. The faction's info card shows both.
+Some factions are known for their craft. At world generation a faction may become a specialist in one kind of gear, such as blades, rifles or armour, and roll a trait within it, for example +15% armour penetration. The faction's info card shows both. What a faction specialises in depends on its tech level and its type: tribes lean toward bows, blades and clothing, pirates and outlanders toward guns, the Empire toward blades and armour.
 
 Weapons and apparel sort into categories from their stats: Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy for weapons, Armour, Clothing, Headgear and Utility for apparel. A faction only specialises in a category that has items at or below its tech level, so tribes never become rifle experts.
 
-Specialist factions tag the gear they make with their tradition, keep named master craftsmen, and sell licenses and seals. A colony learns a tradition from a captured master or a license, and a colony master can reforge gear with it. The remaining planned work is listed in `.scratch/makers-mark/issues`.
+Gear a specialist makes carries its tradition tag, and every weapon and piece of apparel shows who made it. Quality sets how many tags an item holds, from one at Normal and below to four at Legendary. Tags on different stats apply in full, and repeats on one stat shrink to half and then a quarter.
+
+Each specialist keeps one to three named master craftsmen as real pawns. They appear in its raids and caravans, and a faction trains a replacement about a year after losing one. A colony learns a tradition by capturing a master and talking with them over a few days, by using a license from the faction's trader, or by a rare quest reward. A master who joins the colony teaches theirs at once. Masters turn up through a rare wandering master quest and as caravan hires.
+
+Only colony masters craft with faction tags. They also reforge existing gear at a smithy, machining table or tailoring bench, adding a known tradition to a free slot or overwriting a filled one. A reforge costs materials, work time and one seal of that faction. Seals come from friendly traders, quest rewards, gifts from allies, and hostile masters, raid leaders and attacked settlements.
+
+Learned traditions, tags and item records stay when a faction is destroyed or a master dies. Removing the mod from a save is not supported, but the save still loads and plays: tags and seals stop working and the missing comps log errors.
 
 ## Installation
 
@@ -36,11 +42,15 @@ A craft license teaches the colony one faction's tradition when used. Specialist
 
 ### Seals and reforging
 
-A colony master reforges gear by adding a known tradition, or replacing a tag, and spends one seal of that faction. `MakersMark.FactionSeals.Make` is the one way to make a seal; call it from any new source. Traders sell seals through `MakersMark.StockGenerator_Seal` (`Patches/SealStock.xml`). The other sources are quest rewards, visitor gifts, hostile masters and raid leaders, and attacked settlements. Their chances and counts are on `MakersMark.CompProperties_Seal` in `Defs/SealDefs.xml`; set a chance to 0 to turn a source off. Reforging costs are the `Reforging` tunables.
+A colony master reforges gear by adding a known tradition, or replacing a tag, and spends one seal of that faction. `MakersMark.FactionSeals.Make` is the one way to make a seal; call it from any new source. Traders sell seals through `MakersMark.StockGenerator_Seal` (`Patches/SealStock.xml`). The other sources are quest rewards, gifts from allies, hostile masters and raid leaders, and attacked settlements. Their chances and counts are on `MakersMark.CompProperties_Seal` in `Defs/SealDefs.xml`; set a chance to 0 to turn a source off. Reforging costs are the `Reforging` tunables.
 
 ### Modded factions
 
-A faction specialises if it is humanlike, is not hidden or temporary, and declares a tech level.
+A faction specialises if it is humanlike, is not hidden or temporary, and declares a tech level. To make some categories likelier for it, add `MakersMark.SpecialtyAffinityExtension` to its FactionDef with a `favoured` list and an optional `weight` (default 4). `Patches/SpecialtyAffinity.xml` does this for the vanilla factions. Without one, a faction rolls on tech level alone.
+
+### Reforging benches
+
+A work table is a reforging bench if its def carries `MakersMark.ReforgeBenchExtension`. `Patches/ReforgeBenches.xml` adds it to the vanilla smithies, machining table and tailoring benches; copy the operation for a modded bench.
 
 ## Building from source
 

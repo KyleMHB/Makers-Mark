@@ -19,4 +19,17 @@
 - A very rare wandering master craftsman asks to join the colony, and a specialist faction's trade caravan sometimes (3% by default) brings one of its masters to hire or buy like a slave. Either way the master teaches the colony their tradition the moment they join, and they leave their faction's roster, which then trains a replacement. Both rates are set in XML.
 - A friendly specialist faction's traders sometimes sell its seals, one to three at a time (35% of stock generations by default). Seals of different factions never stack. A hostile faction's traders sell none.
 - A colony master can reforge a piece of tagged gear at a smithy, machining table or tailoring bench. Reforging adds a tradition the colony knows to a free tag slot, or replaces a chosen tag. It costs materials, work and one seal of that faction. It is refused without a seal or a master, on unique and persona weapons, and for gear above the faction's tech level.
-- Seals also come from quest rewards of a specialist faction (8%), from the gifts of a visiting friendly or allied specialist (12%, 35% for an ally), from a hostile specialist's masters and raid leaders (60% and 25%), who drop them when they fall, and from attacked specialist settlements (60%). A faction that is always hostile can only be reached through the last two. All rates are set in XML.
+- Seals also come from quest rewards of a specialist faction (8%), from the gifts of a visiting allied specialist (35%), from a hostile specialist's masters and raid leaders (60% and 25%), who drop them when they fall, and from attacked specialist settlements (60%). A faction that is always hostile can only be reached through the last two. All rates are set in XML.
+- A faction's type tilts what it specialises in: tribes favour bows, blades, blunt weapons and clothing, pirates and outlanders favour guns, and the Empire and Traders Guild favour blades, rifles and armour. A faction can still only roll what its tech level allows, and specialties already rolled in a save stay. A faction def can carry an affinity extension to set its own favourites.
+- Reforging can overwrite a filled tag slot even when the gear has a free one. Any bench that carries the reforge bench extension can be used, so modded smithies and tailoring benches can opt in.
+
+### Changed
+
+- Seals no longer come from the gifts of friendly factions that are not allies, and an attacked settlement drops seals only when its faction is hostile.
+- A colony master crafting with several known traditions picks one per different stat first, so a two-slot item gets two stats instead of two repeats of one.
+- A released master goes back to their roster without pushing it past its cap: if a replacement was already made, the newest replacement leaves the roster.
+
+### Fixed
+
+- Gear stamped just after a faction is defeated no longer names its masters.
+- A master taken for a raid or caravan group is returned to the world even if generating that group fails.
