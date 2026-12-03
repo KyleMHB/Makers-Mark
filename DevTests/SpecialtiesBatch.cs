@@ -242,11 +242,11 @@ public sealed class SpecialtiesBatch : Batch
                 var c = ctx.Begin(Card);
                 string text = marked.GetReportText;
                 c.Observe("report", text.Replace("\n", " | "));
-                c.Step(text.Contains("Specialty: Utility"), "the specialist's info card names its specialty");
+                c.Step(text.Contains("Speciality: Utility"), "the specialist's info card names its specialty");
                 c.Step(text.Contains("Trait: +13% move speed"), "and its trait");
                 c.Step(text.StartsWith(marked.def.description), "the faction's own description is still first");
-                c.Step(!plain.GetReportText.Contains("Specialty:") && !plain.GetReportText.Contains("Trait:"), "a faction without a specialty adds nothing");
-                c.Step(!Faction.OfPlayer.GetReportText.Contains("Specialty:"), "nor does the player's faction");
+                c.Step(!plain.GetReportText.Contains("Speciality:") && !plain.GetReportText.Contains("Trait:"), "a faction without a specialty adds nothing");
+                c.Step(!Faction.OfPlayer.GetReportText.Contains("Speciality:"), "nor does the player's faction");
                 c.Conclude();
             }
 
