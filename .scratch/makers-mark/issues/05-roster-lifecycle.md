@@ -1,6 +1,6 @@
 # 05: Roster lifecycle
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 04
 

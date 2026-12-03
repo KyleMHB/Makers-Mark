@@ -40,27 +40,11 @@ public sealed partial class MakersMarkWorld
         MaintainRosters();
     }
 
-    /// <summary>Clears masters who died, were discarded or left their faction, then builds the roster of any specialist without one.</summary>
-    public void MaintainRosters()
-    {
-        foreach (var faction in Find.FactionManager.AllFactionsListForReading.ToList())
-        {
-            var data = Get(faction);
-            if (data == null) continue;
-            foreach (var master in data.Masters.Where(m => !StillOnRoster(m.pawn, faction)).ToList())
-                RemoveMaster(data, master.pawn);
-            EnsureRoster(faction);
-        }
-    }
-
-    private static bool StillOnRoster(Pawn pawn, Faction faction) =>
-        pawn != null && !pawn.Discarded && !pawn.Destroyed && !pawn.Dead && pawn.Faction == faction;
-
-    /// <summary>Builds the faction's first roster, once. Does nothing for a faction without a specialty.</summary>
+    /// <summary>Builds the faction's first roster, once. Does nothing for a faction without a specialty, or one that was defeated.</summary>
     public void EnsureRoster(Faction faction)
     {
         var data = Get(faction);
-        if (data?.specialty == null || data.rosterBuilt) return;
+        if (data?.specialty == null || data.rosterBuilt || faction.defeated) return;
         // Set first: generating a master generates gear, which reaches the stamp hook and could look here again.
         data.rosterBuilt = true;
         Rand.PushState(Gen.HashCombineInt(Gen.HashCombineInt(world.info.Seed, faction.loadID), 0x4D4D5253));
@@ -157,7 +141,7 @@ public static class MasterRoster
         if (stamp.Crafter != null || stamp.Faction == null || stamp.Thing == null) return;
         var data = MakersMarkWorld.Current?.Get(stamp.Faction);
         if (data?.specialty == null || !data.specialty.AppliesTo(stamp.Thing.def)) return;
-        var living = data.Masters.Where(m => m.pawn != null && !m.pawn.Dead && !m.pawn.Discarded).ToList();
+        var living = data.Masters.Where(m => m.Active).ToList();
         if (living.Count == 0) return;
         var master = living[Math.Abs(stamp.Thing.thingIDNumber) % living.Count].pawn;
         stamp.MakerName = master.Name?.ToStringFull ?? master.LabelShort;
@@ -188,7 +172,7 @@ public static class MasterRoster
             groupWantsMaster = Rand.Chance(GroupChance);
         }
         if (!groupWantsMaster) return null;
-        var master = masters.Select(m => m.pawn).FirstOrDefault(p => p != null && p.def == request.KindDef.race && !p.Dead && !p.Downed
+        var master = masters.Where(m => !m.held).Select(m => m.pawn).FirstOrDefault(p => p != null && p.def == request.KindDef.race && !p.Dead && !p.Downed
             && Find.WorldPawns.GetSituation(p) == WorldPawnSituation.Free
             && !(request.MustBeCapableOfViolence && p.WorkTagIsDisabled(WorkTags.Violent)));
         if (master == null) return null;

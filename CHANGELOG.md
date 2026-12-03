@@ -12,4 +12,7 @@
 - Specialties are saved with the world. Factions added mid-game, or to an older save, roll the same way.
 - Gear a specialist faction makes, in its specialty and at or below its tech level, carries a tradition tag. The tag applies the faction's trait to the item's stat, shows on the info card with the maker, and is saved with the item. Unique and persona weapons take no tag.
 - Each specialist faction keeps one to three named master craftsmen, with the master craftsman trait and high Crafting. The trait is never earned. The faction's tagged gear names one of its masters as the maker, and its masters can turn up in its raids and trader caravans. World-pawn cleanup keeps them.
+- When a master dies, joins another faction or is taken prisoner, their faction trains a replacement about a year later, up to its usual number. A released master goes back to their faction's roster.
+- A defeated faction keeps no masters. World-pawn cleanup no longer keeps its former masters, and items that name them keep their maker and tags.
+- A faction added during play gets its specialty and masters right away.
 - A specialist faction's traders sometimes sell a craft license (6% of stock generations by default), and its quest rewards sometimes include one (4%). Using the license teaches the colony that faction's tradition, with or without a master in the colony. A license for a tradition the colony already knows is never offered. Both rates are set in XML.
