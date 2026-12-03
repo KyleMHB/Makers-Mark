@@ -51,7 +51,8 @@ public sealed class TraditionsBatch : Batch
                 c.Step(CompMakerTags.Of(item)?.Tags.Any(t => t.SameAs(colony.Known[0])) == true, "the master crafts with a tradition learned before the save");
             }
             var unresolved = Log.Messages.Where(m => (m.text ?? "").Contains("Could not resolve reference")).ToList();
-            c.Step(unresolved.Count == 0, "loading logged no unresolved reference");
+            int unresolvedBefore = int.Parse(ctx.Recall("unresolvedBefore") ?? "0");
+            c.Step(unresolved.Count <= unresolvedBefore, "loading logged no unresolved reference");
             c.Conclude();
             yield break;
         }
@@ -127,7 +128,9 @@ public sealed class TraditionsBatch : Batch
         var joinerTradition = joinerEntry.tradition;
         {
             var c = ctx.Begin(Recruit);
-            GenSpawn.Spawn(joiner, ctx.Map.Center + new IntVec3(-4, 0, 0), ctx.Map);
+            // A clear patch, not a fixed offset from the centre: the map is random and the centre may be rock or water.
+            var open = Kit.Area(ctx, 9, 7);
+            GenSpawn.Spawn(joiner, open.CenterCell + new IntVec3(-3, 0, 0), ctx.Map);
             c.Step(!colonyNow.Knows(joinerTradition), "the second faction's tradition is not known before the master joins");
             joiner.SetFaction(Faction.OfPlayer);
             c.Step(joiner.Faction == Faction.OfPlayer, "the master is now a colonist");
@@ -147,7 +150,7 @@ public sealed class TraditionsBatch : Batch
             var def = GearClassifier.DefsIn(known.category).FirstOrDefault(known.AppliesTo);
             var otherCategory = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => GearClassifier.TakesTags(d)
                 && colonyNow.Known.All(k => GearClassifier.Classify(d) != k.category));
-            var plain = Kit.Worker(ctx, ctx.Map.Center + new IntVec3(0, 0, 4), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            var plain = Kit.Worker(ctx, Kit.Area(ctx, 5, 5).CenterCell, WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
             if (!Kit.Require(ctx, Crafting, (def != null, "a known tradition's category has an item at the faction's tech level"))) yield break;
             c.Observe("item", def.defName).Observe("tradition", known.category + " " + known.Describe());
 
@@ -188,6 +191,8 @@ public sealed class TraditionsBatch : Batch
             c.Step(colonyNow.Known.Count == 2, "two traditions are known");
             c.Conclude();
             ctx.Remember("known", fingerprint);
+            // Earlier batches in the same session may have logged unresolved references of their own; only new ones count.
+            ctx.Remember("unresolvedBefore", Log.Messages.Count(m => (m.text ?? "").Contains("Could not resolve reference")).ToString());
             ctx.Remember("master", joiner.thingIDNumber.ToString());
         }
         yield return Wait.Reload();

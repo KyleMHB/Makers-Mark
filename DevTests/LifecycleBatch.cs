@@ -182,6 +182,8 @@ public sealed class LifecycleBatch : Batch
             c.Observe("fingerprint", fingerprint);
             c.Conclude();
             ctx.Remember("fingerprint", fingerprint);
+            // Earlier batches in the same session may have logged unresolved references of their own; only new ones count.
+            ctx.Remember("unresolvedBefore", Log.Messages.Count(m => (m.text ?? "").Contains("Could not resolve reference")).ToString());
             ctx.Remember("captive", captive.thingIDNumber.ToString());
             ctx.Remember("faction", faction.loadID.ToString());
         }
@@ -201,8 +203,9 @@ public sealed class LifecycleBatch : Batch
             var captive = ctx.Map.mapPawns.AllPawns.FirstOrDefault(p => p.thingIDNumber.ToString() == ctx.Recall("captive"));
             c.Step(captive != null && captive.IsPrisoner && world.RosterEntryOf(captive)?.held == true, "the captured master is still a held roster master");
             var unresolved = Log.Messages.Where(m => (m.text ?? "").Contains("Could not resolve reference")).ToList();
+            int unresolvedBefore = int.Parse(ctx.Recall("unresolvedBefore") ?? "0");
             foreach (var m in unresolved.Take(3)) c.Note("logged: " + m.text.Split('\n')[0]);
-            c.Step(unresolved.Count == 0, "loading logged no unresolved reference");
+            c.Step(unresolved.Count <= unresolvedBefore, "loading logged no unresolved reference");
             c.Conclude();
         }
 

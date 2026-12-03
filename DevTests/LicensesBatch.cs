@@ -52,7 +52,8 @@ public sealed class LicensesBatch : Batch
             c.Step(colony.Knows(comp.tradition), "using the reloaded license teaches the tradition");
             c.Step(license.Destroyed, "and uses it up");
             var unresolved = Log.Messages.Where(m => (m.text ?? "").Contains("Could not resolve reference")).ToList();
-            c.Step(unresolved.Count == 0, "loading logged no unresolved reference");
+            int unresolvedBefore = int.Parse(ctx.Recall("unresolvedBefore") ?? "0");
+            c.Step(unresolved.Count <= unresolvedBefore, "loading logged no unresolved reference");
             c.Conclude();
             yield break;
         }
@@ -205,6 +206,8 @@ public sealed class LicensesBatch : Batch
             c.Step(keep.Spawned, "the license is on the map");
             c.Conclude();
             ctx.Remember("license", fingerprint);
+            // Earlier batches in the same session may have logged unresolved references of their own; only new ones count.
+            ctx.Remember("unresolvedBefore", Log.Messages.Count(m => (m.text ?? "").Contains("Could not resolve reference")).ToString());
         }
         yield return Wait.Reload();
     }

@@ -149,7 +149,7 @@ public sealed class SealSourcesBatch : Batch
                 c.Step(master != null && Carries(master, hostile), "a hostile specialist's master in the raid carries its seal");
                 var leader = Strongest(raid);
                 c.Step(Carries(leader, hostile), "and so does its strongest raider");
-                c.Step(raid.Count(p => Carries(p, hostile)) <= 2, "and nobody else");
+                c.Step(raid.Count(p => Carries(p, hostile)) <= raid.Count(world.IsRosterMaster) + 1, "and nobody else (the masters, and the leader)");
                 // A fallen carrier drops the seal.
                 var dying = master ?? leader;
                 int before = Seals(map, hostile);
