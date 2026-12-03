@@ -22,7 +22,8 @@
     "makersmark-licenses": "dlcs",
     "makersmark-sealsources": "dlcs",
     "makersmark-offers": "dlcs",
-    "makersmark-removal": "dlcs"
+    "makersmark-removal": "dlcs",
+    "makersmark-perf": "dlcs"
   }
 }
 
