@@ -1,6 +1,6 @@
 # 09: Seal sources beyond trade
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 08
 
