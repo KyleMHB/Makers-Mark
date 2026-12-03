@@ -16,14 +16,19 @@ public sealed class ModHarness : HarnessSettings
     // Every mod log line starts with this; the display name alone would also match the runner's own "[Maker's Mark tests]".
     public override string ErrorMarker => "[Maker's Mark]";
     public override bool FailOnModErrors => true;
+    // The 50x50 test map is too small for two of vanilla's ancient-ruin scatterers; the game logs a warning for each. Not ours.
+    public override IEnumerable<LogAllowance> AllowedWarnings => new[]
+    {
+        new LogAllowance("could not find cell to generate at", "Verse.GenStep_Scatterer.TryFindScatterCell"),
+    };
     // Keep equal to deploy.ps1's folders and devtests.json's runtimeFolders.
     public override string[] RuntimeFolders => new[] { "About", "1.6", "1.7", "Languages", "Defs", "Patches", "Textures" };
     public override string[] RuntimeFiles => new[] { "LoadFolders.xml", "LICENSE" };
 
-    public override IEnumerable<Batch> CreateBatches() => new Batch[] { new StartupBatch(), new SpecialtiesBatch(), new TagsBatch(), new RostersBatch(), new TraditionsBatch(), new StackingBatch(), new LicensesBatch(), new LifecycleBatch(), new ReforgingBatch() };
+    public override IEnumerable<Batch> CreateBatches() => new Batch[] { new StartupBatch(), new SpecialtiesBatch(), new TagsBatch(), new RostersBatch(), new TraditionsBatch(), new StackingBatch(), new LicensesBatch(), new LifecycleBatch(), new ReforgingBatch(), new SealSourcesBatch() };
 
     // startup first: it reads startup from the game's log, which keeps only the newest 1000 messages.
-    public override IEnumerable<string> RunAll => new[] { "makersmark-startup", "makersmark-specialties", "makersmark-tags", "makersmark-rosters", "makersmark-traditions", "makersmark-stacking", "makersmark-licenses", "makersmark-lifecycle", "makersmark-reforging" };
+    public override IEnumerable<string> RunAll => new[] { "makersmark-startup", "makersmark-specialties", "makersmark-tags", "makersmark-rosters", "makersmark-traditions", "makersmark-stacking", "makersmark-licenses", "makersmark-lifecycle", "makersmark-reforging", "makersmark-sealsources" };
 }
 
 

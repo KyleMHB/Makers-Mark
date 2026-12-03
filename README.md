@@ -4,7 +4,7 @@ Some factions are known for their craft. At world generation a faction may becom
 
 Weapons and apparel sort into categories from their stats: Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy for weapons, Armour, Clothing, Headgear and Utility for apparel. A faction only specialises in a category that has items at or below its tech level, so tribes never become rifle experts.
 
-This version adds specialties and the faction info card. Putting traditions on gear, master craftsmen, seals and reforging are planned, and listed in `.scratch/makers-mark/issues`.
+Specialist factions tag the gear they make with their tradition, keep named master craftsmen, and sell licenses and seals. A colony learns a tradition from a captured master or a license, and a colony master can reforge gear with it. The remaining planned work is listed in `.scratch/makers-mark/issues`.
 
 ## Installation
 
@@ -33,6 +33,10 @@ A specialist faction rolls one `MakersMark.CraftBonusDef` that lists its categor
 ### Licenses
 
 A craft license teaches the colony one faction's tradition when used. Specialist factions' traders offer it through `MakersMark.StockGenerator_License`, added to every trader kind by `Patches/LicenseStock.xml`; its `chance` is the share of stock generations that include one. The chance that a quest reward from a specialist faction includes a license is `questRewardChance` on the license def (`Defs/LicenseDefs.xml`). To sell something else from specialist traders, subclass `StockGenerator_Specialist`.
+
+### Seals and reforging
+
+A colony master reforges gear by adding a known tradition, or replacing a tag, and spends one seal of that faction. `MakersMark.FactionSeals.Make` is the one way to make a seal; call it from any new source. Traders sell seals through `MakersMark.StockGenerator_Seal` (`Patches/SealStock.xml`). The other sources are quest rewards, visitor gifts, hostile masters and raid leaders, and attacked settlements. Their chances and counts are on `MakersMark.CompProperties_Seal` in `Defs/SealDefs.xml`; set a chance to 0 to turn a source off. Reforging costs are the `Reforging` tunables.
 
 ### Modded factions
 

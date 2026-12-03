@@ -29,6 +29,9 @@ public sealed class ReforgingBatch : Batch
         new PlannedCase(Overwrite, Levels.PlayerWorkflow, "reforging full gear over a chosen slot replaces that tag, keeps the others and the quality, and spends a seal"),
     };
 
+    // Offsets here were laid out from the map centre; they now count from the cleared patch (3 and 2 are the old origin).
+    private static IntVec3 Shop(CellRect shop, int dx, int dz) => new IntVec3(shop.minX + dx - 3, 0, shop.minZ + dz - 2);
+
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
         yield return Wait.Ticks(2);
@@ -90,6 +93,7 @@ public sealed class ReforgingBatch : Batch
         var t1 = captiveEntry.tradition;
         int needed = ColonyTraditions.SessionsNeeded;
         ColonyTraditions.SessionsNeeded = 1;
+        var shop = default(CellRect);
         var item = (Thing)null;
         var smith = (Pawn)null;
         ThingDef sealFaction2 = null;
@@ -111,8 +115,9 @@ public sealed class ReforgingBatch : Batch
             warden.workSettings.SetPriority(WorkTypeDefOf.Warden, 0);
             ColonyTraditions.SessionsNeeded = needed;
 
-            // A colony master crafts gear with the learned tradition.
-            smith = Kit.Worker(ctx, map.Center + new IntVec3(6, 0, 6), WorkTypeDefOf.Smithing, SkillDefOf.Crafting);
+            // A colony master crafts gear with the learned tradition, at a bench in a clear patch of ground (the map is random).
+            shop = Kit.Area(ctx, 7, 6);
+            smith = Kit.Worker(ctx, Shop(shop, 6, 6), WorkTypeDefOf.Smithing, SkillDefOf.Crafting);
             smith.story.traits.GainTrait(new Trait(MakersMarkTraitDefOf.MakersMark_MasterCraftsman, 0, true));
             c.Step(ColonyTraditions.IsColonyMaster(smith), "the colony has a master craftsman");
             var def = GearClassifier.DefsIn(t1.category).FirstOrDefault(t1.AppliesTo);
@@ -128,16 +133,16 @@ public sealed class ReforgingBatch : Batch
             t2 = new Tradition { factionLoadId = f2.loadID, factionName = f2.Name, category = t1.category, bonusDefName = t1.bonusDefName, percent = t1.percent + 2, techLevel = t1.techLevel };
             colony.Learn(t2);
             var quality = item.TryGetComp<CompQuality>().Quality;
-            GenSpawn.Spawn(item, map.Center + new IntVec3(4, 0, 6), map);
-            Kit.Place(ctx, "HandTailoringBench", map.Center + new IntVec3(8, 0, 6));
+            GenSpawn.Spawn(item, Shop(shop, 4, 6), map);
+            Kit.Place(ctx, "HandTailoringBench", Shop(shop, 8, 6));
             var cost = Reforging.Cost(item);
             c.Observe("cost", cost.count + " " + cost.thingDef.label + ", " + Reforging.WorkFor(item) + " work");
             var materials = ThingMaker.MakeThing(cost.thingDef);
             materials.stackCount = cost.count + 5;
             if (materials.stackCount > cost.thingDef.stackLimit) materials.stackCount = cost.thingDef.stackLimit;
-            GenSpawn.Spawn(materials, map.Center + new IntVec3(5, 0, 4), map);
+            GenSpawn.Spawn(materials, Shop(shop, 5, 4), map);
             c.Step(!Reforging.CheckAll(item, t2, -1, map).Accepted, "the reforge is refused while the colony has no seal");
-            GenSpawn.Spawn(FactionSeals.Make(f2, 2), map.Center + new IntVec3(6, 0, 4), map);
+            GenSpawn.Spawn(FactionSeals.Make(f2, 2), Shop(shop, 6, 4), map);
             var report = Reforging.CheckAll(item, t2, -1, map);
             c.Step(report.Accepted, "and allowed once a seal and the materials are in the colony" + (report.Accepted ? "" : " (" + report.Reason + ")"));
             int stuffBefore = Reforging.MaterialsOn(map, cost.thingDef);
@@ -165,11 +170,11 @@ public sealed class ReforgingBatch : Batch
             var noSeal = Reforging.CheckAll(fresh, t3, -1, map);
             c.Observe("no seal", noSeal.Accepted ? "accepted" : noSeal.Reason);
             c.Step(!noSeal.Accepted, "refused without a seal");
-            GenSpawn.Spawn(FactionSeals.Make(777001, "Test Folk", 1), map.Center + new IntVec3(6, 0, 3), map);
+            GenSpawn.Spawn(FactionSeals.Make(777001, "Test Folk", 1), Shop(shop, 6, 3), map);
             var freshCost = Reforging.Cost(fresh);
             var freshMaterials = ThingMaker.MakeThing(freshCost.thingDef);
             freshMaterials.stackCount = System.Math.Min(freshCost.count + 5, freshCost.thingDef.stackLimit);
-            GenSpawn.Spawn(freshMaterials, map.Center + new IntVec3(5, 0, 3), map);
+            GenSpawn.Spawn(freshMaterials, Shop(shop, 5, 3), map);
             var withSeal = Reforging.CheckAll(fresh, t3, -1, map);
             c.Step(withSeal.Accepted, "allowed once the seal and materials exist" + (withSeal.Accepted ? "" : " (" + withSeal.Reason + ")"));
             // No master.
@@ -223,8 +228,8 @@ public sealed class ReforgingBatch : Batch
             var cost = Reforging.Cost(item);
             var materials = ThingMaker.MakeThing(cost.thingDef);
             materials.stackCount = System.Math.Min(cost.count + 5, cost.thingDef.stackLimit);
-            GenSpawn.Spawn(materials, map.Center + new IntVec3(5, 0, 5), map);
-            GenSpawn.Spawn(FactionSeals.Make(f3, 1), map.Center + new IntVec3(6, 0, 5), map);
+            GenSpawn.Spawn(materials, Shop(shop, 5, 5), map);
+            GenSpawn.Spawn(FactionSeals.Make(f3, 1), Shop(shop, 6, 5), map);
             c.Step(Reforging.CheckAll(item, t3, 0, map).Accepted, "overwriting slot 1 is allowed");
             ReforgeOrders.Current.Place(item, t3, 0);
             for (int t = 0; t < 40 && !tags.Has(t3); t++) yield return Wait.Ticks(300);

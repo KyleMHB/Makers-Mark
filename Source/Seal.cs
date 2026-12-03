@@ -14,8 +14,30 @@ public static class MakersMarkSealDefOf
     static MakersMarkSealDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(MakersMarkSealDefOf)); }
 }
 
+/// <summary>
+/// Where seals come from besides trade, and how often (Defs/SealDefs.xml). Each chance is per event, 0 turns the source off.
+/// The trader's chance is on its stock generator (Patches/SealStock.xml).
+/// </summary>
 public class CompProperties_Seal : CompProperties
 {
+    /// <summary>A quest reward from a specialist faction also holds some of its seals.</summary>
+    public float questRewardChance = 0.08f;
+    public IntRange questRewardCount = new IntRange(1, 2);
+
+    /// <summary>A visiting non-hostile specialist faction leaves seals among its gifts: allies more often than the rest.</summary>
+    public float giftChanceAlly = 0.35f;
+    public float giftChanceFriendly = 0.12f;
+    public IntRange giftCount = new IntRange(1, 2);
+
+    /// <summary>A hostile specialist faction's roster master in a raid carries a seal; so does the strongest raider, its leader.</summary>
+    public float hostileMasterCarryChance = 0.6f;
+    public float hostileLeaderCarryChance = 0.25f;
+    public IntRange carryCount = new IntRange(1, 2);
+
+    /// <summary>A settlement of a specialist faction that the colony attacks holds some seals lying about.</summary>
+    public float settlementDropChance = 0.6f;
+    public IntRange settlementDropCount = new IntRange(1, 3);
+
     public CompProperties_Seal() { compClass = typeof(CompSeal); }
 }
 
