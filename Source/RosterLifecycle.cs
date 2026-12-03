@@ -40,6 +40,8 @@ public sealed partial class MakersMarkWorld
     /// Records that a master left their roster, and starts the cooldown for a replacement. The single way out of a roster: the
     /// periodic check uses it for deaths, faction changes and captures, and features that hand a master to the player call it
     /// too. A prisoner stays on the roster, marked held. Calling it again for the same master changes nothing.
+    /// For a master joining the player, call it after <c>SetFaction</c>: the teach-on-join prefix finds the tradition through
+    /// <see cref="RosterEntryOf"/>, which is empty once this has run. Or teach from the entry this returns.
     /// </summary>
     /// <returns>The master's roster entry, or null when the pawn was not on a roster.</returns>
     public RosterMaster MasterLeft(Pawn pawn, RosterLeaveReason reason)
