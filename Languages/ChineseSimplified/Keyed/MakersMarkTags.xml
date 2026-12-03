@@ -2,9 +2,17 @@
 <LanguageData>
 	<MakersMark_TagLabel>传统标记</MakersMark_TagLabel>
 	<MakersMark_TagValue>{0}（{1}）：{2}</MakersMark_TagValue>
-	<MakersMark_TagDesc>{0}的工艺传统。该派系按专长制作的装备带有此特质，本卡片上的数值已包含其效果。</MakersMark_TagDesc>
 	<MakersMark_TagShare>（计入{0}）</MakersMark_TagShare>
-	<MakersMark_TagShareDesc>这件物品上有针对同一属性的更强标记，因此此标记只按{0}计入。针对不同属性的标记全额生效；同一属性的第二个标记按一半计入，第三个按四分之一计入。</MakersMark_TagShareDesc>
 	<MakersMark_TagSlotsDesc>已用标记槽位：{0}/{1}。品质越高，可容纳的标记越多。</MakersMark_TagSlotsDesc>
 	<MakersMark_TagStatPart>传统标记：x{0}</MakersMark_TagStatPart>
+	<MakersMark_TagsLabel>传统标记</MakersMark_TagsLabel>
+	<MakersMark_TagsDesc>每个标记都是一个派系的工艺传统，并赋予其特质。本卡片上的数值已包含这些效果。</MakersMark_TagsDesc>
+	<MakersMark_TagsDescLine>- {0}</MakersMark_TagsDescLine>
+	<MakersMark_TagsShareDesc>标有“计入”的标记与一个更强的标记作用于同一属性，因此只部分生效。针对不同属性的标记全额生效；同一属性的第二个标记按一半计入，第三个按四分之一计入。</MakersMark_TagsShareDesc>
+	<MakersMark_TagTip>{0}：{1}</MakersMark_TagTip>
+	<MakersMark_TagIncluded>{0}：{1}，已计入上方数值</MakersMark_TagIncluded>
+	<MakersMark_NoteEffect>{0} x{1}</MakersMark_NoteEffect>
+	<MakersMark_NoteDamage>伤害</MakersMark_NoteDamage>
+	<MakersMark_NoteCooldown>冷却</MakersMark_NoteCooldown>
+	<MakersMark_NotePenetration>护甲穿透</MakersMark_NotePenetration>
 </LanguageData>

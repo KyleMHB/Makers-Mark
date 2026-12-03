@@ -199,19 +199,23 @@ public class CompMakerTags : ThingComp
 
     public override IEnumerable<StatDrawEntry> SpecialDisplayStats()
     {
-        // Under Maker Record's maker lines (4900 and up), in the same category.
-        int priority = 4899;
-        for (int i = 0; i < Math.Min(tags.Count, SlotCapacity); i++)
+        // One line under Maker Record's maker lines (4900 and up), in the same category: the tags' factions, with each tag's
+        // trait in the text shown when the line is clicked.
+        int count = Math.Min(tags.Count, SlotCapacity);
+        if (count == 0) yield break;
+        var names = new List<string>(count);
+        var lines = new List<string>(count);
+        bool reduced = false;
+        for (int i = 0; i < count; i++)
         {
-            var tag = tags[i];
-            float share = ShareOf(i);
-            string description = "MakersMark_TagDesc".Translate(tag.factionName).Resolve();
-            if (share < 1f)
-                description += "\n\n" + "MakersMark_TagShareDesc".Translate(SharePercent(share)).Resolve();
-            if (i == 0)
-                description += "\n\n" + "MakersMark_TagSlotsDesc".Translate(tags.Count, SlotCapacity).Resolve();
-            yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagLabel".Translate(), TagValue(i), description, priority--);
+            names.Add(tags[i].factionName);
+            lines.Add("MakersMark_TagsDescLine".Translate(TagValue(i)).Resolve());
+            reduced |= ShareOf(i) < 1f;
         }
+        string description = "MakersMark_TagsDesc".Translate().Resolve() + "\n\n" + string.Join("\n", lines);
+        if (reduced) description += "\n\n" + "MakersMark_TagsShareDesc".Translate().Resolve();
+        description += "\n\n" + "MakersMark_TagSlotsDesc".Translate(tags.Count, SlotCapacity).Resolve();
+        yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagsLabel".Translate(), string.Join(", ", names), description, 4899);
     }
 
     // Hover tooltip, shown in a pawn's Gear tab among other places. Some tag effects are folded into derived info card rows

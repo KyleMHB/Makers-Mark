@@ -3,10 +3,15 @@
   <!-- The tradition tag on a piece of gear. Info card line: {0} is the faction, {1} the gear category, {2} the trait such as +12% damage. -->
   <MakersMark_TagLabel>Tradition tag</MakersMark_TagLabel>
   <MakersMark_TagValue>{0} ({1}): {2}</MakersMark_TagValue>
-  <MakersMark_TagDesc>A craft tradition of {0}. Gear it makes in its specialty carries the trait, and the stats on this card already include it.</MakersMark_TagDesc>
+  <!-- The info card's one line for an item's tags: the label, then the tags' factions joined by commas. -->
+  <MakersMark_TagsLabel>Tradition tags</MakersMark_TagsLabel>
+  <!-- Shown when the line is clicked, followed by one MakersMark_TagsDescLine per tag. -->
+  <MakersMark_TagsDesc>Each tag is a faction's craft tradition and applies its trait. The stats on this card already include them.</MakersMark_TagsDesc>
+  <!-- {0} is the tag, such as "Free Town (Blade): +12% damage (counts 50%)". -->
+  <MakersMark_TagsDescLine>- {0}</MakersMark_TagsDescLine>
   <!-- Repeats of one stat shrink. {0} is the share that counts, such as 50%. -->
   <MakersMark_TagShare>(counts {0})</MakersMark_TagShare>
-  <MakersMark_TagShareDesc>This item has a stronger tag on the same stat, so this one counts for {0} of its size. Tags on different stats apply in full; the second tag on a stat counts for half, the third for a quarter.</MakersMark_TagShareDesc>
+  <MakersMark_TagsShareDesc>A tag marked "counts" shares its stat with a stronger tag, so only part of it applies. Tags on different stats apply in full; the second tag on a stat counts for half, the third for a quarter.</MakersMark_TagsShareDesc>
   <!-- {0} tags held, {1} slots the item's quality allows. -->
   <MakersMark_TagSlotsDesc>Tag slots used: {0} of {1}. Better quality holds more tags.</MakersMark_TagSlotsDesc>
   <!-- A line in a stat's breakdown: {0} is the factor the tags multiply the stat by, such as 1.12. -->

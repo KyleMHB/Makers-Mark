@@ -109,7 +109,9 @@ public sealed class TagsBatch : Batch
                 var card = Fixtures.Card(item);
                 var expected = $"{faction.Name} ({tradition.category.Label()}): {tradition.Describe()}";
                 c.Observe("card", string.Join(" | ", card.Select(kv => kv.Key + "=" + kv.Value)));
-                c.Step(Fixtures.Line(card, "Tradition tag") == expected, "the info card shows the tradition tag and its bonus: " + expected);
+                var entry = item.SpecialDisplayStats().Single(e => e.LabelCap.ToString() == "Tradition tags");
+                c.Step(Fixtures.Line(card, "Tradition tags") == faction.Name, "the info card's tradition tags line names the faction: " + faction.Name);
+                c.Step(entry.GetExplanationText(StatRequest.ForEmpty()).Contains("- " + expected), "clicking the line shows the tag and its bonus: " + expected);
                 var stat = tradition.Bonus.stat ?? AveragePenetration;
                 var twin = Twin(item);
                 float with = item.GetStatValue(stat), without = twin.GetStatValue(stat), factor = tradition.Bonus.FactorAt(tradition.percent);
@@ -289,7 +291,9 @@ public sealed class TagsBatch : Batch
             plain = float.Parse(ctx.Recall("untagged"), System.Globalization.CultureInfo.InvariantCulture);
         c.Observe("damageNow", now).Observe("damageBefore", was).Observe("damageUntagged", plain);
         c.Step(Close(now, was) && Close(now, plain * 1.14f), "the damage stat still includes the tag's 14%");
-        c.Step(Fixtures.Line(Fixtures.Card(sword), "Tradition tag") == $"{ctx.Recall("factionName")} (Blade): +14% damage", "the info card still shows the tag");
+        var entry = sword.SpecialDisplayStats().Single(e => e.LabelCap.ToString() == "Tradition tags");
+        c.Step(entry.ValueString == ctx.Recall("factionName") && entry.GetExplanationText(StatRequest.ForEmpty()).Contains($"- {ctx.Recall("factionName")} (Blade): +14% damage"),
+            "the info card still shows the tag");
         c.Conclude();
     }
 

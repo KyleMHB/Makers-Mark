@@ -2,9 +2,17 @@
 <LanguageData>
 	<MakersMark_TagLabel>Знак традиции</MakersMark_TagLabel>
 	<MakersMark_TagValue>{0} ({1}): {2}</MakersMark_TagValue>
-	<MakersMark_TagDesc>Ремесленная традиция фракции «{0}». Снаряжение, которое она изготавливает по своей специализации, несёт эту черту, а показатели на этой карточке уже учитывают её.</MakersMark_TagDesc>
 	<MakersMark_TagShare>(засчитывается: {0})</MakersMark_TagShare>
-	<MakersMark_TagShareDesc>На этом предмете есть более сильный знак для того же показателя, поэтому этот засчитывается в размере {0}. Знаки для разных показателей действуют полностью; второй знак для одного показателя засчитывается наполовину, третий — на четверть.</MakersMark_TagShareDesc>
 	<MakersMark_TagSlotsDesc>Занято ячеек для знаков: {0} из {1}. Чем выше качество, тем больше знаков.</MakersMark_TagSlotsDesc>
 	<MakersMark_TagStatPart>Знак традиции: x{0}</MakersMark_TagStatPart>
+	<MakersMark_TagsLabel>Знаки традиций</MakersMark_TagsLabel>
+	<MakersMark_TagsDesc>Каждый знак — ремесленная традиция фракции и даёт её черту. Показатели на этой карточке уже учитывают их.</MakersMark_TagsDesc>
+	<MakersMark_TagsDescLine>- {0}</MakersMark_TagsDescLine>
+	<MakersMark_TagsShareDesc>Знак с пометкой «засчитывается» делит показатель с более сильным знаком, поэтому действует лишь частично. Знаки для разных показателей действуют полностью; второй знак для одного показателя засчитывается наполовину, третий — на четверть.</MakersMark_TagsShareDesc>
+	<MakersMark_TagTip>{0}: {1}</MakersMark_TagTip>
+	<MakersMark_TagIncluded>{0}: {1}, уже учтено в значениях выше</MakersMark_TagIncluded>
+	<MakersMark_NoteEffect>{0} x{1}</MakersMark_NoteEffect>
+	<MakersMark_NoteDamage>урон</MakersMark_NoteDamage>
+	<MakersMark_NoteCooldown>перезарядка</MakersMark_NoteCooldown>
+	<MakersMark_NotePenetration>бронепробиваемость</MakersMark_NotePenetration>
 </LanguageData>

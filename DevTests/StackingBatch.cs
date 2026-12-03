@@ -150,15 +150,15 @@ public sealed class StackingBatch : Batch
             CompMakerTags.Of(damagePair).Add(damage);
             c.Step(Close(stacked.GetStatValue(AveragePenetration), damagePair.GetStatValue(AveragePenetration) * 1.15f), "a repeat on one stat leaves the other stat's tag in full");
 
-            var entries = stacked.SpecialDisplayStats().Where(e => e.LabelCap.ToString() == "Tradition tag").ToList();
+            var entries = stacked.SpecialDisplayStats().Where(e => e.LabelCap.ToString() == "Tradition tags").ToList();
             c.Observe("cardValues", string.Join(" | ", entries.Select(e => e.ValueString)));
-            c.Step(entries.Count == 3, "the info card lists each tag");
-            c.Step(entries[0].ValueString.Contains("counts 50%") && !entries[1].ValueString.Contains("counts") && !entries[2].ValueString.Contains("counts"),
-                "the card marks the reduced tag 'counts 50%' and no other");
-            string explanation = entries[0].GetExplanationText(StatRequest.ForEmpty());
+            c.Step(entries.Count == 1 && entries[0].ValueString == string.Join(", ", comp.Tags.Select(t => t.factionName)), "the info card has one tradition tags line naming each tag's faction");
+            string explanation = entries.Count == 1 ? entries[0].GetExplanationText(StatRequest.ForEmpty()) : "";
             c.Observe("explanation", explanation.Replace("\n", " | "));
-            c.Step(explanation.Contains("counts for 50%") && explanation.Contains("1 of 4") == false && explanation.Contains("3 of 4"),
-                "the card explains the reduction and shows 3 of 4 slots used");
+            var tagLines = explanation.Split('\n').Where(l => l.StartsWith("- ")).ToList();
+            c.Step(tagLines.Count == 3 && tagLines[0].Contains("counts 50%") && !tagLines[1].Contains("counts") && !tagLines[2].Contains("counts"),
+                "clicking the line lists each tag, marking the reduced one 'counts 50%' and no other");
+            c.Step(explanation.Contains("only part of it applies") && explanation.Contains("3 of 4"), "the text explains the reduction and shows 3 of 4 slots used");
             string breakdown = StatDefOf.MeleeWeapon_DamageMultiplier.Worker.GetExplanationFull(StatRequest.For(stacked), StatDefOf.MeleeWeapon_DamageMultiplier.toStringNumberSense, stacked.GetStatValue(StatDefOf.MeleeWeapon_DamageMultiplier));
             c.Step(breakdown.IndexOf("Tradition tag: x" + (1.12f * 1.05f).ToString("0.###"), StringComparison.OrdinalIgnoreCase) >= 0, "the stat's breakdown lists the combined factor x" + (1.12f * 1.05f).ToString("0.###"));
             c.Conclude();
