@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-	<MakersMark_LearnTradition.label>学习传统</MakersMark_LearnTradition.label>
-	<MakersMark_LearnTradition.description>监管员会花几天时间与这名囚犯交流工艺，殖民地将学会其派系的传统。只有工艺大师才有传统可教。可与其他任何互动同时进行。</MakersMark_LearnTradition.description>
+	<MakersMark_LearnTradition.label>学习专长</MakersMark_LearnTradition.label>
+	<MakersMark_LearnTradition.description>监管员会花几天时间与这名囚犯交流工艺，殖民地将学会其派系的专长。只有工艺大师才有专长可教。可与其他任何互动同时进行。</MakersMark_LearnTradition.description>
 </LanguageData>

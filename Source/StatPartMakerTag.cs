@@ -69,7 +69,7 @@ public class StatPart_MakerTagNote : StatPart
             float factor = comp.MeleePenetrationFactor();
             if (factor != 1f) parts.Add(Effect("MakersMark_NotePenetration".Translate(), factor));
         }
-        return parts.Count == 0 ? null : "MakersMark_TagIncluded".Translate("MakersMark_TagLabel".Translate(), string.Join(", ", parts)).Resolve();
+        return parts.Count == 0 ? null : "MakersMark_TagIncluded".Translate("MakersMark_TagsLabel".Translate(), string.Join(", ", parts)).Resolve();
     }
 
     private static string Effect(string label, float factor) => "MakersMark_NoteEffect".Translate(label, factor.ToString("0.###")).Resolve();

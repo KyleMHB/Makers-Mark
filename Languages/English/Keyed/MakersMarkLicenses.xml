@@ -3,8 +3,8 @@
   <!-- A license's label: {0} faction name, {1} gear category, such as "Blade". -->
   <MakersMark_LicenseLabel>{0} {1} license</MakersMark_LicenseLabel>
   <!-- A license's details: {0} faction name, {1} gear category, {2} the trait such as +12% damage. -->
-  <MakersMark_LicenseInspect>Teaches the {1} tradition of {0}: {2}</MakersMark_LicenseInspect>
-  <MakersMark_LicenseStatLabel>Tradition</MakersMark_LicenseStatLabel>
-  <MakersMark_LicenseStatDesc>Using this license teaches the colony the craft tradition of {0}: {1}. A colony master can then work it into the gear they make.</MakersMark_LicenseStatDesc>
+  <MakersMark_LicenseInspect>Teaches the {1} speciality of {0}: {2}</MakersMark_LicenseInspect>
+  <MakersMark_LicenseStatLabel>Speciality</MakersMark_LicenseStatLabel>
+  <MakersMark_LicenseStatDesc>Using this license teaches the colony the speciality of {0}: {1}. A colony master can then give its trait to the gear they make.</MakersMark_LicenseStatDesc>
   <MakersMark_LicenseKnown>already known</MakersMark_LicenseKnown>
 </LanguageData>

@@ -23,9 +23,8 @@ Rows under "From vanilla" copy the game's own ChineseSimplified and Russian text
 | English | ChineseSimplified | Russian | Notes |
 | --- | --- | --- | --- |
 | faction | 派系 | фракция | As in vanilla. |
-| tradition (a faction's craft tradition) | 工艺传统 | ремесленная традиция | The unit a colony learns and a gear tag carries. |
-| tradition tag (on an item) | 传统标记 | знак традиции | |
-| specialty | 专长 | специализация | The category and trait a faction is known for. |
+| speciality | 专长 | специализация | A faction's category and trait. What a colony learns from a master, license or quest. |
+| trait (on an item, from a speciality) | 特质 | черта | Plural 特质 / черты. Not a pawn trait. |
 | master craftsman | 工艺大师 | мастер-ремесленник | The trait and the person. |
 | faction seal | 派系印章 | печать фракции | Item. "seal" alone is 印章 / печать. |
 | craft license | 工艺许可证 | лицензия на ремесло | Item. "license" alone is 许可证 / лицензия. |
@@ -35,7 +34,7 @@ Rows under "From vanilla" copy the game's own ChineseSimplified and Russian text
 | warden | 监管员 | надзиратель | A colonist working the Warden work type. |
 | prisoner | 囚犯 | заключённый | |
 | smithy | 铁匠台 | кузница | |
-| slot (a tag slot) | 槽位 | ячейка | |
+| slot (a trait slot) | 槽位 | ячейка | |
 
 ## Style
 

@@ -5,15 +5,15 @@
        nothing to learn and skips it. -->
   <PrisonerInteractionModeDef>
     <defName>MakersMark_LearnTradition</defName>
-    <label>learn tradition</label>
+    <label>learn speciality</label>
     <listOrder>40</listOrder>
-    <description>Wardens will talk craft with this prisoner over a few days, and the colony will learn their faction's tradition. Only a master craftsman has one to teach. Can be done alongside any other interaction.</description>
+    <description>Wardens will talk craft with this prisoner over a few days, and the colony will learn their faction's speciality. Only a master craftsman has one to teach. Can be done alongside any other interaction.</description>
     <isNonExclusiveInteraction>true</isNonExclusiveInteraction>
   </PrisonerInteractionModeDef>
 
   <WorkGiverDef>
     <defName>MakersMark_LearnTradition</defName>
-    <label>learn traditions from prisoners</label>
+    <label>learn specialities from prisoners</label>
     <giverClass>MakersMark.WorkGiver_Warden_LearnTradition</giverClass>
     <workType>Warden</workType>
     <verb>learn from</verb>
@@ -27,7 +27,7 @@
   <JobDef>
     <defName>MakersMark_LearnTradition_Job</defName>
     <driverClass>MakersMark.JobDriver_LearnTradition</driverClass>
-    <reportString>learning TargetA's tradition.</reportString>
+    <reportString>learning TargetA's speciality.</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
 

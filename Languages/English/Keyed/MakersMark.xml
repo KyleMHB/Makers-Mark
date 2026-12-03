@@ -16,6 +16,6 @@
   <!-- A trait: {0} is the signed percentage, such as +12%, and {1} the stat, such as damage. -->
   <MakersMark_BonusLine>{0} {1}</MakersMark_BonusLine>
   <!-- A faction's info card. -->
-  <MakersMark_FactionSpecialty>Specialty: {0}</MakersMark_FactionSpecialty>
+  <MakersMark_FactionSpecialty>Speciality: {0}</MakersMark_FactionSpecialty>
   <MakersMark_FactionTrait>Trait: {0}</MakersMark_FactionTrait>
 </LanguageData>

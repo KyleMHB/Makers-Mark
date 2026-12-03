@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-	<MakersMark_TagLabel>Знак традиции</MakersMark_TagLabel>
+	<MakersMark_TagLabel>Черта</MakersMark_TagLabel>
 	<MakersMark_TagValue>{0} ({1}): {2}</MakersMark_TagValue>
 	<MakersMark_TagShare>(засчитывается: {0})</MakersMark_TagShare>
-	<MakersMark_TagSlotsDesc>Занято ячеек для знаков: {0} из {1}. Чем выше качество, тем больше знаков.</MakersMark_TagSlotsDesc>
-	<MakersMark_TagStatPart>Знак традиции: x{0}</MakersMark_TagStatPart>
-	<MakersMark_TagsLabel>Знаки традиций</MakersMark_TagsLabel>
-	<MakersMark_TagsDesc>Каждый знак — ремесленная традиция фракции и даёт её черту. Показатели на этой карточке уже учитывают их.</MakersMark_TagsDesc>
+	<MakersMark_TagSlotsDesc>Занято ячеек для черт: {0} из {1}. Чем выше качество, тем больше черт.</MakersMark_TagSlotsDesc>
+	<MakersMark_TagStatPart>Черты: x{0}</MakersMark_TagStatPart>
+	<MakersMark_TagsLabel>Черты</MakersMark_TagsLabel>
+	<MakersMark_TagsDesc>Каждая черта происходит из специализации фракции. Показатели на этой карточке уже учитывают их.</MakersMark_TagsDesc>
 	<MakersMark_TagsDescLine>- {0}</MakersMark_TagsDescLine>
-	<MakersMark_TagsShareDesc>Знак с пометкой «засчитывается» делит показатель с более сильным знаком, поэтому действует лишь частично. Знаки для разных показателей действуют полностью; второй знак для одного показателя засчитывается наполовину, третий — на четверть.</MakersMark_TagsShareDesc>
+	<MakersMark_TagsShareDesc>Черта с пометкой «засчитывается» делит показатель с более сильной чертой, поэтому действует лишь частично. Черты для разных показателей действуют полностью; вторая черта для одного показателя засчитывается наполовину, третья — на четверть.</MakersMark_TagsShareDesc>
 	<MakersMark_TagTip>{0}: {1}</MakersMark_TagTip>
 	<MakersMark_TagIncluded>{0}: {1}, уже учтено в значениях выше</MakersMark_TagIncluded>
 	<MakersMark_NoteEffect>{0} x{1}</MakersMark_NoteEffect>

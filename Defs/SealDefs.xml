@@ -6,7 +6,7 @@
   <ThingDef>
     <defName>MakersMark_Seal</defName>
     <label>faction seal</label>
-    <description>A craft seal in a faction's name. A colony master spends one to reforge a piece of gear with that faction's tradition, which the colony must already know.</description>
+    <description>A craft seal in a faction's name. A colony master spends one to reforge a piece of gear with that faction's speciality, which the colony must already know.</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <graphicData>

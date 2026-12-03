@@ -1,16 +1,16 @@
 # Maker's Mark
 
-Some factions are known for their craft. At world generation a faction may become a specialist in one kind of gear, such as blades, rifles or armour, and roll a trait within it, for example +15% armour penetration. The faction's info card shows both. What a faction specialises in depends on its tech level and its type: tribes lean toward bows, blades and clothing, pirates and outlanders toward guns, the Empire toward blades and armour.
+Some factions are known for their craft. At world generation a faction may take a speciality in one kind of gear, such as blades, rifles or armour, with a trait for it, for example +15% armour penetration. The faction's info card shows both. What a faction specialises in depends on its tech level and its type: tribes lean toward bows, blades and clothing, pirates and outlanders toward guns, the Empire toward blades and armour.
 
 Weapons and apparel sort into categories from their stats: Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy for weapons, Armour, Clothing, Headgear and Utility for apparel. A faction only specialises in a category that has items at or below its tech level, so tribes never become rifle experts.
 
-Gear a specialist makes carries its tradition tag, and every weapon and piece of apparel shows who made it. Quality sets how many tags an item holds, from one at Normal and below to four at Legendary. Tags on different stats apply in full, and repeats on one stat shrink to half and then a quarter.
+Gear a specialist makes carries its speciality's trait, and every weapon and piece of apparel shows who made it. Quality sets how many traits an item holds, from one at Normal and below to four at Legendary. The info card lists them on one line; click it to see which faction each came from. Traits on different stats apply in full, and repeats on one stat shrink to half and then a quarter.
 
-Each specialist keeps one to three named master craftsmen as real pawns. They appear in its raids and caravans, and a faction trains a replacement about a year after losing one. A colony learns a tradition by capturing a master and talking with them over a few days, by using a license from the faction's trader, or by a rare quest reward. A master who joins the colony teaches theirs at once. Masters turn up through a rare wandering master quest and as caravan hires.
+Each specialist keeps one to three named master craftsmen as real pawns. They appear in its raids and caravans, and a faction trains a replacement about a year after losing one. A colony learns a faction's speciality by capturing a master and talking with them over a few days, by using a license from the faction's trader, or by a rare quest reward. A master who joins the colony teaches theirs at once. Masters turn up through a rare wandering master quest and as caravan hires.
 
-Only colony masters craft with faction tags. They also reforge existing gear at a smithy, machining table or tailoring bench, adding a known tradition to a free slot or overwriting a filled one. A reforge costs materials, work time and one seal of that faction. Seals come from friendly traders, quest rewards, gifts from allies, and hostile masters, raid leaders and attacked settlements.
+Only colony masters craft with the specialities the colony knows. They also reforge existing gear at a smithy, machining table or tailoring bench, adding the trait of a known speciality to a free slot or overwriting a filled one. A reforge costs materials, work time and one seal of that faction. Seals come from friendly traders, quest rewards, gifts from allies, and hostile masters, raid leaders and attacked settlements.
 
-Learned traditions, tags and item records stay when a faction is destroyed or a master dies. Removing the mod from a save is not supported, but the save still loads and plays: tags and seals stop working and the missing comps log errors.
+Learned specialities, traits and item records stay when a faction is destroyed or a master dies. Removing the mod from a save is not supported, but the save still loads and plays: traits and seals stop working and the missing comps log errors.
 
 ## Installation
 
@@ -30,7 +30,7 @@ Gear sorts automatically. If an item lands in the wrong category, add `MakersMar
 </modExtensions>
 ```
 
-`None` takes the item out of every tradition. Unique (Odyssey) and persona (Royalty) weapons never take faction traditions.
+`None` takes the item out of every speciality. Unique (Odyssey) and persona (Royalty) weapons never take faction traits.
 
 ### Add a trait
 
@@ -38,11 +38,11 @@ A specialist faction rolls one `MakersMark.CraftBonusDef` that lists its categor
 
 ### Licenses
 
-A craft license teaches the colony one faction's tradition when used. Specialist factions' traders offer it through `MakersMark.StockGenerator_License`, added to every trader kind by `Patches/LicenseStock.xml`; its `chance` is the share of stock generations that include one. The chance that a quest reward from a specialist faction includes a license is `questRewardChance` on the license def (`Defs/LicenseDefs.xml`). To sell something else from specialist traders, subclass `StockGenerator_Specialist`.
+A craft license teaches the colony one faction's speciality when used. Specialist factions' traders offer it through `MakersMark.StockGenerator_License`, added to every trader kind by `Patches/LicenseStock.xml`; its `chance` is the share of stock generations that include one. The chance that a quest reward from a specialist faction includes a license is `questRewardChance` on the license def (`Defs/LicenseDefs.xml`). To sell something else from specialist traders, subclass `StockGenerator_Specialist`.
 
 ### Seals and reforging
 
-A colony master reforges gear by adding a known tradition, or replacing a tag, and spends one seal of that faction. `MakersMark.FactionSeals.Make` is the one way to make a seal; call it from any new source. Traders sell seals through `MakersMark.StockGenerator_Seal` (`Patches/SealStock.xml`). The other sources are quest rewards, gifts from allies, hostile masters and raid leaders, and attacked settlements. Their chances and counts are on `MakersMark.CompProperties_Seal` in `Defs/SealDefs.xml`; set a chance to 0 to turn a source off. Reforging costs are the `Reforging` tunables.
+A colony master reforges gear by adding the trait of a known speciality, or replacing a trait, and spends one seal of that faction. `MakersMark.FactionSeals.Make` is the one way to make a seal; call it from any new source. Traders sell seals through `MakersMark.StockGenerator_Seal` (`Patches/SealStock.xml`). The other sources are quest rewards, gifts from allies, hostile masters and raid leaders, and attacked settlements. Their chances and counts are on `MakersMark.CompProperties_Seal` in `Defs/SealDefs.xml`; set a chance to 0 to turn a source off. Reforging costs are the `Reforging` tunables.
 
 ### Modded factions
 

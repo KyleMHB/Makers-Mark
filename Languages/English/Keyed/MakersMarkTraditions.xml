@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <!-- Learned traditions. {0} faction name, {1} gear category, {2} the trait such as +12% damage. -->
-  <MakersMark_TraditionLearned>The colony has learned the {1} tradition of {0}: {2}.</MakersMark_TraditionLearned>
+  <!-- Learned specialities. {0} faction name, {1} gear category, {2} the trait such as +12% damage. -->
+  <MakersMark_TraditionLearned>The colony has learned the {1} speciality of {0}: {2}.</MakersMark_TraditionLearned>
   <!-- The Factions tab button; {0} is how many the colony knows. -->
-  <MakersMark_KnownButton>Known traditions ({0})</MakersMark_KnownButton>
-  <MakersMark_KnownTitle>Known traditions</MakersMark_KnownTitle>
-  <MakersMark_KnownNone>The colony has not learned any tradition yet. Recruit a master, or have a warden learn from a captured one.</MakersMark_KnownNone>
+  <MakersMark_KnownButton>Known specialities ({0})</MakersMark_KnownButton>
+  <MakersMark_KnownTitle>Known specialities</MakersMark_KnownTitle>
+  <MakersMark_KnownNone>The colony has not learned any speciality yet. Recruit a master, or have a warden learn from a captured one.</MakersMark_KnownNone>
 </LanguageData>

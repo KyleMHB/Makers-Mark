@@ -109,8 +109,8 @@ public sealed class TagsBatch : Batch
                 var card = Fixtures.Card(item);
                 var expected = $"{faction.Name} ({tradition.category.Label()}): {tradition.Describe()}";
                 c.Observe("card", string.Join(" | ", card.Select(kv => kv.Key + "=" + kv.Value)));
-                var entry = item.SpecialDisplayStats().Single(e => e.LabelCap.ToString() == "Tradition tags");
-                c.Step(Fixtures.Line(card, "Tradition tags") == faction.Name, "the info card's tradition tags line names the faction: " + faction.Name);
+                var entry = item.SpecialDisplayStats().Single(e => e.LabelCap.ToString() == "Traits");
+                c.Step(Fixtures.Line(card, "Traits") == tradition.Describe(), "the info card's traits line names the effect: " + tradition.Describe());
                 c.Step(entry.GetExplanationText(StatRequest.ForEmpty()).Contains("- " + expected), "clicking the line shows the tag and its bonus: " + expected);
                 var stat = tradition.Bonus.stat ?? AveragePenetration;
                 var twin = Twin(item);
@@ -121,7 +121,7 @@ public sealed class TagsBatch : Batch
                 {
                     string explanation = stat.Worker.GetExplanationFull(StatRequest.For(item), stat.toStringNumberSense, with);
                     c.Observe("explanation", explanation.Replace("\n", " | "));
-                    c.Step(explanation.IndexOf("Tradition tag: x" + factor.ToString("0.###"), StringComparison.OrdinalIgnoreCase) >= 0, "the stat's breakdown on the info card lists the tag");
+                    c.Step(explanation.IndexOf("Traits: x" + factor.ToString("0.###"), StringComparison.OrdinalIgnoreCase) >= 0, "the stat's breakdown on the info card lists the tag");
                 }
             }
             c.Conclude();
@@ -168,26 +168,26 @@ public sealed class TagsBatch : Batch
             c.Observe("tooltip", tip.Replace("\n", " | "));
             foreach (var tag in comp.Tags)
             {
-                string line = $"Tradition tag: {tag.factionName} (Blade): {tag.Describe()}";
+                string line = $"Trait: {tag.factionName} (Blade): {tag.Describe()}";
                 c.Step(tip.IndexOf(line, StringComparison.OrdinalIgnoreCase) >= 0, "the hover tooltip lists " + line);
             }
 
             var dps = DefDatabase<StatDef>.GetNamed("MeleeWeapon_AverageDPS");
-            string dpsNote = $"Tradition tag: damage x{damage.FactorAt(14).ToString("0.###")}, cooldown x{speed.FactorAt(12).ToString("0.###")}, included in the figures above";
+            string dpsNote = $"Traits: damage x{damage.FactorAt(14).ToString("0.###")}, cooldown x{speed.FactorAt(12).ToString("0.###")}, included in the figures above";
             string dpsExplanation = dps.Worker.GetExplanationFull(StatRequest.For(weapon), dps.toStringNumberSense, weapon.GetStatValue(dps));
             c.Observe("dpsExplanation", dpsExplanation.Replace("\n", " | "));
             c.Step(dpsExplanation.IndexOf(dpsNote, StringComparison.OrdinalIgnoreCase) >= 0, "the melee damage per second breakdown says: " + dpsNote);
 
             var plain = Twin(weapon);
             string plainExplanation = dps.Worker.GetExplanationFull(StatRequest.For(plain), dps.toStringNumberSense, plain.GetStatValue(dps));
-            c.Step(plainExplanation.IndexOf("Tradition tag", StringComparison.OrdinalIgnoreCase) < 0 && plain.GetTooltip().text.IndexOf("Tradition tag", StringComparison.OrdinalIgnoreCase) < 0,
+            c.Step(plainExplanation.IndexOf("Traits", StringComparison.OrdinalIgnoreCase) < 0 && plain.GetTooltip().text.IndexOf("Trait", StringComparison.OrdinalIgnoreCase) < 0,
                 "an untagged longsword shows no tag line in its tooltip or damage per second breakdown");
             c.Step(Close(weapon.GetStatValue(dps), plain.GetStatValue(dps) * damage.FactorAt(14) / speed.FactorAt(12)), "the note changes nothing: the tagged sword's damage per second is the untagged value with both tags");
 
             var penetrating = ThingMaker.MakeThing(sword, weapon.Stuff);
             var blade = DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Penetration");
             CompMakerTags.Of(penetrating).Add(new Tradition(faction, GearCategory.Blade, blade, 15));
-            string apNote = $"Tradition tag: armour penetration x{blade.FactorAt(15).ToString("0.###")}, included in the figures above";
+            string apNote = $"Traits: armour penetration x{blade.FactorAt(15).ToString("0.###")}, included in the figures above";
             string apExplanation = AveragePenetration.Worker.GetExplanationFull(StatRequest.For(penetrating), AveragePenetration.toStringNumberSense, penetrating.GetStatValue(AveragePenetration));
             c.Observe("apExplanation", apExplanation.Replace("\n", " | "));
             c.Step(apExplanation.IndexOf(apNote, StringComparison.OrdinalIgnoreCase) >= 0, "the average armour penetration breakdown says: " + apNote);
@@ -291,8 +291,8 @@ public sealed class TagsBatch : Batch
             plain = float.Parse(ctx.Recall("untagged"), System.Globalization.CultureInfo.InvariantCulture);
         c.Observe("damageNow", now).Observe("damageBefore", was).Observe("damageUntagged", plain);
         c.Step(Close(now, was) && Close(now, plain * 1.14f), "the damage stat still includes the tag's 14%");
-        var entry = sword.SpecialDisplayStats().Single(e => e.LabelCap.ToString() == "Tradition tags");
-        c.Step(entry.ValueString == ctx.Recall("factionName") && entry.GetExplanationText(StatRequest.ForEmpty()).Contains($"- {ctx.Recall("factionName")} (Blade): +14% damage"),
+        var entry = sword.SpecialDisplayStats().Single(e => e.LabelCap.ToString() == "Traits");
+        c.Step(entry.ValueString == "+14% damage" && entry.GetExplanationText(StatRequest.ForEmpty()).Contains($"- {ctx.Recall("factionName")} (Blade): +14% damage"),
             "the info card still shows the tag");
         c.Conclude();
     }

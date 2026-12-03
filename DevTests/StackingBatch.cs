@@ -150,9 +150,9 @@ public sealed class StackingBatch : Batch
             CompMakerTags.Of(damagePair).Add(damage);
             c.Step(Close(stacked.GetStatValue(AveragePenetration), damagePair.GetStatValue(AveragePenetration) * 1.15f), "a repeat on one stat leaves the other stat's tag in full");
 
-            var entries = stacked.SpecialDisplayStats().Where(e => e.LabelCap.ToString() == "Tradition tags").ToList();
+            var entries = stacked.SpecialDisplayStats().Where(e => e.LabelCap.ToString() == "Traits").ToList();
             c.Observe("cardValues", string.Join(" | ", entries.Select(e => e.ValueString)));
-            c.Step(entries.Count == 1 && entries[0].ValueString == string.Join(", ", comp.Tags.Select(t => t.factionName)), "the info card has one tradition tags line naming each tag's faction");
+            c.Step(entries.Count == 1 && entries[0].ValueString == string.Join(", ", comp.Tags.Select(t => t.Describe())), "the info card has one traits line naming each trait's effect");
             string explanation = entries.Count == 1 ? entries[0].GetExplanationText(StatRequest.ForEmpty()) : "";
             c.Observe("explanation", explanation.Replace("\n", " | "));
             var tagLines = explanation.Split('\n').Where(l => l.StartsWith("- ")).ToList();
@@ -160,7 +160,7 @@ public sealed class StackingBatch : Batch
                 "clicking the line lists each tag, marking the reduced one 'counts 50%' and no other");
             c.Step(explanation.Contains("only part of it applies") && explanation.Contains("3 of 4"), "the text explains the reduction and shows 3 of 4 slots used");
             string breakdown = StatDefOf.MeleeWeapon_DamageMultiplier.Worker.GetExplanationFull(StatRequest.For(stacked), StatDefOf.MeleeWeapon_DamageMultiplier.toStringNumberSense, stacked.GetStatValue(StatDefOf.MeleeWeapon_DamageMultiplier));
-            c.Step(breakdown.IndexOf("Tradition tag: x" + (1.12f * 1.05f).ToString("0.###"), StringComparison.OrdinalIgnoreCase) >= 0, "the stat's breakdown lists the combined factor x" + (1.12f * 1.05f).ToString("0.###"));
+            c.Step(breakdown.IndexOf("Traits: x" + (1.12f * 1.05f).ToString("0.###"), StringComparison.OrdinalIgnoreCase) >= 0, "the stat's breakdown lists the combined factor x" + (1.12f * 1.05f).ToString("0.###"));
             c.Conclude();
         }
 

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<MakersMark_LicenseLabel>{0}{1}许可证</MakersMark_LicenseLabel>
-	<MakersMark_LicenseInspect>传授{0}的{1}工艺传统：{2}</MakersMark_LicenseInspect>
-	<MakersMark_LicenseStatLabel>工艺传统</MakersMark_LicenseStatLabel>
-	<MakersMark_LicenseStatDesc>使用此许可证后，殖民地将学会{0}的工艺传统：{1}。殖民地的工艺大师随后可以把它用在自己制作的装备上。</MakersMark_LicenseStatDesc>
+	<MakersMark_LicenseInspect>传授{0}的{1}专长：{2}</MakersMark_LicenseInspect>
+	<MakersMark_LicenseStatLabel>专长</MakersMark_LicenseStatLabel>
+	<MakersMark_LicenseStatDesc>使用此许可证后，殖民地将学会{0}的专长：{1}。殖民地的工艺大师随后可以把它的特质赋予自己制作的装备。</MakersMark_LicenseStatDesc>
 	<MakersMark_LicenseKnown>已掌握</MakersMark_LicenseKnown>
 </LanguageData>

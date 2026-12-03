@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<MakersMark_LicenseLabel>Лицензия: {0}, {1}</MakersMark_LicenseLabel>
-	<MakersMark_LicenseInspect>Обучает ремесленной традиции фракции «{0}» ({1}): {2}</MakersMark_LicenseInspect>
-	<MakersMark_LicenseStatLabel>Традиция</MakersMark_LicenseStatLabel>
-	<MakersMark_LicenseStatDesc>Использование этой лицензии обучает колонию ремесленной традиции фракции «{0}»: {1}. Мастер колонии сможет применять её к снаряжению, которое он изготавливает.</MakersMark_LicenseStatDesc>
+	<MakersMark_LicenseInspect>Обучает специализации «{1}» фракции «{0}»: {2}</MakersMark_LicenseInspect>
+	<MakersMark_LicenseStatLabel>Специализация</MakersMark_LicenseStatLabel>
+	<MakersMark_LicenseStatDesc>Использование этой лицензии обучает колонию специализации фракции «{0}»: {1}. Мастер колонии сможет придавать её черту снаряжению, которое он изготавливает.</MakersMark_LicenseStatDesc>
 	<MakersMark_LicenseKnown>уже известна</MakersMark_LicenseKnown>
 </LanguageData>

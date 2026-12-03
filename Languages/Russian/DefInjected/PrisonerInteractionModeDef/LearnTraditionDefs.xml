@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-	<MakersMark_LearnTradition.label>перенять традицию</MakersMark_LearnTradition.label>
-	<MakersMark_LearnTradition.description>Надзиратели несколько дней будут беседовать с заключённым о ремесле, и колония освоит традицию его фракции. Её может передать только мастер-ремесленник. Можно сочетать с любым другим взаимодействием.</MakersMark_LearnTradition.description>
+	<MakersMark_LearnTradition.label>перенять специализацию</MakersMark_LearnTradition.label>
+	<MakersMark_LearnTradition.description>Надзиратели несколько дней будут беседовать с заключённым о ремесле, и колония освоит специализацию его фракции. Её может передать только мастер-ремесленник. Можно сочетать с любым другим взаимодействием.</MakersMark_LearnTradition.description>
 </LanguageData>
