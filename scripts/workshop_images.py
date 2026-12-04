@@ -26,6 +26,9 @@ ITEM_TEX = ROOT / "Textures" / "Things" / "Item"
 #     Things/Item/Equipment/WeaponRanged/BowRecurve Things/Pawn/Humanlike/Apparel/PlateArmor/PlateArmor \
 #     World/WorldObjects/Expanding/Village World/WorldObjects/Expanding/Town World/WorldObjects/Expanding/TownRough \
 #     World/WorldObjects/Expanding/Empire UI/Icons/PassionMajor UI/Icons/Prisoner UI/Commands/Trade \
+#     UI/Letters/LetterUnopened Things/Building/Misc/AncientTerminal/AncientTerminal_south \
+#     World/WorldObjects/Expanding/Sites/AncientComplex World/WorldObjects/Expanding/Sites/AncientRelic \
+#     Things/Item/Special/TechprintUltratech \
 #     World/Biomes/TemperateForest World/Biomes/TemperateSwamp World/Biomes/AridShrubland World/Biomes/Desert \
 #     World/Biomes/BorealForest World/Biomes/Tundra World/Biomes/Ocean \
 #     World/Hills/SmallHills World/Hills/LargeHills World/Hills/Mountains --out work/art
@@ -452,6 +455,104 @@ def reforge():
     save(im, "reforge.png")
 
 
+COLONY = ((60, 120, 112), (14, 34, 32), (140, 220, 200), (100, 168, 156))
+
+
+def tick(d, x, y, size, fill):
+    """A check mark drawn as lines, since Segoe UI has no tick glyph."""
+    d.line([(x, y + size * 0.55), (x + size * 0.38, y + size * 0.9), (x + size, y + size * 0.1)], fill=fill,
+           width=max(3, size // 6), joint="curve")
+
+
+def founding():
+    """The founding quest: pick a craft and a candidate, meet three goals, host a judge, found the colony's craft."""
+    h, cy, r = 640, 232, 86
+    xs = [W * (2 * i + 1) // 8 for i in range(4)]
+    # A new quest arrives as a PositiveEvent letter, which the game tints this blue.
+    steps = [("Choose", sprite("LetterUnopened", (120, 176, 216)), COLONY),
+             ("Prove", sprite("Longsword"), COLONY),
+             ("Host", sprite("Empire", EMPIRE[2]), EMPIRE),
+             ("Found", sprite("Longsword"), COLONY)]
+    im = card_map(W, h, [(x, cy + 40, c) for x, (_, _, c) in zip(xs, steps)])
+    d = ImageDraw.Draw(im)
+    title(d, W // 2, 36, "FOUND YOUR OWN SPECIALITY", 46, anchor="ma")
+    for i, (x, (name, art, colours)) in enumerate(zip(xs, steps)):
+        badge = ("DefaultSettlement", COLONY[2]) if name == "Found" else None
+        medallion(im, x, cy, r, colours[3], art, badge=badge, size=104 if name == "Choose" else None)
+    d = ImageDraw.Draw(im)
+    for x in xs[:-1]:
+        ax = x + W // 8 - 14
+        d.polygon([(ax, cy - 14), (ax + 28, cy), (ax, cy + 14)], fill=MUTED)
+    for x, (name, _, _) in zip(xs, steps):
+        title(d, x, cy + r + 30, name.upper(), 38, anchor="ma")
+    body, y0 = font(24), cy + r + 92
+
+    def lines(x, rows, fill=TEXT, y=y0):
+        for row in rows:
+            centred(d, x, y, row, body, fill)
+            y += 34
+        return y
+
+    lines(xs[0], ["A quest from day one:", "pick a craft and the", "colonist to master it"])
+    goals = ["Crafting 14", "12 excellent blades", "1 masterwork blade"]
+    gx = xs[1] - (max(d.textlength(g, font=body) for g in goals) + 32) / 2
+    for i, goal in enumerate(goals):
+        tick(d, gx, y0 + i * 34 + 6, 18, GOOD)
+        d.text((gx + 32, y0 + i * 34), goal, font=body, fill=TEXT)
+    lines(xs[2], ["A judge visits to", "inspect the work.", "Keep them safe."])
+    centred(d, xs[3], y0 - 4, "+12% damage", font(28, "bold"), GOOD)
+    lines(xs[3], ["Your masters craft", "with the colony's mark"], y=y0 + 38)
+    save(im, "founding.png")
+
+
+ANCIENT = ((96, 84, 140), (26, 22, 44), (200, 184, 246), (146, 130, 196))
+
+
+def lost():
+    """A lost tradition: three fragments from a terminal, an ancient site and a settlement, studied at a bench. The
+    Ironclad Protocol is the spec's example name; its stat and effect are picked from the spec's candidates."""
+    h, cy, r = 780, 220, 80
+    xs = [W * (2 * i + 1) // 8 for i in range(4)]
+    steps = [("Find", sprite("AncientTerminal_south"), ANCIENT, ["Hack an ancient terminal", "or open an ancient danger"]),
+             ("Search", sprite("AncientComplex"), ANCIENT, ["The quest leads to a", "guarded ancient site"]),
+             ("Reclaim", sprite("TownRough", TONA[2]), TONA, ["A settlement holds the", "last piece: raid or trade"]),
+             ("Study", sprite("TechprintUltratech"), ANCIENT, ["A researcher pieces", "the fragments together"])]
+    im = card_map(W, h, [(x, cy + 40, s[2]) for x, s in zip(xs, steps)] + [(W // 2, 640, ANCIENT)])
+    d = ImageDraw.Draw(im)
+    title(d, W // 2, 36, "RECOVER A LOST TRADITION", 46, anchor="ma")
+    for x, (name, art, colours, _) in zip(xs, steps):
+        medallion(im, x, cy, r, colours[3], art)
+    d = ImageDraw.Draw(im)
+    for x in xs[:-1]:
+        ax = x + W // 8 - 14
+        d.polygon([(ax, cy - 14), (ax + 28, cy), (ax, cy + 14)], fill=MUTED)
+    body = font(24)
+    for i, (x, (name, _, colours, rows)) in enumerate(zip(xs, steps)):
+        title(d, x, cy + r + 26, name.upper(), 38, anchor="ma")
+        y = cy + r + 80
+        for row in rows:
+            centred(d, x, y, row, body, TEXT)
+            y += 34
+        if i < 3:
+            centred(d, x, y + 6, f"FRAGMENT {i + 1} OF 3", font(20, "semibold"), ANCIENT[2])
+
+    # The reward: one named tradition, as its info card would sum it up.
+    top = 520
+    panel = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(panel).rounded_rectangle((150, top, W - 150, top + 220), radius=28, fill=(8, 8, 14, 170),
+                                            outline=ANCIENT[3] + (200,), width=3)
+    im.alpha_composite(panel)
+    medallion(im, 280, top + 110, 82, ANCIENT[3], sprite("PlateArmor"), badge=("AncientRelic", ANCIENT[2]))
+    d = ImageDraw.Draw(im)
+    x = 410
+    title(d, x, top + 30, "The Ironclad Protocol", 40)
+    label(d, ANCIENT[2], x + 2, top + 86, "Armour  ·  one per world")
+    d.text((x, top + 124), "+22% sharp armour", font=font(30, "bold"), fill=GOOD)
+    d.text((x + 330, top + 124), "Self-repairs over time", font=font(30, "bold"), fill=GOOD)
+    d.text((x, top + 170), "Stronger than any faction's craft, on gear of any era.", font=font(24), fill=MUTED)
+    save(im, "lost-tradition.png")
+
+
 def preview():
     """About/Preview.png: the title over three factions and their crafts, at RimWorld's 16:9 preview size."""
     pw, ph, cy = 1280, 720, 385
@@ -478,4 +579,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["preview"]:
         preview()
     else:
-        speciality(); traits(); masters(); license(); reforge()
+        speciality(); traits(); masters(); license(); reforge(); founding(); lost()
