@@ -23,10 +23,13 @@ public sealed partial class LostChains
 
     private static PlanetTile HomeTile() => Find.AnyPlayerHomeMap?.Tile ?? PlanetTile.Invalid;
 
-    /// <summary>True when the settlement may hold a fragment: spawned, with a trader, of a living non-player faction the player can see.</summary>
+    /// <summary>
+    /// True when the settlement may hold a fragment: spawned, of a living non-player faction the player can see, and one the
+    /// player could trade with once at peace. A permanent enemy (pirates) never trades, so its holder could only be raided.
+    /// </summary>
     public static bool FitHolder(Settlement settlement) =>
-        settlement != null && settlement.Spawned && !settlement.Destroyed && settlement.trader != null
-        && settlement.Faction is Faction faction && !faction.IsPlayer && !faction.Hidden && !faction.defeated && !faction.temporary;
+        settlement != null && settlement.Spawned && !settlement.Destroyed && settlement.trader?.TraderKind != null
+        && settlement.Faction is Faction faction && !faction.IsPlayer && !faction.Hidden && !faction.defeated && !faction.temporary && !faction.def.permanentEnemy;
 
     /// <summary>The settlements that may hold a fragment, on the colony's own layer of the world, of one faction when given.</summary>
     public static List<Settlement> HolderCandidates(Faction of = null)

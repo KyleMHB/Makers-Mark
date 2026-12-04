@@ -60,13 +60,17 @@ public sealed class LostHolderBatch : Batch
 
     private static int LettersSince(int count, string label) => Find.LetterStack.LettersListForReading.Skip(count).Count(l => l.Label.ToString() == label);
 
+    private static string QuestText(Quest quest) => string.Join("\n", quest.PartsListForReading.Select(p => p.DescriptionPart).Where(t => !t.NullOrEmpty()));
+
+    private static bool PointsTo(Quest quest, WorldObject target) => quest.PartsListForReading.SelectMany(p => p.QuestLookTargets).Any(t => t.WorldObject == target);
+
     private static Map SettlementMap(Settlement settlement) => GetOrGenerateMapUtility.GetOrGenerateMap(settlement.Tile, SettlementMapSize, null);
 
     // A chain at the third fragment's step, held by the settlement, as the reveal leaves it (with the holder's stock not yet made).
-    private static LostChain HeldBy(LostChains chains, LostTraditionDef def, Settlement holder)
+    private static LostChain HeldBy(LostChains chains, LostTraditionDef def, Settlement holder, Quest quest = null)
     {
         ChainList(chains).RemoveAll(x => x.traditionDefName == def.defName);
-        var chain = new LostChain { traditionDefName = def.defName, step = ChainStep.ThirdRevealed, holder = holder };
+        var chain = new LostChain { traditionDefName = def.defName, step = ChainStep.ThirdRevealed, holder = holder, questId = quest?.id ?? -1 };
         ChainList(chains).Add(chain);
         return chain;
     }
@@ -109,6 +113,7 @@ public sealed class LostHolderBatch : Batch
             var candidates = LostChains.HolderCandidates();
             c.Observe("candidates", candidates.Count);
             c.Step(candidates.Count >= 3, "the world has settlements that may hold it");
+            c.Step(candidates.All(s => !s.Faction.def.permanentEnemy && s.trader.TraderKind != null), "each of a faction the colony could trade with at peace");
             c.Step(lost != null && lost.Drawn.Count >= 2 && chains != null, "the world drew lost traditions");
             if (lost == null || chains == null || candidates.Count < 3) yield break;
             c.Conclude();
@@ -236,6 +241,7 @@ public sealed class LostHolderBatch : Batch
             var seller = buyChain.holder;
             var fragment = seller?.trader.StockListForReading.OfType<LostFragment>().FirstOrDefault(f => f.Number == 3);
             c.Step(fragment != null, "(setup) the holder's trader has it");
+            c.Step(seller != null && !seller.Faction.def.permanentEnemy, "the holder's faction is one that trades");
             var buyer = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true));
             var caravan = seller == null ? null : CaravanMaker.MakeCaravan(new[] { buyer }, Faction.OfPlayer, seller.Tile, true);
             if (fragment != null && caravan != null)
@@ -260,7 +266,7 @@ public sealed class LostHolderBatch : Batch
             var c = ctx.Begin(OtherBase);
             if (!Kit.Require(ctx, OtherBase, (twoBases != null, "a faction has two settlements"))) yield break;
             var doomed = twoBases.First();
-            var otherChain = HeldBy(chains, def, doomed);
+            var otherChain = HeldBy(chains, def, doomed, quest);
             var expected = twoBases.Where(s => s != doomed).OrderBy(s => Find.WorldGrid.ApproxDistanceInTiles(doomed.Tile, s.Tile)).First();
             int letters = Find.LetterStack.LettersListForReading.Count;
             doomed.Destroy();
@@ -269,6 +275,7 @@ public sealed class LostHolderBatch : Batch
             var letter = Find.LetterStack.LettersListForReading.Skip(letters).FirstOrDefault(l => l.Label.ToString() == movedLabel);
             c.Step(letter is ChoiceLetter cl && cl.Text.ToString().Contains(expected.LabelCap), "a letter names it");
             c.Step(expected.trader.StockListForReading.OfType<LostFragment>().Count() == 1 && Copies(def, 3).Count == 1, "its trader sells the one copy");
+            c.Step(QuestText(quest).Contains(expected.LabelCap) && PointsTo(quest, expected), "the quest names the new holder and points to it");
             c.Conclude();
         }
 
@@ -288,10 +295,18 @@ public sealed class LostHolderBatch : Batch
                 c.Step(otherChain.holder == null && site != null && site.Spawned && site.parts.Any(p => p.things != null && p.things.Contains(otherChain.waiting)), "the fragment lies in a new ancient archive site");
                 c.Step(LettersSince(letters, movedLabel) == 1, "a letter says it moved");
                 c.Step(Copies(def, 3).Count == 1, "one copy: the holder's stock copy is gone");
+                c.Step(site != null && QuestText(quest).Contains(site.LabelCap) && PointsTo(quest, site), "the quest says where it went and points to the site");
                 site?.Destroy();
                 chains.Poll();
                 movedSite = otherChain.place as Site;
                 c.Step(movedSite != null && movedSite != site && movedSite.Spawned && Copies(def, 3).Count == 1, "that site destroyed, it turns up in another, still one copy");
+                // The colony goes there: the site's map has the fragment lying on it.
+                var siteMap = movedSite == null ? null : GetOrGenerateMapUtility.GetOrGenerateMap(movedSite.Tile, new IntVec3(50, 1, 50), null);
+                var onSite = siteMap == null ? null : LostFragments.Of(def).FirstOrDefault(f => f.Number == 3 && f.MapHeld == siteMap);
+                c.Step(onSite != null && onSite.Spawned && !LostChains.IsWithColony(onSite) && otherChain.waiting == onSite, "the moved site's map has it lying there, not yet the colony's");
+                if (siteMap != null) Current.Game.DeinitAndRemoveMap(siteMap, false);
+                chains.Poll();
+                c.Step(otherChain.place is Site again && again.Spawned && Copies(def, 3).Count == 1, "left there, it moves on again");
             }
             finally
             {
