@@ -86,8 +86,12 @@ public sealed class RemovalBatch : Batch
         var shop = Kit.Area(ctx, 7, 6);
         var smith = Kit.Worker(ctx, Shop(shop, 6, 6), WorkTypeDefOf.Smithing, SkillDefOf.Crafting);
         smith.story.traits.GainTrait(new Trait(MakersMarkTraitDefOf.MakersMark_MasterCraftsman, 0, true));
-        Kit.Place(ctx, "HandTailoringBench", Shop(shop, 8, 6));
         var forged = MakeSword(t1);
+        // Only a bench that crafts the gear can reforge it: for a sword, a smithy.
+        var benchDef = Reforging.BenchesFor(forged.def).First();
+        var bench = Kit.Place(ctx, benchDef, Shop(shop, 8, 6), Rot4.North, benchDef.MadeFromStuff ? GenStuff.DefaultStuffFor(benchDef) : null);
+        if (bench.TryGetComp<CompPowerTrader>() != null) Kit.HoldPower(ctx, bench, true);
+        bench.TryGetComp<CompRefuelable>()?.Refuel(1000f);
         GenSpawn.Spawn(forged, Shop(shop, 4, 6), map);
         var cost = Reforging.Cost(forged);
         var materials = ThingMaker.MakeThing(cost.thingDef);
@@ -129,6 +133,7 @@ public sealed class RemovalBatch : Batch
         // A short extra wait so the warden is in a session as well.
         yield return Wait.Ticks(300);
         c0.Observe("smith job", smith.CurJob?.def?.defName ?? "none").Observe("warden job", warden.CurJob?.def?.defName ?? "none");
+        if (!inJob) c0.Observe("ready bench", Reforging.HasReadyBench(map, forged)).Observe("reforge check", Reforging.CheckAll(forged, t2, -1, map).Reason ?? "accepted");
         c0.Step(inJob, "the master is mid-reforge with the gear in their pack");
         ColonyTraditions.SessionsNeeded = needed;
 
