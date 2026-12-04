@@ -2,7 +2,7 @@ Your world's factions become known for their craft, and the gear they make shows
 
 In vanilla, a rifle from a pirate band and a rifle from an outlander town are the same rifle. With Maker's Mark, some factions specialise in one kind of gear. Their pieces carry a trait for it and the name of the master who made them. Capture or hire those masters, and your colony can learn the craft for itself.
 
-[b]Mod version:[/b] 0.1.0
+[b]Mod version:[/b] 0.2.0
 [b]Game versions:[/b] RimWorld 1.6 and 1.7
 [b]Languages:[/b] English, 简体中文 (Simplified Chinese), Русский (Russian)
 
