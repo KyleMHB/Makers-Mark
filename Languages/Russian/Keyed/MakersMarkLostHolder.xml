@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_HolderRevealedLabel>Последний фрагмент: {0}</MakersMark_HolderRevealedLabel>
+	<MakersMark_HolderRevealedText>Второй фрагмент традиции «{0}» говорит, у кого третий: {1}, поселение фракции {2}.
+
+Атакуйте поселение и заберите фрагмент или купите его у местного торговца за {3}.</MakersMark_HolderRevealedText>
+	<MakersMark_FragmentMovedLabel>Фрагмент перемещён: {0}</MakersMark_FragmentMovedLabel>
+	<MakersMark_FragmentInRuinsText>Поселение {1} пало. Третий фрагмент традиции «{0}» лежит в его руинах. Вынесите его, пока ваши люди не ушли.</MakersMark_FragmentInRuinsText>
+	<MakersMark_FragmentToOtherBaseText>Поселения {1} больше нет. Его жители увезли третий фрагмент традиции «{0}» в поселение {2}, другое поселение фракции {3}.
+
+Атакуйте его и заберите фрагмент или купите его у местного торговца за {4}.</MakersMark_FragmentToOtherBaseText>
+	<MakersMark_FragmentToSiteHolderGoneText>Поселения {1} больше нет, и некому хранить третий фрагмент традиции «{0}». Фрагмент нашёлся в древнем архиве на карте мира.</MakersMark_FragmentToSiteHolderGoneText>
+	<MakersMark_FragmentToSiteLostText>Фрагмент {1} традиции «{0}» был оставлен. Каждая утраченная традиция существует лишь в единственном экземпляре, и фрагмент снова нашёлся в древнем архиве на карте мира.</MakersMark_FragmentToSiteLostText>
+	<MakersMark_FragmentToSiteNoHolderText>Второй фрагмент традиции «{0}» называет поселение, которого больше нет. Третий фрагмент лежит в древнем архиве на карте мира.</MakersMark_FragmentToSiteNoHolderText>
+	<MakersMark_AllFragmentsLabel>Все три фрагмента: {0}</MakersMark_AllFragmentsLabel>
+	<MakersMark_AllFragmentsText>В вашей колонии есть все три фрагмента традиции «{0}». Соберите их вместе у стола для исследований, где исследователь сможет их изучить.</MakersMark_AllFragmentsText>
+	<MakersMark_QuestThirdAtHolder>Фрагмент 3 хранится в поселении {0} фракции {1}. Атакуйте его и заберите фрагмент или купите его у местного торговца за {2}.</MakersMark_QuestThirdAtHolder>
+	<MakersMark_QuestFragmentAt>Доставьте фрагмент {0} в колонию. Место: {1}.</MakersMark_QuestFragmentAt>
+	<MakersMark_QuestStudyFragments>Изучите три фрагмента за столом для исследований.</MakersMark_QuestStudyFragments>
+</LanguageData>

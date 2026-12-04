@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_LostEffect_From>来自：{0}</MakersMark_LostEffect_From>
+	<MakersMark_LostEffect_SlowerWear_Label>减缓磨损</MakersMark_LostEffect_SlowerWear_Label>
+	<MakersMark_LostEffect_SlowerWear_Value>-{0}%所受伤害与老化</MakersMark_LostEffect_SlowerWear_Value>
+	<MakersMark_LostEffect_SlowerWear_Desc>这件物品被击中时损失生命值更慢，放在室外时腐烂或风化也更慢。出自失传技艺。</MakersMark_LostEffect_SlowerWear_Desc>
+	<MakersMark_LostEffect_SelfRepair_Label>自我修复</MakersMark_LostEffect_SelfRepair_Label>
+	<MakersMark_LostEffect_SelfRepair_Value>每小时{0}%生命值</MakersMark_LostEffect_SelfRepair_Value>
+	<MakersMark_LostEffect_SelfRepair_Desc>这件物品会缓慢修复自身的损伤，无论是被携带、穿戴还是放在地上。出自失传技艺。</MakersMark_LostEffect_SelfRepair_Desc>
+	<MakersMark_LostEffect_MechanoidDamage_Label>对机械族伤害</MakersMark_LostEffect_MechanoidDamage_Label>
+	<MakersMark_LostEffect_MechanoidDamage_Value>对机械族伤害+{0}%</MakersMark_LostEffect_MechanoidDamage_Value>
+	<MakersMark_LostEffect_MechanoidDamage_Desc>这件武器的攻击对机械族造成更多伤害。出自失传技艺。</MakersMark_LostEffect_MechanoidDamage_Desc>
+	<MakersMark_LostEffect_LessMass_Label>更轻</MakersMark_LostEffect_LessMass_Label>
+	<MakersMark_LostEffect_LessMass_Value>-{0}%重量</MakersMark_LostEffect_LessMass_Value>
+	<MakersMark_LostEffect_LessMass_Desc>这件物品比同类物品更轻。此信息卡上的重量已计入该效果。出自失传技艺。</MakersMark_LostEffect_LessMass_Desc>
+	<MakersMark_LostEffect_MassPart>失传技艺：x{0}</MakersMark_LostEffect_MassPart>
+	<MakersMark_LostEffect_DeteriorationPart>失传技艺：x{0}</MakersMark_LostEffect_DeteriorationPart>
+</LanguageData>

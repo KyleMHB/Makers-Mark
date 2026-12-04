@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_Lost_IroncladProtocol.label>Железный протокол</MakersMark_Lost_IroncladProtocol.label>
+	<MakersMark_Lost_IroncladProtocol.description>Стандарт закалённой нательной брони, написанный для последних орбитальных гарнизонов. Его пластины укладывали слоями под углом, отклонявшими клинок или пулю. Гарнизоны пали, а с ними и стандарт.</MakersMark_Lost_IroncladProtocol.description>
+	<MakersMark_Lost_LastFoundryEdge.label>Клинок Последней Литейной</MakersMark_Lost_LastFoundryEdge.label>
+	<MakersMark_Lost_LastFoundryEdge.description>Метод складывания клинков в литейной, которая работала сквозь Крах, когда города вокруг давно погасли. Её кузнецы вытягивали кромку тонкой и твёрдой, и сталь сама заращивала зазубрины. Литейной больше нет, остались лишь обрывки метода.</MakersMark_Lost_LastFoundryEdge.description>
+	<MakersMark_Lost_HullBreakerCadence.label>Каденция Корпусолома</MakersMark_Lost_HullBreakerCadence.label>
+	<MakersMark_Lost_HullBreakerCadence.description>Способ замаха тяжёлым навершием, которому машинные войны научили старые ударные роты. Вес и ритм были подобраны, чтобы крушить броню шагающей боевой машины, а не человека.</MakersMark_Lost_HullBreakerCadence.description>
+	<MakersMark_Lost_WindwrightDraw.label>Тяга Ветроходца</MakersMark_Lost_WindwrightDraw.label>
+	<MakersMark_Lost_WindwrightDraw.description>Искусство изготовления луков горной гильдии охотников, носивших всё на себе. Плечи из слоёного волокна давали длинный пологий полёт стрелы при почти нулевом весе. Перевал гильдии засыпал обвал, а с ним погибли и мастера.</MakersMark_Lost_WindwrightDraw.description>
+	<MakersMark_Lost_QuietSidearmPattern.label>Образец Тихого Пистолета</MakersMark_Lost_QuietSidearmPattern.label>
+	<MakersMark_Lost_QuietSidearmPattern.description>Образец курьерского пистолета, рассчитанного на годы ношения без обслуживания. Его детали вытачивали из самовосстанавливающегося сплава, и поцарапанный затвор сам заглаживался. Рецепт сплава не уцелел.</MakersMark_Lost_QuietSidearmPattern.description>
+	<MakersMark_Lost_HunterKillerDoctrine.label>Доктрина Охотника-убийцы</MakersMark_Lost_HunterKillerDoctrine.label>
+	<MakersMark_Lost_HunterKillerDoctrine.description>Винтовочная доктрина, вбитая в выживших после машинных войн: как держать ствол и куда класть выстрел по корпусу. Отряды, следовавшие ей, сбивали шагоходов, которых не могла одолеть целая рота.</MakersMark_Lost_HunterKillerDoctrine.description>
+	<MakersMark_Lost_BreachersSpread.label>Разброс Штурмовика</MakersMark_Lost_BreachersSpread.label>
+	<MakersMark_Lost_BreachersSpread.description>Снаряжение дробовика, созданного для зачистки запечатанных коридоров. Его патроны набивали так, чтобы вышибать люк вместе с рамой, а само ружьё делали достаточно тяжёлым, чтобы выдерживать отдачу всю жизнь.</MakersMark_Lost_BreachersSpread.description>
+	<MakersMark_Lost_SiegeGunLattice.label>Решётка Осадного Орудия</MakersMark_Lost_SiegeGunLattice.label>
+	<MakersMark_Lost_SiegeGunLattice.description>Каркас из скреплённых труб, позволявший одному стрелку нести то, на что раньше требовался расчёт. На нём старые оружейни крепостей строили тяжёлое вооружение, чтобы сбивать машины, приходившие к стенам.</MakersMark_Lost_SiegeGunLattice.description>
+	<MakersMark_Lost_LongNightWeave.label>Ткань Долгой Ночи</MakersMark_Lost_LongNightWeave.label>
+	<MakersMark_Lost_LongNightWeave.description>Ткань, сделанная в холодные годы после падения городов, спряденная из полого волокна, державшего тепло, как печь. Пальто из неё весило немногим больше рубашки. Станки, ткавшие её, давно сгнили.</MakersMark_Lost_LongNightWeave.description>
+	<MakersMark_Lost_CrownOfTheWatch.label>Венец Дозора</MakersMark_Lost_CrownOfTheWatch.label>
+	<MakersMark_Lost_CrownOfTheWatch.description>Шлем стенного дозора, который носили всю жизнь службы и передавали по наследству. Его оболочку вырастили, а не выковали, и она затягивала вмятину, как рука затягивает порез.</MakersMark_Lost_CrownOfTheWatch.description>
+	<MakersMark_Lost_PortersFrame.label>Стандарт Каркаса Носильщика</MakersMark_Lost_PortersFrame.label>
+	<MakersMark_Lost_PortersFrame.description>Стандарт упряжи дальних носильщиков, носивших грузы через разорённый континент. Каркас, сделанный по нему, переносил вес на бёдра и сам почти ничего не весил.</MakersMark_Lost_PortersFrame.description>
+	<MakersMark_Lost_SunplateCeramic.label>Солнечная Керамика</MakersMark_Lost_SunplateCeramic.label>
+	<MakersMark_Lost_SunplateCeramic.description>Керамическая пластина, обожжённая в жаре литейного солнца, для бригад, работавших рядом с печами и огненным оружием. Она не боялась пламени и выдерживала удары без трещин. Печи остыли много поколений назад.</MakersMark_Lost_SunplateCeramic.description>
+</LanguageData>

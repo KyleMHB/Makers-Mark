@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_FragmentFoundLabel>Утраченная традиция: {0}</MakersMark_FragmentFoundLabel>
+	<MakersMark_FragmentFoundText>Среди руин вы нашли фрагмент традиции «{0}». {1}
+
+Это одна из трёх частей. Сама по себе она говорит немного, но указывает на древний архив на карте мира, где хранится вторая. Путь указан во вкладке заданий.</MakersMark_FragmentFoundText>
+	<MakersMark_QuestFindFragment>Доставьте фрагмент {0} в колонию из древнего архива.</MakersMark_QuestFindFragment>
+</LanguageData>

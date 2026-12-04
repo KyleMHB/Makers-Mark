@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_LostEffect_From>Источник: {0}</MakersMark_LostEffect_From>
+	<MakersMark_LostEffect_SlowerWear_Label>Медленный износ</MakersMark_LostEffect_SlowerWear_Label>
+	<MakersMark_LostEffect_SlowerWear_Value>-{0}% полученного урона и ветшания</MakersMark_LostEffect_SlowerWear_Value>
+	<MakersMark_LostEffect_SlowerWear_Desc>Этот предмет медленнее теряет очки здоровья при ударах и медленнее гниёт или выветривается, когда лежит под открытым небом. Мастерство утраченной традиции.</MakersMark_LostEffect_SlowerWear_Desc>
+	<MakersMark_LostEffect_SelfRepair_Label>Самовосстановление</MakersMark_LostEffect_SelfRepair_Label>
+	<MakersMark_LostEffect_SelfRepair_Value>{0}% очков здоровья в час</MakersMark_LostEffect_SelfRepair_Value>
+	<MakersMark_LostEffect_SelfRepair_Desc>Этот предмет медленно сам чинит повреждения, будь он в руках, на теле или на земле. Мастерство утраченной традиции.</MakersMark_LostEffect_SelfRepair_Desc>
+	<MakersMark_LostEffect_MechanoidDamage_Label>Урон по механоидам</MakersMark_LostEffect_MechanoidDamage_Label>
+	<MakersMark_LostEffect_MechanoidDamage_Value>+{0}% урона по механоидам</MakersMark_LostEffect_MechanoidDamage_Value>
+	<MakersMark_LostEffect_MechanoidDamage_Desc>Удары этого оружия наносят механоидам больше урона. Мастерство утраченной традиции.</MakersMark_LostEffect_MechanoidDamage_Desc>
+	<MakersMark_LostEffect_LessMass_Label>Меньшая масса</MakersMark_LostEffect_LessMass_Label>
+	<MakersMark_LostEffect_LessMass_Value>-{0}% массы</MakersMark_LostEffect_LessMass_Value>
+	<MakersMark_LostEffect_LessMass_Desc>Этот предмет весит меньше других таких же. Масса на этой карточке уже учитывает это. Мастерство утраченной традиции.</MakersMark_LostEffect_LessMass_Desc>
+	<MakersMark_LostEffect_MassPart>Утраченная традиция: x{0}</MakersMark_LostEffect_MassPart>
+	<MakersMark_LostEffect_DeteriorationPart>Утраченная традиция: x{0}</MakersMark_LostEffect_DeteriorationPart>
+</LanguageData>

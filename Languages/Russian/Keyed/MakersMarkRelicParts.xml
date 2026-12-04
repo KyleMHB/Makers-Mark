@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ReforgeNoRelicPart>В колонии нет древних реликтовых деталей.</MakersMark_ReforgeNoRelicPart>
+	<MakersMark_ReforgeNotEnoughRelicParts>Недостаточно древних реликтовых деталей (нужно: {0}).</MakersMark_ReforgeNotEnoughRelicParts>
+	<MakersMark_ReforgeShortNoRelicPart>Нет реликтовых деталей</MakersMark_ReforgeShortNoRelicPart>
+	<MakersMark_ReforgeCostRelicPart>Древних реликтовых деталей: {0} (есть: {1})</MakersMark_ReforgeCostRelicPart>
+	<MakersMark_RelicPartHint>Древние реликтовые детали находят в древних опасностях: запечатанных древних храмах.</MakersMark_RelicPartHint>
+</LanguageData>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_HolderRevealedLabel>最后一块残片：{0}</MakersMark_HolderRevealedLabel>
+	<MakersMark_HolderRevealedText>{0}的第二块残片说明了第三块在谁手中：{1}，一座{2}的定居点。
+
+攻下这座定居点夺取残片，或者向其商人以{3}购买。</MakersMark_HolderRevealedText>
+	<MakersMark_FragmentMovedLabel>残片已转移：{0}</MakersMark_FragmentMovedLabel>
+	<MakersMark_FragmentInRuinsText>{1}已经陷落。{0}的第三块残片就在它的废墟里。请在你的人离开之前把它带出来。</MakersMark_FragmentInRuinsText>
+	<MakersMark_FragmentToOtherBaseText>{1}已经不复存在。它的居民把{0}的第三块残片带到了{2}，那是{3}的另一座定居点。
+
+攻下它夺取残片，或者向其商人以{4}购买。</MakersMark_FragmentToOtherBaseText>
+	<MakersMark_FragmentToSiteHolderGoneText>{1}已经不复存在，没有留下任何人来保管{0}的第三块残片。这块残片重新出现在了世界地图上的一座远古档案库中。</MakersMark_FragmentToSiteHolderGoneText>
+	<MakersMark_FragmentToSiteLostText>{0}的第{1}块残片被遗落了。每一项失传技艺都只存在一份，这块残片已重新出现在世界地图上的一座远古档案库中。</MakersMark_FragmentToSiteLostText>
+	<MakersMark_FragmentToSiteNoHolderText>{0}的第二块残片所指的定居点已不复存在。第三块残片位于世界地图上的一座远古档案库中。</MakersMark_FragmentToSiteNoHolderText>
+	<MakersMark_AllFragmentsLabel>三块残片已齐：{0}</MakersMark_AllFragmentsLabel>
+	<MakersMark_AllFragmentsText>你的殖民地已集齐{0}的全部三块残片。把它们带到研究台，由研究员来研究。</MakersMark_AllFragmentsText>
+	<MakersMark_QuestThirdAtHolder>{1}的{0}持有第3块残片。攻下它夺取残片，或者向其商人以{2}购买。</MakersMark_QuestThirdAtHolder>
+	<MakersMark_QuestFragmentAt>从{1}带回第{0}块残片。</MakersMark_QuestFragmentAt>
+	<MakersMark_QuestStudyFragments>在研究台研究这三块残片。</MakersMark_QuestStudyFragments>
+</LanguageData>

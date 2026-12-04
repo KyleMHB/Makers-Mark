@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_FragmentLabel>{0}, фрагмент {1} из {2}</MakersMark_FragmentLabel>
+	<MakersMark_FragmentStudied>Изучение завершено: {0}</MakersMark_FragmentStudied>
+</LanguageData>

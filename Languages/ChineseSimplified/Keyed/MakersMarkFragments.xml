@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_FragmentLabel>{0}，第{1}/{2}块残片</MakersMark_FragmentLabel>
+	<MakersMark_FragmentStudied>研究：{0}已完成</MakersMark_FragmentStudied>
+</LanguageData>

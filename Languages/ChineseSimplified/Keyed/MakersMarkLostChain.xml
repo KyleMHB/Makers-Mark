@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_FragmentFoundLabel>失传技艺：{0}</MakersMark_FragmentFoundLabel>
+	<MakersMark_FragmentFoundText>你在废墟中找到了{0}的一块残片。{1}
+
+它是三块残片之一。单凭它所能知道的不多，但它指向世界地图上的一座远古档案库，第二块就在那里。任务选项卡里有前往的线索。</MakersMark_FragmentFoundText>
+	<MakersMark_QuestFindFragment>从远古档案库带回第{0}块残片。</MakersMark_QuestFindFragment>
+</LanguageData>

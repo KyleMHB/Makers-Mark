@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ReforgeNoRelicPart>殖民地没有远古遗物零件。</MakersMark_ReforgeNoRelicPart>
+	<MakersMark_ReforgeNotEnoughRelicParts>远古遗物零件不足（需要{0}个）。</MakersMark_ReforgeNotEnoughRelicParts>
+	<MakersMark_ReforgeShortNoRelicPart>没有遗物零件</MakersMark_ReforgeShortNoRelicPart>
+	<MakersMark_ReforgeCostRelicPart>{0}个远古遗物零件（已有{1}个）</MakersMark_ReforgeCostRelicPart>
+	<MakersMark_RelicPartHint>远古遗物零件可在远古威胁中找到：被封存的远古神殿。</MakersMark_RelicPartHint>
+</LanguageData>
