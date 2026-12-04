@@ -5,7 +5,7 @@
 	<MakersMark_TagSlotsDesc>已用特质槽位：{0}/{1}。品质越高，可容纳的特质越多。</MakersMark_TagSlotsDesc>
 	<MakersMark_TagStatPart>特质：x{0}</MakersMark_TagStatPart>
 	<MakersMark_TagsLabel>特质</MakersMark_TagsLabel>
-	<MakersMark_TagsDesc>每个特质都来自一个派系的专长。本卡片上的数值已包含这些效果。</MakersMark_TagsDesc>
+	<MakersMark_TagsDesc>每个特质都来自一个派系的专长、殖民地自己的专长，或一项失传的传统。本卡片上的数值已包含这些效果。</MakersMark_TagsDesc>
 	<MakersMark_TagsDescLine>- {0}</MakersMark_TagsDescLine>
 	<MakersMark_TagsShareDesc>标有“计入”的特质与一个更强的特质作用于同一属性，因此只部分生效。针对不同属性的特质全额生效；同一属性的第二个特质按一半计入，第三个按四分之一计入。</MakersMark_TagsShareDesc>
 	<MakersMark_TagTip>{0}：{1}</MakersMark_TagTip>

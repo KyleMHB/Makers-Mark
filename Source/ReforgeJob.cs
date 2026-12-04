@@ -34,9 +34,13 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         foreach (var pick in order.picks)
         {
             if (!Reforging.Check(t, pick.tradition, pick.slot).Accepted) continue;
-            if (!pick.tradition.NeedsSeal) { found = true; break; }
-            seal = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(MakersMarkSealDefOf.MakersMark_Seal), PathEndMode.Touch,
-                TraverseParms.For(pawn), 9999f, s => FactionSeals.IsSealOf(s, pick.tradition.factionLoadId) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
+            if (!pick.tradition.NeedsSeal && !pick.tradition.NeedsRelicPart) { found = true; break; }
+            // A lost tradition takes a relic part where a faction's takes its seal; the part rides in the same queue slot.
+            bool relic = pick.tradition.NeedsRelicPart;
+            var supplyDef = relic ? MakersMarkRelicDefOf.MakersMark_RelicPart : MakersMarkSealDefOf.MakersMark_Seal;
+            if (supplyDef == null) continue;
+            seal = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(supplyDef), PathEndMode.Touch,
+                TraverseParms.For(pawn), 9999f, s => (relic || FactionSeals.IsSealOf(s, pick.tradition.factionLoadId)) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
             if (seal != null) { found = true; break; }
         }
         if (!found) return null;

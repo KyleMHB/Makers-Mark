@@ -402,7 +402,9 @@ public class Dialog_Reforge : Window
             var bonus = tradition.Bonus;
             if (bonus == null || tags.Has(tradition)) continue;
             if (search.filter.Active && !search.filter.Matches(tradition.DisplayName) && !search.filter.Matches(bonus.label)) continue;
-            int seals = FactionSeals.Count(map, tradition.factionLoadId);
+            // The count the row shows: a lost tradition's is its relic parts, a faction's its seals.
+            int seals = tradition.NeedsRelicPart ? RelicParts.Count(map) : FactionSeals.Count(map, tradition.factionLoadId);
+            int partsNeeded = picks.Where((p, i) => p != null && p.NeedsRelicPart && i != slot).Count() + 1;
             // One trait per faction: a speciality picked for another slot is shown there, not offered again.
             int elsewhere = Array.FindIndex(picks, p => p != null && p.SameAs(tradition));
             string shortReason = null;
@@ -416,10 +418,13 @@ public class Dialog_Reforge : Window
             {
                 report = Reforging.Check(item, tradition, OrderSlot(slot));
                 bool noSeal = !Reforging.HasSeal(map, tradition);
+                bool noPart = tradition.NeedsRelicPart && seals < partsNeeded;
                 if (report.Accepted && noSeal) report = "MakersMark_ReforgeNoSeal".Translate(tradition.DisplayName);
+                else if (report.Accepted && noPart) report = "MakersMark_ReforgeNoRelicPart".Translate();
                 else if (report.Accepted && materialsShort) report = "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, need);
                 if (!report.Accepted)
                     shortReason = noSeal ? "MakersMark_ReforgeShortNoSeal".Translate()
+                        : noPart ? "MakersMark_ReforgeShortNoRelicPart".Translate()
                         : materialsShort ? "MakersMark_ReforgeShortNoMaterials".Translate(cost.thingDef.label)
                         : "MakersMark_ReforgeShortUnavailable".Translate();
             }
@@ -565,12 +570,12 @@ public class Dialog_Reforge : Window
         x += traitWidth + 8f;
 
         // The colony's own tradition needs no seal, so its row leaves the seal column empty.
-        bool needsSeal = c.tradition.NeedsSeal;
-        if (needsSeal)
+        bool needsSeal = c.tradition.NeedsSeal, needsPart = c.tradition.NeedsRelicPart;
+        if (needsSeal || needsPart)
         {
             var sealIcon = new Rect(x, row.y + (row.height - 20f) / 2f, 20f, 20f);
             GUI.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.45f);
-            Widgets.DefIcon(sealIcon, MakersMarkSealDefOf.MakersMark_Seal);
+            Widgets.DefIcon(sealIcon, needsPart ? MakersMarkRelicDefOf.MakersMark_RelicPart : MakersMarkSealDefOf.MakersMark_Seal);
             GUI.color = c.seals > 0 ? Color.white : Muted;
             Text.Anchor = TextAnchor.MiddleLeft;
             Widgets.Label(new Rect(sealIcon.xMax + 4f, row.y, sealWidth - 24f, row.height), c.seals.ToString());
@@ -585,7 +590,8 @@ public class Dialog_Reforge : Window
         Text.Anchor = TextAnchor.UpperLeft;
         GUI.color = Color.white;
         // Most rows wait on a seal, so the tooltip says where this faction's seals come from.
-        if (!ready) TooltipHandler.TipRegion(row, needsSeal && c.seals < 1 ? c.report.Reason + "\n\n" + SealSources.HowToGet(c.tradition) : c.report.Reason);
+        if (!ready) TooltipHandler.TipRegion(row, needsSeal && c.seals < 1 ? c.report.Reason + "\n\n" + SealSources.HowToGet(c.tradition)
+            : needsPart && c.seals < 1 ? c.report.Reason + "\n\n" + "MakersMark_RelicPartHint".Translate() : c.report.Reason);
         // Clicking the selected slot's pick again clears it; a row that cannot go in this slot now is not picked.
         if (Widgets.ButtonInvisible(row))
         {
@@ -748,6 +754,15 @@ public class Dialog_Reforge : Window
             string tip = string.Join("\n", counts.Select(c => "MakersMark_ReforgeCostSeal".Translate(c.t.DisplayName, c.n).Resolve()));
             Requirement(new Rect(x2, row2, w2 - Gap, 24f), MakersMarkSealDefOf.MakersMark_Seal,
                 "MakersMark_ReforgeCostSeals".Translate(withSeal.Count), counts.All(c => c.n > 0), tip);
+        }
+
+        // A lost tradition costs a relic part in place of a seal; with both kinds picked it sits under the work line.
+        int partsNeeded = chosen.Count(t => t.NeedsRelicPart);
+        if (partsNeeded > 0)
+        {
+            int parts = RelicParts.Count(map);
+            Requirement(new Rect(withSeal.Count == 0 ? x2 : x3, row2, withSeal.Count == 0 ? w2 - Gap : w3, 24f), MakersMarkRelicDefOf.MakersMark_RelicPart,
+                "MakersMark_ReforgeCostRelicPart".Translate(partsNeeded, parts), parts >= partsNeeded);
         }
 
         // Work is time, not something the colony can lack, so it has no tick.

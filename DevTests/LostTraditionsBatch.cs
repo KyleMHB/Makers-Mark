@@ -27,8 +27,8 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(Canary, Levels.Mechanical, "the lost tradition defs and the world component are loaded"),
         new PlannedCase(Draw, Levels.Mechanical, "the new world drew two to four lost traditions (at most as many as there are defs), no def twice, each bonus inside its def's range, none known to the colony"),
         new PlannedCase(NoCraft, Levels.Mechanical, "after the colony learns a drawn lost tradition, neither a colony master's craft nor a non-master's in its category carries it"),
-        new PlannedCase(AnyEra, Levels.Mechanical, "the known lost tradition can go on the lowest and highest tech gear of its category, fills a normal slot, and shrinks a faction tag on the same stat"),
-        new PlannedCase(OneOff, Levels.Mechanical, "unique and persona weapons take no tag, so a lost tradition of their category cannot go on them"),
+        new PlannedCase(AnyEra, Levels.Mechanical, "the tagging dev action puts the known lost tradition on the lowest and highest tech gear of its category in a normal slot, refuses another category or an unknown lost tradition, and the tag shrinks a faction tag on the same stat"),
+        new PlannedCase(OneOff, Levels.Mechanical, "unique and persona weapons take no tag, and the tagging dev action refuses a known lost tradition of their category"),
         new PlannedCase(Card, Levels.Mechanical, "the info card shows the lost tradition's name and its bonus"),
         new PlannedCase(Before, Levels.Mechanical, "the drawn and known traditions are fingerprinted, with a faction tag, a learned faction tradition and a reforge order made as before"),
         new PlannedCase(Reload, Levels.Mechanical, "after save and load the world has the same lost traditions, the colony still knows its lost tradition, and the tagged item still carries it"),
@@ -135,9 +135,18 @@ public sealed class LostTraditionsBatch : Batch
             {
                 c.Step(taughtLost.AppliesTo(def) && taughtLost.AppliesForColony(def), def.defName + " (" + def.techLevel + ") is within the lost tradition's reach");
                 var item = Make(def);
-                c.Step(Reforging.Check(item, taughtLost, -1).Accepted, def.defName + " can be reforged with it");
                 var tags = CompMakerTags.Of(item);
-                c.Step(tags.Add(taughtLost) && tags.Tags.Count == 1 && tags.Tags[0].IsLost, def.defName + " carries the lost tradition in a slot");
+                var report = LostTraditionsDebug.Tag(item, taughtLost);
+                c.Step(report.Accepted && tags.Tags.Count == 1 && tags.Tags[0].IsLost, def.defName + " takes the lost tradition from the tagging dev action (" + report.Reason + ")");
+            }
+            var otherCategory = DefDatabase<ThingDef>.AllDefsListForReading.First(d => GearClassifier.TakesTags(d) && GearClassifier.Classify(d) != category
+                && typeof(ThingWithComps).IsAssignableFrom(d.thingClass));
+            c.Step(!LostTraditionsDebug.Tag(Make(otherCategory), taughtLost).Accepted, "the dev action refuses " + otherCategory.defName + ", outside the lost tradition's category");
+            var unknown = lost.Drawn.FirstOrDefault(t => !colony.Knows(t));
+            if (unknown != null)
+            {
+                var fits = Gear(unknown.category).First();
+                c.Step(!LostTraditionsDebug.Tag(Make(fits), unknown).Accepted, "the dev action refuses a lost tradition the colony does not know");
             }
 
             // A normal item has one slot, and the lost tag fills it.
@@ -146,14 +155,14 @@ public sealed class LostTraditionsBatch : Batch
             var normalTags = CompMakerTags.Of(normal);
             var rival = Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer && MakersMarkWorld.CanSpecialise(f));
             var sameStat = new Tradition(rival, category, taughtLost.Bonus, 12) { techLevel = TechLevel.Archotech };
-            normalTags.Add(taughtLost);
+            c.Step(LostTraditionsDebug.Tag(normal, taughtLost).Accepted && !LostTraditionsDebug.Tag(normal, taughtLost).Accepted, "a Normal item takes the lost tag once");
             c.Step(!normalTags.Add(sameStat) && normalTags.Tags.Count == 1, "a Normal item holding the lost tag has no slot left for a faction tag");
 
             // An Excellent item has two; a faction tag on the same stat counts at half beside the stronger lost one.
             tagged = Make(lowest);
             tagged.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Excellent, ArtGenerationContext.Colony);
             var tags2 = CompMakerTags.Of(tagged);
-            c.Step(tags2.Add(sameStat) && tags2.Add(taughtLost), "an Excellent item takes a faction tag and the lost tag");
+            c.Step(tags2.Add(sameStat) && LostTraditionsDebug.Tag(tagged, taughtLost).Accepted, "an Excellent item takes a faction tag and then the lost tag from the dev action");
             c.Observe("shares", tags2.ShareOf(0) + " / " + tags2.ShareOf(1));
             c.Step(tags2.ShareOf(1) == 1f && tags2.ShareOf(0) == 0.5f, "the lost tag counts in full and the weaker faction tag on the same stat at half");
             c.Conclude();
@@ -167,10 +176,13 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(oneOffs.Count > 0, "the game has unique or persona weapons to check");
             foreach (var def in oneOffs)
             {
-                var lostDef = defs.FirstOrDefault(d => d.category == GearClassifier.Classify(def));
                 var weapon = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
                 c.Step(CompMakerTags.Of(weapon) == null, def.defName + " has no tag comp");
-                if (lostDef != null) c.Step(!Reforging.Check(weapon, lostDef.Roll(), -1).Accepted, def.defName + " cannot be reforged with " + lostDef.defName);
+                // A known lost tradition of the weapon's own category, so only the exclusion can keep it off.
+                var known = lost.Drawn.FirstOrDefault(t => t.category == GearClassifier.Classify(def));
+                if (known == null) continue;
+                colony.Learn(known);
+                c.Step(!LostTraditionsDebug.Tag(weapon, known).Accepted, def.defName + " is refused by the tagging dev action for the known " + known.lostDefName);
             }
             c.Conclude();
         }

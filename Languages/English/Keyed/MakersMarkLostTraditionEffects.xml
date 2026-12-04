@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Lost tradition effects, one line each on the info card: a label, a value and the text shown when the line is clicked. -->
+  <!-- {0} is the lost tradition or traditions that give the effect. -->
+  <MakersMark_LostEffect_From>From: {0}</MakersMark_LostEffect_From>
+
+  <MakersMark_LostEffect_SlowerWear_Label>Slower wear</MakersMark_LostEffect_SlowerWear_Label>
+  <!-- {0} is the whole percent, such as 30. -->
+  <MakersMark_LostEffect_SlowerWear_Value>-{0}% damage taken</MakersMark_LostEffect_SlowerWear_Value>
+  <MakersMark_LostEffect_SlowerWear_Desc>This item loses hit points more slowly when it is hit, worn or wielded. A lost tradition's craft.</MakersMark_LostEffect_SlowerWear_Desc>
+
+  <MakersMark_LostEffect_SelfRepair_Label>Self-repair</MakersMark_LostEffect_SelfRepair_Label>
+  <!-- {0} is the whole percent of the item's hit points mended each hour, such as 1. -->
+  <MakersMark_LostEffect_SelfRepair_Value>{0}% of hit points an hour</MakersMark_LostEffect_SelfRepair_Value>
+  <MakersMark_LostEffect_SelfRepair_Desc>This item slowly mends its own damage, whether it is carried, worn or lying on the ground. A lost tradition's craft.</MakersMark_LostEffect_SelfRepair_Desc>
+
+  <MakersMark_LostEffect_MechanoidDamage_Label>Mechanoid damage</MakersMark_LostEffect_MechanoidDamage_Label>
+  <MakersMark_LostEffect_MechanoidDamage_Value>+{0}% damage to mechanoids</MakersMark_LostEffect_MechanoidDamage_Value>
+  <MakersMark_LostEffect_MechanoidDamage_Desc>Hits from this weapon do more damage to mechanoids. A lost tradition's craft.</MakersMark_LostEffect_MechanoidDamage_Desc>
+
+  <MakersMark_LostEffect_LessMass_Label>Less mass</MakersMark_LostEffect_LessMass_Label>
+  <MakersMark_LostEffect_LessMass_Value>-{0}% mass</MakersMark_LostEffect_LessMass_Value>
+  <MakersMark_LostEffect_LessMass_Desc>This item weighs less than others of its kind. The mass on this card already includes it. A lost tradition's craft.</MakersMark_LostEffect_LessMass_Desc>
+
+  <!-- A line in the Mass stat's breakdown: {0} is the factor, such as 0.8. -->
+  <MakersMark_LostEffect_MassPart>Lost tradition: x{0}</MakersMark_LostEffect_MassPart>
+</LanguageData>
