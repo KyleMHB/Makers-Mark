@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The letter that offers the founding quest on the first day of a game. It stays until the player starts the quest from it. -->
+  <LetterDef>
+    <defName>MakersMark_FoundingOffer</defName>
+    <letterClass>MakersMark.ChoiceLetter_FoundingOffer</letterClass>
+    <color>(95, 151, 191)</color>
+    <flashInterval>-1</flashInterval>
+  </LetterDef>
+
+  <!-- The founding quest: a named candidate builds a body of work in a gear category, becomes a master craftsman and the
+       colony founds its own speciality. The goals and steps are quest parts (Source/ColonyQuests.cs). [categoryLabel] and
+       [candidateName] are filled in when the quest is made. -->
+  <QuestScriptDef>
+    <defName>MakersMark_Founding</defName>
+    <autoAccept>true</autoAccept>
+    <isRootSpecial>true</isRootSpecial>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Make a name in [categoryLabel]</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->The colony will be known for its [categoryLabel]. [candidateName] must reach Crafting 14, build a body of work in [categoryLabel] and craft a masterpiece. The goals can be met in any order. Then [candidateName] becomes a master craftsman, and you choose the colony's trait.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="MakersMark.QuestNode_Root_Founding" />
+  </QuestScriptDef>
+</Defs>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The founding offer letter. -->
+  <MakersMark_FoundingLetterLabel>Make a name for your craft</MakersMark_FoundingLetterLabel>
+  <MakersMark_FoundingLetterText>Every colony can become known for one kind of gear. Pick a category and name a crafter. If they build a body of work and craft a masterpiece, they become a master craftsman and the colony founds a speciality of its own.</MakersMark_FoundingLetterText>
+  <MakersMark_FoundingChoose>Choose a category and a crafter</MakersMark_FoundingChoose>
+  <!-- The offer dialog. -->
+  <MakersMark_FoundingDialogTitle>Found a speciality</MakersMark_FoundingDialogTitle>
+  <MakersMark_FoundingPickCategory>Gear category</MakersMark_FoundingPickCategory>
+  <MakersMark_FoundingPickCandidate>Candidate (Crafting)</MakersMark_FoundingPickCandidate>
+  <MakersMark_FoundingNoCandidate>No colonist can be named. A candidate must be an adult colonist who can craft and is not a master yet.</MakersMark_FoundingNoCandidate>
+  <MakersMark_FoundingConfirm>Start the quest</MakersMark_FoundingConfirm>
+  <!-- Goal lines in the quest description. {0} gear category, {1} items made, {2} items needed. -->
+  <MakersMark_QuestGoalItems>{0}: {1}/{2} items at Excellent or better</MakersMark_QuestGoalItems>
+  <!-- {0} candidate, {1} their Crafting level, {2} the level needed. -->
+  <MakersMark_QuestGoalSkill>Crafting of {0}: {1}/{2}</MakersMark_QuestGoalSkill>
+  <!-- {0} gear category. -->
+  <MakersMark_QuestGoalMasterpiece>A Masterwork or Legendary in {0}</MakersMark_QuestGoalMasterpiece>
+  <MakersMark_QuestDone>done</MakersMark_QuestDone>
+  <MakersMark_QuestNotYet>not yet</MakersMark_QuestNotYet>
+  <!-- The pending founding. {0} gear category. -->
+  <MakersMark_QuestChoosePending>All goals are met. Choose the colony's {0} trait with the button below.</MakersMark_QuestChoosePending>
+  <MakersMark_QuestChooseTrait>Choose the trait</MakersMark_QuestChooseTrait>
+  <!-- The trait picker. {0} gear category. -->
+  <MakersMark_ChooseDialogTitle>The colony's {0} speciality</MakersMark_ChooseDialogTitle>
+  <MakersMark_ChooseDialogText>Pick the trait. Its size is rolled once within the range shown and never grows.</MakersMark_ChooseDialogText>
+  <!-- {0} the trait at its smallest, {1} lowest percent, {2} highest percent. -->
+  <MakersMark_ChooseOption>{0} ({1} to {2}%)</MakersMark_ChooseOption>
+  <MakersMark_ChoosePick>Pick</MakersMark_ChoosePick>
+  <MakersMark_ChooseDecline>Decline this category</MakersMark_ChooseDecline>
+  <!-- {0} gear category. -->
+  <MakersMark_ChooseDeclineConfirm>Decline {0}? The quest fails, the master trait is taken back and a new founding quest starts with every goal reset and a category to pick again.</MakersMark_ChooseDeclineConfirm>
+</LanguageData>
