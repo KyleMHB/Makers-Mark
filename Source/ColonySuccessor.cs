@@ -141,11 +141,7 @@ public sealed class ColonyQuestWatch : GameComponent
     public override void GameComponentTick()
     {
         if (Find.TickManager.TicksGame % 250 != 0) return;
-        foreach (var quest in Find.QuestManager.QuestsListForReading)
-        {
-            if (quest.State != QuestState.Ongoing) continue;
-            foreach (var part in quest.PartsListForReading.OfType<QuestPart_Successor>().ToList()) part.Review();
-        }
+        QuestParts.ForEachOngoing<QuestPart_Successor>(part => part.Review());
     }
 }
 

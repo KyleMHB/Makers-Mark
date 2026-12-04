@@ -64,7 +64,7 @@ public class QuestPart_JudgeVisit : QuestPart
     }
 
     /// <summary>The stage's candidate, read from the quest's goals part so a successor is followed automatically.</summary>
-    public Pawn RitualCandidate => quest?.PartsListForReading.OfType<QuestPart_CraftingGoals>().FirstOrDefault()?.candidate;
+    public Pawn RitualCandidate => quest.PartOf<QuestPart_CraftingGoals>()?.candidate;
 
     /// <summary>True while a proving ritual could take the place of the visit: the goals are met, the stage is open and no failed ritual is cooling down.</summary>
     public bool RitualOpen => quest != null && quest.State == QuestState.Ongoing && (state == JudgeVisitState.Visiting || state == JudgeVisitState.Waiting)
@@ -267,11 +267,6 @@ public sealed class JudgeVisitReview : GameComponent
     public override void GameComponentTick()
     {
         if (Find.TickManager.TicksGame % Interval != 0) return;
-        foreach (var quest in Find.QuestManager.QuestsListForReading)
-        {
-            if (quest.State != QuestState.Ongoing) continue;
-            foreach (var part in quest.PartsListForReading)
-                if (part is QuestPart_JudgeVisit visit) visit.Review();
-        }
+        QuestParts.ForEachOngoing<QuestPart_JudgeVisit>(visit => visit.Review());
     }
 }

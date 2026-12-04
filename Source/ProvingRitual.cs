@@ -28,9 +28,7 @@ public static class ProvingRitual
     }
 
     /// <summary>The visit stages a ritual could settle now.</summary>
-    public static IEnumerable<QuestPart_JudgeVisit> OpenStages() =>
-        Find.QuestManager.QuestsListForReading.Where(q => q.State == QuestState.Ongoing)
-            .SelectMany(q => q.PartsListForReading.OfType<QuestPart_JudgeVisit>()).Where(p => p.RitualOpen);
+    public static IEnumerable<QuestPart_JudgeVisit> OpenStages() => QuestParts.Ongoing<QuestPart_JudgeVisit>().Where(p => p.RitualOpen);
 
     /// <summary>The open stage whose candidate is this pawn.</summary>
     public static QuestPart_JudgeVisit StageFor(Pawn candidate) => candidate == null ? null : OpenStages().FirstOrDefault(p => p.RitualCandidate == candidate);

@@ -46,6 +46,34 @@ public static class MasteryRules
     public static bool HasCraftingSkill(Pawn pawn) => pawn?.skills != null && pawn.skills.GetSkill(SkillDefOf.Crafting).Level >= CraftingNeeded;
 }
 
+/// <summary>Finds the colony quests' parts, for the parts that read each other and the components that check them on a timer.</summary>
+public static class QuestParts
+{
+    /// <summary>The quest's first part of the type, or null.</summary>
+    public static T PartOf<T>(this Quest quest) where T : class => quest?.PartsListForReading.OfType<T>().FirstOrDefault();
+
+    /// <summary>Every part of the type in every ongoing quest.</summary>
+    public static IEnumerable<T> Ongoing<T>() where T : class =>
+        Find.QuestManager.QuestsListForReading.Where(q => q.State == QuestState.Ongoing).SelectMany(q => q.PartsListForReading.OfType<T>());
+
+    /// <summary>
+    /// Calls the action on every part of the type in every ongoing quest. Works on copies of the lists and skips a quest's later
+    /// parts once it has ended, since an action can end its quest or start another.
+    /// </summary>
+    public static void ForEachOngoing<T>(System.Action<T> action) where T : class
+    {
+        foreach (var quest in Find.QuestManager.QuestsListForReading.ToList())
+        {
+            if (quest.State != QuestState.Ongoing) continue;
+            foreach (var part in quest.PartsListForReading.OfType<T>().ToList())
+            {
+                if (quest.State != QuestState.Ongoing) break;
+                action(part);
+            }
+        }
+    }
+}
+
 /// <summary>A quest part that offers the player a button in the Quests tab while it has something to do.</summary>
 public interface IQuestAction
 {
@@ -327,12 +355,7 @@ public sealed class ColonyQuestOffer : GameComponent
     public override void GameComponentTick()
     {
         if (Find.TickManager.TicksGame % 250 != 0) return;
-        foreach (var quest in Find.QuestManager.QuestsListForReading)
-        {
-            if (quest.State != QuestState.Ongoing) continue;
-            foreach (var part in quest.PartsListForReading)
-                if (part is QuestPart_CraftingGoals goals) goals.Check();
-        }
+        QuestParts.ForEachOngoing<QuestPart_CraftingGoals>(goals => goals.Check());
     }
 
     public override void ExposeData() => Scribe_Values.Look(ref offered, "offered");
