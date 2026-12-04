@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- A lost tradition fragment's label. {0} the tradition's name, {1} which fragment, {2} how many there are. -->
+  <MakersMark_FragmentLabel>{0}, fragment {1} of {2}</MakersMark_FragmentLabel>
+  <!-- On a fragment of a tradition being studied. {0} the share of the study done, such as 40%. -->
+  <MakersMark_FragmentStudied>Study: {0} done</MakersMark_FragmentStudied>
+</LanguageData>

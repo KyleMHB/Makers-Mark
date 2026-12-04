@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- A fragment of a lost tradition. Which tradition and which of the three it is live on the item. Quest items have no flag in
+       vanilla, so the protection is in the def: no hit points (nothing damages it), no flammability, no deterioration. Buyable
+       lets a settlement trader sell it to the player, and the player cannot sell it back. 1.7 only. -->
+  <ThingDef>
+    <defName>MakersMark_LostFragment</defName>
+    <label>lost tradition fragment</label>
+    <description>A piece of the records of a lost craft: part of a plan, a surviving diagram, a smith's notes. Alone it says little. With the other two pieces, studied at a research bench over several days, it lets the colony's masters work in the lost tradition.</description>
+    <thingClass>MakersMark.LostFragment</thingClass>
+    <category>Item</category>
+    <graphicData>
+      <texPath>Things/Item/MakersMark_LostFragment</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.6</drawSize>
+    </graphicData>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <altitudeLayer>Item</altitudeLayer>
+    <alwaysHaulable>true</alwaysHaulable>
+    <drawGUIOverlay>false</drawGUIOverlay>
+    <stackLimit>1</stackLimit>
+    <tradeability>Buyable</tradeability>
+    <thingCategories>
+      <li>Items</li>
+    </thingCategories>
+    <statBases>
+      <MarketValue>800</MarketValue>
+      <Mass>0.1</Mass>
+      <Flammability>0</Flammability>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+  </ThingDef>
+
+  <!-- Studying the fragments at a research bench: any researcher, once the colony holds all three fragments of a tradition.
+       The bench sets how long it takes (Patches/LostFragmentBenches.xml). -->
+  <WorkGiverDef>
+    <defName>MakersMark_StudyFragments</defName>
+    <label>study lost tradition fragments</label>
+    <giverClass>MakersMark.WorkGiver_StudyFragments</giverClass>
+    <workType>Research</workType>
+    <verb>study</verb>
+    <gerund>studying</gerund>
+    <priorityInType>110</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>MakersMark_StudyFragments_Job</defName>
+    <driverClass>MakersMark.JobDriver_StudyFragments</driverClass>
+    <reportString>studying lost tradition fragments.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>

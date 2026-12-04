@@ -27,10 +27,18 @@ public sealed class PerfBatch : Batch
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
         new PlannedCase(Raid, Levels.Mechanical, $"generating a raid of 60 pawns from a hostile specialist faction, with its gear tagged, a master redressed and a seal carried, adds under {PerfBudgetMs} ms"),
+        new PlannedCase(StudySearch, Levels.Mechanical, $"{SearchersAtScale} pawns searching for work in one tick, each asking the lost tradition study work giver, with six fragments on the map, costs under {SearchBudgetMs} ms"),
         new PlannedCase(VisitorsLeave, Levels.Mechanical, $"{VisitorsAtScale} visitors walking off the map while a founding quest is running: Maker's Mark's patches on Pawn.ExitMap (the judge walking off and a freed master going home) add under {ExitBudgetMs} ms"),
     };
 
     public const string VisitorsLeave = "perf.visitors-leave";
+    public const string StudySearch = "perf.fragment-study-job-search";
+
+    // The study work giver asks "can any lost tradition be studied on this map" for every pawn that looks for work, and the answer
+    // is read from the map once per tick. 40 colonists each searching in the same tick is the worst a tick holds; the map holds the
+    // three fragments of two traditions.
+    private const int SearchersAtScale = 40;
+    private const double SearchBudgetMs = 1;
 
     // The judge prefix runs for every pawn leaving a map, and does its quest lookup for each one in a visiting lord. 60 is a large
     // visitor or trader group leaving at once; leaving is spread over many ticks in play, so this total is the worst it adds.
@@ -113,10 +121,48 @@ public sealed class PerfBatch : Batch
         }
 
         foreach (var wait in TimeVisitorsLeaving(ctx)) yield return wait;
+        foreach (var wait in TimeStudySearch(ctx)) yield return wait;
     }
 
     // Times the Pawn.ExitMap prefix on its expensive branch: a visitor under LordJob_VisitColony leaving while a founding quest with
     // a visit stage is ongoing, so the quest lookup runs for every call.
+    private static IEnumerable<Wait> TimeStudySearch(BatchContext ctx)
+    {
+        var map = ctx.Map;
+        var c = ctx.Begin(StudySearch);
+        var lost = LostTraditions.Current;
+        if (!Kit.Require(ctx, StudySearch, (lost != null && lost.Drawn.Count >= 2, "the world drew two lost traditions")))
+            yield break;
+        var pawn = Kit.Worker(ctx, map.Center, WorkTypeDefOf.Research, SkillDefOf.Intellectual);
+        pawn.workSettings.SetPriority(WorkTypeDefOf.Research, 0);
+        var spawned = new List<Thing>();
+        try
+        {
+            foreach (var tradition in lost.Drawn.Take(2))
+                for (int n = 1; n <= LostFragments.PerTradition; n++)
+                {
+                    var fragment = LostFragments.Make(tradition.Lost, n);
+                    GenSpawn.Spawn(fragment, map.Center + new IntVec3(n, 0, 2 + spawned.Count / 3), map);
+                    spawned.Add(fragment);
+                }
+            var giver = new WorkGiver_StudyFragments();
+            // One tick's worth: the first search reads the map, the rest use that reading.
+            void OneTick()
+            {
+                LostFragments.Invalidate();
+                for (int i = 0; i < SearchersAtScale; i++) giver.ShouldSkip(pawn);
+            }
+            double ms = PerfTiming.MsPerCall(OneTick, 50);
+            c.Observe("msPerTick", ms).Observe("situation", $"{SearchersAtScale} pawns searching in one tick, six fragments on the map");
+            c.Expect("msPerTick", $"< {SearchBudgetMs}");
+            c.Check(ms < SearchBudgetMs, $"{SearchersAtScale} searches in one tick cost {ms:F3} ms, over the {SearchBudgetMs} ms budget");
+        }
+        finally
+        {
+            foreach (var fragment in spawned) if (fragment.Spawned) fragment.DeSpawn();
+        }
+    }
+
     private static IEnumerable<Wait> TimeVisitorsLeaving(BatchContext ctx)
     {
         var map = ctx.Map;
