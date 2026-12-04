@@ -170,6 +170,8 @@ public sealed class ColonyQuestBatch : Batch
             quest0 = offerComponent.StartFounding(candidate0, category);
             goals0 = PartOf<QuestPart_CraftingGoals>(quest0);
             if (!Kit.Require(ctx, Counting, (goals0 != null && quest0.State == QuestState.Ongoing, "the founding quest started and is ongoing"))) yield break;
+            c.Observe("quest name", quest0.name);
+            c.Step(string.Equals(quest0.name, "Make a name in " + category.Label(), System.StringComparison.OrdinalIgnoreCase) && quest0.description.ToString().Contains(candidate0.LabelShort), "the quest is named for the category and its description names the candidate");
             c.Step(goals0.items == 0, "three Excellent items made before the quest do not count");
             Produce(helper, item, QualityCategory.Excellent, 2);
             Produce(candidate0, item, QualityCategory.Good, 2);

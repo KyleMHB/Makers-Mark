@@ -5,6 +5,7 @@ using RimWorld;
 using RimWorld.QuestGen;
 using UnityEngine;
 using Verse;
+using Verse.Grammar;
 
 namespace MakersMark;
 
@@ -250,8 +251,9 @@ public class QuestNode_Root_Founding : QuestNode
         quest.AddPart(new QuestPart_CraftingGoals { outSignal = goalsMet, candidate = candidate, category = category });
         quest.AddPart(new QuestPart_GrantMastery { inSignal = goalsMet, outSignal = mastered, candidate = candidate });
         quest.AddPart(new QuestPart_ChooseSpeciality { inSignal = mastered, candidate = candidate, category = category });
-        QuestGen.AddQuestNameConstants(new Dictionary<string, string> { { "categoryLabel", category.Label() } });
-        QuestGen.AddQuestDescriptionConstants(new Dictionary<string, string> { { "categoryLabel", category.Label() }, { "candidateName", candidate.LabelShort } });
+        // The def's rule text refers to these as [categoryLabel] and [candidateName].
+        QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()) });
+        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()), new Rule_String("candidateName", candidate.LabelShort) });
     }
 }
 
