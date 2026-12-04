@@ -43,6 +43,15 @@ public sealed class ColonyQuestBatch : Batch
 
     private static T PartOf<T>(Quest q) where T : QuestPart => q?.PartsListForReading.OfType<T>().FirstOrDefault();
 
+    // The judge stays out the visit and leaves, which completes the visit stage.
+    private static void FinishVisit(Quest quest)
+    {
+        var visit = PartOf<QuestPart_JudgeVisit>(quest);
+        visit.visitStartTick = Find.TickManager.TicksGame - QuestPart_JudgeVisit.VisitTicks;
+        visit.judge?.ExitMap(false, Rot4.North);
+        visit.Review();
+    }
+
     private static int FoundingLetters() => Find.LetterStack.LettersListForReading.Count(l => l is ChoiceLetter_FoundingOffer);
 
     private static Thing Craft(ThingDef def, QualityCategory quality)
@@ -83,6 +92,7 @@ public sealed class ColonyQuestBatch : Batch
             c.Step(goals.ItemsMet && !goals.Signalled, "twelve items are met but the masterpiece is not");
             Produce(candidate, def, QualityCategory.Masterwork, 1);
             c.Step(goals.Signalled, "the masterpiece completes the goals");
+            FinishVisit(quest);
             var choose = PartOf<QuestPart_ChooseSpeciality>(quest);
             c.Step(choose.Pending && ColonyTraditions.IsColonyMaster(candidate), "the founding is pending and the candidate is a master");
             c.Step(Find.WindowStack.IsOpen<Dialog_ChooseSpeciality>(), "the trait picker opened");
@@ -193,6 +203,8 @@ public sealed class ColonyQuestBatch : Batch
             SetCrafting(candidate0, 14);
             goals0.Check();
             c.Step(goals0.Signalled, "Crafting 14 completes the goals");
+            c.Step(!ColonyTraditions.IsColonyMaster(candidate0), "the candidate waits for the judge");
+            FinishVisit(quest0);
             var choose0 = PartOf<QuestPart_ChooseSpeciality>(quest0);
             c.Step(ColonyTraditions.IsColonyMaster(candidate0), "the candidate became a master craftsman");
             c.Step(choose0.Pending && Find.WindowStack.IsOpen<Dialog_ChooseSpeciality>(), "the founding is pending and the picker is open");
@@ -228,6 +240,7 @@ public sealed class ColonyQuestBatch : Batch
             Produce(candidate0, item, QualityCategory.Masterwork, 1);
             c.Step(goals1.masterpiece && !goals1.Signalled, "the masterpiece first");
             Produce(candidate0, item, QualityCategory.Excellent, 11);
+            FinishVisit(quest1);
             c.Step(goals1.Signalled && PartOf<QuestPart_ChooseSpeciality>(quest1).Pending, "the twelfth item last completes the goals in a different order");
             // Close it again and make a fresh quest for the save: decline once more to start from nothing.
             Find.WindowStack.TryRemove(typeof(Dialog_ChooseSpeciality));

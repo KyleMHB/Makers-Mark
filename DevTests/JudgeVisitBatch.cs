@@ -47,6 +47,11 @@ public sealed class JudgeVisitBatch : Batch
 
     private static T PartOf<T>(Quest q) where T : QuestPart => q?.PartsListForReading.OfType<T>().FirstOrDefault();
 
+    private static void Relate(Faction faction, FactionRelationKind kind)
+    {
+        if (faction != null) faction.SetRelation(new FactionRelation { other = Faction.OfPlayer, kind = kind });
+    }
+
     private static void ClosePicker() => Find.WindowStack.TryRemove(typeof(Dialog_ChooseSpeciality));
 
     private static Quest Start(Pawn candidate, GearCategory category) => ColonyQuestOffer.Current.StartFounding(candidate, category);
@@ -66,7 +71,7 @@ public sealed class JudgeVisitBatch : Batch
         if (index == 1)
         {
             var c = ctx.Begin(Reload);
-            var quest = Find.QuestManager.QuestsListForReading.FirstOrDefault(q => q.root == MakersMarkQuestDefOf.MakersMark_Founding && q.State == QuestState.Ongoing);
+            var quest = Find.QuestManager.QuestsListForReading.FirstOrDefault(q => q.root == MakersMarkQuestDefOf.MakersMark_Founding && q.State == QuestState.Ongoing && PartOf<QuestPart_JudgeVisit>(q)?.kind == JudgeKind.Wanderer && PartOf<QuestPart_JudgeVisit>(q).state == JudgeVisitState.Visiting);
             var visit = PartOf<QuestPart_JudgeVisit>(quest);
             if (!Kit.Require(ctx, Reload, (visit != null, "the founding quest survived the reload"))) yield break;
             c.Observe("state", visit.state).Observe("kind", visit.kind);
@@ -98,11 +103,17 @@ public sealed class JudgeVisitBatch : Batch
         var second = Make(3, 1);
         var third = Make(5, 1);
 
+        // The test world's factions all start hostile: make the one with the most free masters a neutral neighbour.
+        var friend = Find.FactionManager.AllFactionsListForReading.Where(f => MakersMarkWorld.CanSpecialise(f) && !f.def.permanentEnemy).OrderByDescending(f => FreeMasters.Of(f).Count()).FirstOrDefault();
+        Relate(friend, FactionRelationKind.Neutral);
+
         {
             var c = ctx.Begin(Canary);
             var kind = JudgeVisits.PickKind(out var factions);
-            c.Observe("kind", kind).Observe("factions", factions.Count);
-            if (!Kit.Require(ctx, Canary, (kind == JudgeKind.Master, "a non-hostile faction has a free master"))) yield break;
+            c.Observe("kind", kind).Observe("factions", factions.Count).Observe("free masters", FreeMasters.All().Count());
+            foreach (var f in Find.FactionManager.AllFactionsListForReading.Where(MakersMarkWorld.CanSpecialise))
+                c.Note(f.Name + ": hostile " + f.HostileTo(Faction.OfPlayer) + ", free masters " + FreeMasters.Of(f).Count());
+            c.Step(kind == JudgeKind.Master, "a non-hostile faction has a free master");
             c.Step(factions.All(f => !f.HostileTo(Faction.OfPlayer) && FreeMasters.Of(f).Any()), "every candidate faction is non-hostile and has a free master");
             c.Conclude();
         }
@@ -170,11 +181,11 @@ public sealed class JudgeVisitBatch : Batch
             var quest = Find.QuestManager.QuestsListForReading.First(q => q.root == MakersMarkQuestDefOf.MakersMark_Founding && PartOf<QuestPart_CraftingGoals>(q)?.candidate == second);
             var visit = PartOf<QuestPart_JudgeVisit>(quest);
             var faction = visit.judge.Faction;
-            faction.TryAffectGoodwillWith(Faction.OfPlayer, -200, canSendMessage: false, canSendHostilityLetter: false);
+            Relate(faction, FactionRelationKind.Hostile);
             c.Step(faction.HostileTo(Faction.OfPlayer), "the judge's faction turns hostile");
             visit.Review();
             c.Step(visit.state == JudgeVisitState.Waiting, "the hostile judge fails the visit");
-            faction.TryAffectGoodwillWith(Faction.OfPlayer, 200, canSendMessage: false, canSendHostilityLetter: false);
+            Relate(faction, FactionRelationKind.Neutral);
             visit.retryAtTick = Find.TickManager.TicksGame;
             visit.Review();
             c.Step(visit.state == JudgeVisitState.Visiting, "a new judge comes");
@@ -187,7 +198,7 @@ public sealed class JudgeVisitBatch : Batch
         {
             var c = ctx.Begin(Wanderer);
             foreach (var f in Find.FactionManager.AllFactionsListForReading.Where(f => !f.IsPlayer && !f.Hidden))
-                f.TryAffectGoodwillWith(Faction.OfPlayer, -200, canSendMessage: false, canSendHostilityLetter: false);
+                Relate(f, FactionRelationKind.Hostile);
             var kind = JudgeVisits.PickKind(out var factions);
             c.Observe("kind", kind);
             c.Step(kind == JudgeKind.Wanderer && factions.Count == 0, "no faction can send a master or an elder");
