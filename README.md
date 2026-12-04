@@ -50,7 +50,7 @@ A faction specialises if it is humanlike, is not hidden or temporary, and declar
 
 ### Reforging benches
 
-Gear is reforged at a bench or spot with a recipe that makes it, so a rifle needs a fabrication bench. Gear that no recipe makes falls back to the benches whose def carries `MakersMark.ReforgeBenchExtension`. `Patches/ReforgeBenches.xml` adds it to the vanilla smithies, machining table and tailoring benches; copy the operation for a modded bench.
+Gear is reforged at a bench or spot with a recipe that makes it, so a rifle needs a machining table. Gear that no recipe makes falls back to the benches whose def carries `MakersMark.ReforgeBenchExtension`. `Patches/ReforgeBenches.xml` adds it to the vanilla smithies, machining table and tailoring benches; copy the operation for a modded bench.
 
 ## Building from source
 

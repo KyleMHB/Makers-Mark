@@ -2,11 +2,11 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
-## Unreleased
+## 0.2.1 - 2026-12-04
 
 ### Fixed
 
-- Gear is reforged only at a bench or spot that can craft it, so a rifle needs a fabrication bench and no longer goes to a smithy. Loot-only gear can still be reforged at a smithy, machining table or tailoring bench. With no suitable bench, the Reforge window names the benches the gear needs.
+- Gear is reforged only at a bench or spot that can craft it, so a rifle needs a machining table and no longer goes to a smithy. Loot-only gear can still be reforged at a smithy, machining table or tailoring bench. With no suitable bench, the Reforge window names the benches the gear needs.
 - In the Reforge window, a repeat note such as "(counts 50%)" no longer runs into the seal count, and a slot being replaced shows its old and new trait in full.
 - The Reforge window shows attack speed and fire rate as the change, such as "none → +12%". Before, it showed the cooldown going down, as in "100% → 88%", which read as slower.
 

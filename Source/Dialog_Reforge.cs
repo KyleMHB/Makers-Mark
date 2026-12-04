@@ -809,7 +809,7 @@ public class Dialog_Reforge : Window
 
     private static string Percent(float share) => (share * 100f).ToString("0.#") + "%";
 
-    // With no ready bench, name the ones that can make this gear, such as "Fabrication bench".
+    // With no ready bench, name the ones that can make this gear, such as "Machining table".
     private string BenchNeeded()
     {
         var benches = Reforging.BenchesFor(item.def);

@@ -2,7 +2,7 @@ Your world's factions become known for their craft, and the gear they make shows
 
 In vanilla, a rifle from a pirate band and a rifle from an outlander town are the same rifle. With Maker's Mark, some factions specialise in one kind of gear. Their pieces carry a trait for it and the name of the master who made them. Capture or hire those masters, and your colony can learn the craft for itself.
 
-[b]Mod version:[/b] 0.2.0
+[b]Mod version:[/b] 0.2.1
 [b]Game versions:[/b] RimWorld 1.6 and 1.7
 [b]Languages:[/b] English, 简体中文 (Simplified Chinese), Русский (Russian)
 
@@ -46,7 +46,7 @@ Once the colony knows a speciality, any master in your colony crafts with it.
 
 [img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/reforge.png[/img]
 
-Select a weapon or piece of apparel and press Reforge to have a colony master rework it at a smithy, machining table or tailoring bench. Reforging adds the trait of a speciality your colony knows to a free slot, or replaces one you choose. It costs materials, work and one seal of that faction.
+Select a weapon or piece of apparel and press Reforge to have a colony master rework it at a bench that can craft it, such as a machining table for a rifle. Reforging adds the trait of a speciality your colony knows to a free slot, or replaces one you choose. It costs materials, work and one seal of that faction.
 
 [img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/reforge-window.png[/img]
 

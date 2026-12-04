@@ -152,8 +152,8 @@ public static class Reforging
     private static readonly Dictionary<ThingDef, List<ThingDef>> benchesFor = new Dictionary<ThingDef, List<ThingDef>>();
 
     /// <summary>
-    /// The benches and spots that can reforge this gear: those with a recipe that makes it, so a rifle goes to the fabrication
-    /// bench and not the smithy. Gear no recipe makes (loot only) falls back to the benches marked with <see cref="ReforgeBenchExtension"/>.
+    /// The benches and spots that can reforge this gear: those with a recipe that makes it, so a rifle goes to the machining
+    /// table and not the smithy. Gear no recipe makes (loot only) falls back to the benches marked with <see cref="ReforgeBenchExtension"/>.
     /// </summary>
     public static List<ThingDef> BenchesFor(ThingDef item)
     {

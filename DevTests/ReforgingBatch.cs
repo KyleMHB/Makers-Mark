@@ -148,7 +148,7 @@ public sealed class ReforgingBatch : Batch
             c.Step(tags.HasFreeSlot && offered.Count == 2 && offered.Select(o => o.Label).Distinct().Count() == 2, "gear with a free slot is offered both adding the new tag and overwriting the filled slot");
             var quality = item.TryGetComp<CompQuality>().Quality;
             GenSpawn.Spawn(item, Shop(shop, 4, 6), map);
-            // Only a bench that crafts the gear will do: a rifle goes to the machining or fabrication table, never the smithy.
+            // Only a bench that crafts the gear will do: a rifle goes to the machining table, never the smithy.
             var benchDefs = Reforging.BenchesFor(item.def);
             c.Observe("benches", string.Join(", ", benchDefs.Select(b => b.defName)));
             var smithy = DefDatabase<ThingDef>.GetNamedSilentFail("FueledSmithy");
