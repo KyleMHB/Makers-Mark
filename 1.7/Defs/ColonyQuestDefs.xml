@@ -22,7 +22,7 @@
     </questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->The colony will be known for its [categoryLabel]. [candidateName] must reach Crafting 14, build a body of work in [categoryLabel] and craft a masterpiece. The goals can be met in any order. Then [candidateName] becomes a master craftsman, and you choose the colony's trait.</li>
+        <li>questDescription->The colony will be known for its [categoryLabel]. [candidateName] must reach Crafting 14, build a body of work in [categoryLabel] and craft a masterpiece. The goals can be met in any order. Then a judge visits for a few days to inspect the colony's work. When the judge leaves satisfied, [candidateName] becomes a master craftsman, and you choose the colony's trait.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="MakersMark.QuestNode_Root_Founding" />

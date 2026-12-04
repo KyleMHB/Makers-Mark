@@ -11,15 +11,25 @@ namespace MakersMark;
 
 /// <summary>
 /// The numbers and candidate rules every colony quest shares: the founding quest now, the journeyman and change quests later.
-/// Keeping them in one place means a later rule (such as fewer items for a Self-made candidate) changes one method.
+/// Keeping them in one place means a later rule changes one method.
 /// </summary>
 public static class MasteryRules
 {
     public const int CraftingNeeded = 14;
     public const int BaseItemsNeeded = 12;
+    public const int SelfMadeItemsNeeded = 8;
 
     /// <summary>How many Excellent-or-better items the candidate must craft in the category. Read live, so it can depend on the candidate.</summary>
-    public static int ItemsNeeded(Pawn candidate) => BaseItemsNeeded;
+    public static int ItemsNeeded(Pawn candidate) => HasSelfMade(candidate) ? SelfMadeItemsNeeded : BaseItemsNeeded;
+
+    /// <summary>True when the pawn's own ideoligion holds Makers and Takers' Self-made meme. Looked up by defName, so neither mod is required.</summary>
+    public static bool HasSelfMade(Pawn pawn)
+    {
+        if (!ModsConfig.IdeologyActive) return false;
+        var meme = DefDatabase<MemeDef>.GetNamedSilentFail("GearOrigin_SelfMade");
+        var ideo = pawn?.Ideo;
+        return meme != null && ideo != null && ideo.HasMeme(meme);
+    }
 
     /// <summary>True when the pawn may be named: a free adult colonist who can craft and is not a master already.</summary>
     public static bool IsEligibleCandidate(Pawn pawn) =>
@@ -253,9 +263,10 @@ public class QuestNode_Root_Founding : QuestNode
         var slate = QuestGen.slate;
         var candidate = slate.Get<Pawn>("candidate");
         var category = slate.Get<GearCategory>("category");
-        string goalsMet = QuestGen.GenerateNewSignal("GoalsMet"), mastered = QuestGen.GenerateNewSignal("Mastered");
+        string goalsMet = QuestGen.GenerateNewSignal("GoalsMet"), judged = QuestGen.GenerateNewSignal("Judged"), mastered = QuestGen.GenerateNewSignal("Mastered");
         quest.AddPart(new QuestPart_CraftingGoals { outSignal = goalsMet, candidate = candidate, category = category });
-        quest.AddPart(new QuestPart_GrantMastery { inSignal = goalsMet, outSignal = mastered, candidate = candidate });
+        quest.AddPart(new QuestPart_JudgeVisit { inSignal = goalsMet, outSignal = judged, category = category });
+        quest.AddPart(new QuestPart_GrantMastery { inSignal = judged, outSignal = mastered, candidate = candidate });
         quest.AddPart(new QuestPart_ChooseSpeciality { inSignal = mastered, candidate = candidate, category = category });
         quest.AddPart(new QuestPart_Successor { candidate = candidate, rule = SuccessorRule.Eligible });
         // The def's rule text refers to these as [categoryLabel] and [candidateName].

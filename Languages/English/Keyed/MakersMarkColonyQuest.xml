@@ -18,6 +18,20 @@
   <MakersMark_QuestGoalMasterpiece>A Masterwork or Legendary in {0}</MakersMark_QuestGoalMasterpiece>
   <MakersMark_QuestDone>done</MakersMark_QuestDone>
   <MakersMark_QuestNotYet>not yet</MakersMark_QuestNotYet>
+  <!-- The judge's visit. {0} judge, {1} gear category. -->
+  <MakersMark_QuestJudgeVisiting>{0} is visiting to inspect the colony's {1} work. Host them and keep them safe until they leave.</MakersMark_QuestJudgeVisiting>
+  <!-- {0} time until the next judge comes. -->
+  <MakersMark_QuestJudgeWaiting>The visit did not finish. A new judge comes in {0}. Your goals are kept.</MakersMark_QuestJudgeWaiting>
+  <MakersMark_JudgeArrivesLabel>A judge arrives</MakersMark_JudgeArrivesLabel>
+  <!-- {0} judge, {1} their faction, {2} gear category. -->
+  <MakersMark_JudgeArrivesMaster>{0}, a master craftsman of {1}, has come to inspect the colony's {2} work. They stay a few days. Host them and keep them safe.</MakersMark_JudgeArrivesMaster>
+  <MakersMark_JudgeArrivesElder>{0}, an elder of {1}, has come to inspect the colony's {2} work. They stay a few days. Host them and keep them safe.</MakersMark_JudgeArrivesElder>
+  <!-- {0} judge, {1} gear category. -->
+  <MakersMark_JudgeArrivesWanderer>{0}, a travelling judge of craft, has come to inspect the colony's {1} work. They stay a few days. Host them and keep them safe.</MakersMark_JudgeArrivesWanderer>
+  <!-- {0} judge. -->
+  <MakersMark_JudgeSatisfied>{0} leaves satisfied with the colony's work.</MakersMark_JudgeSatisfied>
+  <!-- {0} days until a new judge comes. -->
+  <MakersMark_JudgeVisitFailed>The judge's visit failed. A new judge comes in {0}. The quest's goals are kept.</MakersMark_JudgeVisitFailed>
   <!-- The pending founding. {0} gear category. -->
   <MakersMark_QuestChoosePending>All goals are met. Choose the colony's {0} trait with the button below.</MakersMark_QuestChoosePending>
   <MakersMark_QuestChooseTrait>Choose the trait</MakersMark_QuestChooseTrait>
