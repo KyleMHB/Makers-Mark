@@ -115,8 +115,11 @@ public sealed class Tradition : IExposable
         }
     }
 
-    /// <summary>True when reforging with the tradition spends one of its faction's seals: every tradition but the colony's own.</summary>
-    public bool NeedsSeal => !IsColony;
+    /// <summary>True when reforging with the tradition spends one of its faction's seals: a faction's, not the colony's own and not a lost one.</summary>
+    public bool NeedsSeal => !IsColony && !IsLost;
+
+    /// <summary>True when reforging with the tradition spends one ancient relic part in place of a seal: a lost tradition.</summary>
+    public bool NeedsRelicPart => IsLost;
 
     /// <summary>The trait's def, or null when the def is gone (the mod that added it was removed).</summary>
     public CraftBonusDef Bonus => DefDatabase<CraftBonusDef>.GetNamedSilentFail(bonusDefName);

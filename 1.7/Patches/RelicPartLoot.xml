@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Ancient dangers (the sealed ancient temples) may hold relic parts among their loot. Loot is rolled when the map is made.
+       chance: how often a temple holds any. countRange: how many when it does. Set chance 0 to turn the drop off. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingSetMakerDef[defName="MapGen_AncientTempleContents"]/root/options</xpath>
+    <value>
+      <li>
+        <chance>0.3</chance>
+        <thingSetMaker Class="ThingSetMaker_StackCount">
+          <fixedParams>
+            <filter>
+              <thingDefs>
+                <li>MakersMark_RelicPart</li>
+              </thingDefs>
+            </filter>
+            <countRange>1~2</countRange>
+          </fixedParams>
+        </thingSetMaker>
+      </li>
+    </value>
+  </Operation>
+</Patch>
