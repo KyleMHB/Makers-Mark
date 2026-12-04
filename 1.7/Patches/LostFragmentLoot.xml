@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Ancient dangers (the sealed ancient temples) may hold the first fragment of a lost tradition among their loot. Loot is rolled
+       when the map is made. chance: how often a temple holds one, when one may drop (a tradition whose chain has not started, and the
+       cooldown in Defs/LostTraditions/LostChainDefs.xml is over). Set chance 0 to turn the drop off. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingSetMakerDef[defName="MapGen_AncientTempleContents"]/root/options</xpath>
+    <value>
+      <li>
+        <chance>0.25</chance>
+        <thingSetMaker Class="MakersMark.ThingSetMaker_LostFragment" />
+      </li>
+    </value>
+  </Operation>
+</Patch>

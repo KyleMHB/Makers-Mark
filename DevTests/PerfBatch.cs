@@ -28,11 +28,16 @@ public sealed class PerfBatch : Batch
     {
         new PlannedCase(Raid, Levels.Mechanical, $"generating a raid of 60 pawns from a hostile specialist faction, with its gear tagged, a master redressed and a seal carried, adds under {PerfBudgetMs} ms"),
         new PlannedCase(StudySearch, Levels.Mechanical, $"{SearchersAtScale} pawns searching for work in one tick, each asking the lost tradition study work giver, with six fragments on the map, costs under {SearchBudgetMs} ms"),
+        new PlannedCase(ChainPoll, Levels.Mechanical, $"the lost chain's poll, with three chains and a running quest watching for the second fragment, costs under {ChainPollBudgetMs} ms"),
         new PlannedCase(VisitorsLeave, Levels.Mechanical, $"{VisitorsAtScale} visitors walking off the map while a founding quest is running: Maker's Mark's patches on Pawn.ExitMap (the judge walking off and a freed master going home) add under {ExitBudgetMs} ms"),
     };
 
     public const string VisitorsLeave = "perf.visitors-leave";
     public const string StudySearch = "perf.fragment-study-job-search";
+    public const string ChainPoll = "perf.lost-chain-poll";
+
+    // Polled once every 250 ticks, so one poll is spread over a few seconds of play; 1 ms is a small share of a frame.
+    private const double ChainPollBudgetMs = 1;
 
     // The study work giver asks "can any lost tradition be studied on this map" for every pawn that looks for work, and the answer
     // is read from the map once per tick. 40 colonists each searching in the same tick is the worst a tick holds; the map holds the
@@ -122,6 +127,46 @@ public sealed class PerfBatch : Batch
 
         foreach (var wait in TimeVisitorsLeaving(ctx)) yield return wait;
         foreach (var wait in TimeStudySearch(ctx)) yield return wait;
+        foreach (var wait in TimeChainPoll(ctx)) yield return wait;
+    }
+
+    // The chain's poll runs once every 250 ticks while a chain exists: it checks each placed first fragment and each running
+    // quest's watch, which looks for the fragment on every map and caravan. Three chains, one of them found with its quest.
+    private static IEnumerable<Wait> TimeChainPoll(BatchContext ctx)
+    {
+        var map = ctx.Map;
+        var c = ctx.Begin(ChainPoll);
+        var lost = LostTraditions.Current;
+        var chains = LostChains.Current;
+        if (!Kit.Require(ctx, ChainPoll, (lost != null && lost.Drawn.Count >= 2 && chains != null, "the world drew two lost traditions")))
+            yield break;
+        var caskets = new List<Thing>();
+        try
+        {
+            chains.Clear();
+            var area = Kit.Area(ctx, 14, 9);
+            var drawn = lost.Drawn.Select(t => t.Lost).Take(3).ToList();
+            for (int i = 0; i < drawn.Count; i++)
+            {
+                chains.LastDropTick = -1;
+                var fragment = chains.DropFirst();
+                var casket = (Building_Casket)ThingMaker.MakeThing(ThingDefOf.AncientCryptosleepCasket);
+                GenSpawn.Spawn(casket, area.CenterCell + new IntVec3(i * 2, 0, 0), map);
+                caskets.Add(casket);
+                if (!casket.TryAcceptThing(fragment)) { c.Check(false, "the casket did not take the fragment"); yield break; }
+            }
+            // The first chain is found: its quest watches for the second fragment.
+            chains.MarkFound(chains.Chains[0]);
+            double ms = PerfTiming.MsPerCall(chains.Poll, 50);
+            c.Observe("msPerPoll", ms).Observe("situation", $"{chains.Chains.Count} chains, one found with its quest, on a {map.Size.x}x{map.Size.z} map");
+            c.Expect("msPerPoll", $"< {ChainPollBudgetMs}");
+            c.Check(ms < ChainPollBudgetMs, $"a chain poll costs {ms:F3} ms, over the {ChainPollBudgetMs} ms budget");
+        }
+        finally
+        {
+            foreach (var casket in caskets) casket.Destroy();
+            chains.Clear();
+        }
     }
 
     // Times the Pawn.ExitMap prefix on its expensive branch: a visitor under LordJob_VisitColony leaving while a founding quest with

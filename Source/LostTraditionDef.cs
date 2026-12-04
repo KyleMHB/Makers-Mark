@@ -30,6 +30,14 @@ public class LostTraditionDef : Def
     /// <summary>The lost tradition with its trait size rolled within the def's range.</summary>
     public Tradition Roll() => Tradition.ForLost(this, Rand.RangeInclusive(minPercent, maxPercent));
 
+    /// <summary>The first sentence of the lore, for a letter.</summary>
+    public string LoreLine()
+    {
+        var text = description ?? "";
+        int end = text.IndexOf(". ", System.StringComparison.Ordinal);
+        return end < 0 ? text : text.Substring(0, end + 1);
+    }
+
     public override IEnumerable<string> ConfigErrors()
     {
         foreach (var error in base.ConfigErrors()) yield return error;

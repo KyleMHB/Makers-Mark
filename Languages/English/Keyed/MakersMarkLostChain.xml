@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The letter sent when the colony gets the first fragment of a lost tradition. {0} the tradition's name, {1} a line of its lore. -->
+  <MakersMark_FragmentFoundLabel>A lost tradition: {0}</MakersMark_FragmentFoundLabel>
+  <MakersMark_FragmentFoundText>Among the ruins you found a fragment of the {0}. {1}
+
+It is one of three pieces. Alone it says little, but it points to an ancient archive on the world map that holds the second. The Quests tab has the way.</MakersMark_FragmentFoundText>
+  <!-- A line in the lost tradition quest while the second fragment is not yet in the colony's hands. {0} which fragment. -->
+  <MakersMark_QuestFindFragment>Bring fragment {0} home from the ancient archive.</MakersMark_QuestFindFragment>
+</LanguageData>
