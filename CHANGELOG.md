@@ -2,6 +2,22 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 0.3.0 - 2026-12-04
+
+### Added
+
+- Every colony can now earn a speciality of its own. On the first day of a new game, or the first time a save loads with this version, a letter offers the founding quest. You pick a gear category and name a crafter who isn't a master yet.
+- The founding quest has three goals, met in any order: the candidate reaches Crafting 14, crafts 12 items at Excellent or better in the category, and crafts a Masterwork or Legendary in it. Progress shows in the Quests tab, such as "Blades: 7/12 items at Excellent or better". Items made before the candidate reached Crafting 14 count.
+- Once the goals are met, a judge visits for three days to inspect the colony's work. The judge is a master from a non-hostile specialist faction, otherwise an elder of a non-hostile faction, or a wanderer with no faction if every faction is hostile. Host them and keep them safe. If the judge dies, is captured, turns hostile or leaves early, a new judge comes 15 days later and the goals stay met.
+- When the judge leaves satisfied, the candidate becomes a master craftsman and you pick the colony's trait from the category's traits. Its size rolls once within the trait's range. The colony's speciality shows on its faction info. Gear a colony master crafts in the category carries the colony's trait, at any tech level, and colony masters reforge with it without a seal.
+- The trait picker can be closed and reopened from the quest. It also lets you decline the category. Declining fails the quest, takes back the master trait and starts a new founding quest from nothing. If the new master is lost before picking, only declining is left.
+- If the candidate dies, is kidnapped, banished or leaves the colony, the quest asks for a successor, and you can switch candidate at any time from the Quests tab. The item count carries over. Crafting 14 and the masterpiece must be the successor's own. A rescued candidate can be named again.
+- After the founding, while the colony has fewer than three masters, a journeyman quest offers to train another. It has the same goals in any category you pick, with no visit, and the colony keeps its speciality. Recruited masters from other factions count towards the three.
+- A year after the founding, a letter says the speciality can be changed. A change quest, started from the Quests tab or the known specialities window, asks a colony master for 12 Excellent-or-better items and a masterpiece in any category, the current one included, followed by a judge's visit. You then pick a new trait. The old speciality stays usable as a former speciality at two thirds of its size, rounded down, and gear already made keeps the trait it has. Failing or declining keeps the current speciality.
+- With Makers and Takers, a candidate whose ideoligion has the Self-made meme needs 8 items instead of 12.
+- With Makers and Takers and a primary ideoligion that loves Self-made gear, the candidate can hold a proving ritual in place of the judge's visit. The better the ritual, the likelier it succeeds: about 30% at the lowest quality and 80% at the highest. A failed ritual reopens the stage after 15 days. The ritual is added to the ideoligion automatically and is absent without Makers and Takers.
+- Chinese (Simplified) and Russian translations cover all the new text.
+
 ## 0.2.1 - 2026-12-04
 
 ### Fixed
