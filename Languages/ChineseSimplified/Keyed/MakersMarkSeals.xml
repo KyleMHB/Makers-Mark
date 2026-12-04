@@ -15,7 +15,7 @@
 	<MakersMark_ReforgeDone>{0}已以{1}的{2}专长重铸：{3}。</MakersMark_ReforgeDone>
 	<MakersMark_ReforgeNoTags>这件装备无法带有特质。</MakersMark_ReforgeNoTags>
 	<MakersMark_ReforgeWrongCategory>这不是{0}类装备。</MakersMark_ReforgeWrongCategory>
-	<MakersMark_ReforgeTooAdvanced>这件装备比该派系的工艺水平更先进。</MakersMark_ReforgeTooAdvanced>
+	<MakersMark_ReforgeTooAdvanced>这件装备超出了殖民地的时代，也超出了该派系的工艺水平。</MakersMark_ReforgeTooAdvanced>
 	<MakersMark_ReforgeNotKnown>殖民地尚未掌握这项专长。</MakersMark_ReforgeNotKnown>
 	<MakersMark_ReforgeHasTag>这件装备已带有该派系的特质。</MakersMark_ReforgeHasTag>
 	<MakersMark_ReforgeNoFreeSlot>这件装备没有空闲的特质槽位。</MakersMark_ReforgeNoFreeSlot>

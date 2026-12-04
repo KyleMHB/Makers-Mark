@@ -196,7 +196,7 @@ public static class Reforging
 
     /// <summary>
     /// Whether this tradition can go in this slot of this gear: the gear takes tags (not a unique or persona weapon), the colony
-    /// knows the tradition, it is the gear's category and not above the faction's tech level, and the slot fits. Does not look
+    /// knows the tradition, it is the gear's category and not above both the colony's era and the faction's tech level, and the slot fits. Does not look
     /// at seals, materials or masters; see <see cref="CheckAll"/>.
     /// </summary>
     public static AcceptanceReport Check(Thing item, Tradition tradition, int slot)
@@ -205,7 +205,7 @@ public static class Reforging
         if (tags == null || tradition == null) return "MakersMark_ReforgeNoTags".Translate();
         if (ColonyTraditions.Current?.Knows(tradition) != true) return "MakersMark_ReforgeNotKnown".Translate();
         if (GearClassifier.Classify(item.def) != tradition.category) return "MakersMark_ReforgeWrongCategory".Translate(tradition.category.Label());
-        if (!tradition.AppliesTo(item.def)) return "MakersMark_ReforgeTooAdvanced".Translate();
+        if (!tradition.AppliesForColony(item.def)) return "MakersMark_ReforgeTooAdvanced".Translate();
         if (tags.Has(tradition)) return "MakersMark_ReforgeHasTag".Translate();
         if (slot < 0) return tags.HasFreeSlot ? AcceptanceReport.WasAccepted : "MakersMark_ReforgeNoFreeSlot".Translate();
         return slot < Math.Min(tags.Tags.Count, tags.SlotCapacity) ? AcceptanceReport.WasAccepted : "MakersMark_ReforgeNoSlot".Translate();

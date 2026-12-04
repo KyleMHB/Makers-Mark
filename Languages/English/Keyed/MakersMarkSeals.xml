@@ -91,7 +91,7 @@
   <!-- Why a reforge is refused. -->
   <MakersMark_ReforgeNoTags>This gear cannot take traits.</MakersMark_ReforgeNoTags>
   <MakersMark_ReforgeWrongCategory>This is not {0} gear.</MakersMark_ReforgeWrongCategory>
-  <MakersMark_ReforgeTooAdvanced>This gear is more advanced than the faction's craft reaches.</MakersMark_ReforgeTooAdvanced>
+  <MakersMark_ReforgeTooAdvanced>This gear is beyond both the colony's era and the faction's craft.</MakersMark_ReforgeTooAdvanced>
   <MakersMark_ReforgeNotKnown>The colony does not know this speciality.</MakersMark_ReforgeNotKnown>
   <MakersMark_ReforgeHasTag>This gear already carries this faction's trait.</MakersMark_ReforgeHasTag>
   <MakersMark_ReforgeNoFreeSlot>This gear has no free trait slot.</MakersMark_ReforgeNoFreeSlot>

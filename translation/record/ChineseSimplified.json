@@ -188,7 +188,7 @@
  "Keyed:MakersMark_ReforgeStatusMaster": "Master craftsman",
  "Keyed:MakersMark_ReforgeSubtitle": "{0} · {1} trait slots",
  "Keyed:MakersMark_ReforgeTitle": "Reforge {0}",
- "Keyed:MakersMark_ReforgeTooAdvanced": "This gear is more advanced than the faction's craft reaches.",
+ "Keyed:MakersMark_ReforgeTooAdvanced": "This gear is beyond both the colony's era and the faction's craft.",
  "Keyed:MakersMark_ReforgeWrongCategory": "This is not {0} gear.",
  "Keyed:MakersMark_RitualBeginsLabel": "Proving ritual",
  "Keyed:MakersMark_RitualBeginsText": "{CANDIDATE_labelShort} crafts before the colony. If the colony finds the work worthy, it counts as the judge's visit.",

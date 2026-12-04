@@ -23,7 +23,10 @@ public sealed class Tradition : IExposable
     /// <summary>The whole-percent size of the trait, within the def's range.</summary>
     public int percent;
 
-    /// <summary>The faction's tech level when the tradition was created. Tags only go on items at or below it.</summary>
+    /// <summary>
+    /// The faction's tech level when the tradition was created. The faction's own gear only takes the tag at or below it; the
+    /// colony's masters reach up to the colony's era as well (<see cref="AppliesForColony"/>).
+    /// </summary>
     public TechLevel techLevel;
 
     /// <summary>
@@ -102,6 +105,18 @@ public sealed class Tradition : IExposable
     /// </summary>
     public bool AppliesTo(ThingDef def) =>
         GearClassifier.TakesTags(def) && GearClassifier.Classify(def) == category && GearClassifier.AtOrBelow(def, techLevel);
+
+    /// <summary>
+    /// True when the colony's masters may put this tradition on the item, by crafting or reforging. As <see cref="AppliesTo"/>,
+    /// but the era reaches the colony's own as well as the faction's: a medieval faction's armour trait learned by a spacer
+    /// colony goes on marine armour.
+    /// </summary>
+    public bool AppliesForColony(ThingDef def)
+    {
+        var era = ColonyTraditions.ColonyEra;
+        return GearClassifier.TakesTags(def) && GearClassifier.Classify(def) == category
+            && GearClassifier.AtOrBelow(def, era > techLevel ? era : techLevel);
+    }
 
     /// <summary>The trait as shown to the player, such as "+12% damage". Empty when its def is gone.</summary>
     public string Describe() => Bonus?.Describe(percent) ?? string.Empty;

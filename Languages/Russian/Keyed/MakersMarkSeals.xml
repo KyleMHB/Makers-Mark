@@ -15,7 +15,7 @@
 	<MakersMark_ReforgeDone>{0} перекован по специализации «{2}» фракции «{1}»: {3}.</MakersMark_ReforgeDone>
 	<MakersMark_ReforgeNoTags>Это снаряжение не может нести черты.</MakersMark_ReforgeNoTags>
 	<MakersMark_ReforgeWrongCategory>Это не снаряжение категории «{0}».</MakersMark_ReforgeWrongCategory>
-	<MakersMark_ReforgeTooAdvanced>Это снаряжение совершеннее, чем доступно ремеслу фракции.</MakersMark_ReforgeTooAdvanced>
+	<MakersMark_ReforgeTooAdvanced>Это снаряжение совершеннее и эпохи колонии, и ремесла фракции.</MakersMark_ReforgeTooAdvanced>
 	<MakersMark_ReforgeNotKnown>Колония не знает этой специализации.</MakersMark_ReforgeNotKnown>
 	<MakersMark_ReforgeHasTag>Это снаряжение уже несёт черту этой фракции.</MakersMark_ReforgeHasTag>
 	<MakersMark_ReforgeNoFreeSlot>У этого снаряжения нет свободной ячейки для черты.</MakersMark_ReforgeNoFreeSlot>

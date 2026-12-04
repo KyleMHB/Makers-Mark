@@ -77,9 +77,33 @@ public sealed class ColonyTraditions : WorldComponent
         return tradition;
     }
 
-    /// <summary>The known traditions that may go on an item of this def: right category, at or below the faction's tech level, strongest first.</summary>
+    /// <summary>
+    /// The known traditions the colony's masters may put on an item of this def: right category, at or below the colony's era or
+    /// the faction's tech level, strongest first.
+    /// </summary>
     public List<Tradition> KnownFor(ThingDef def) =>
-        known.Where(t => t.AppliesTo(def)).OrderByDescending(t => t.percent).ToList();
+        known.Where(t => t.AppliesForColony(def)).OrderByDescending(t => t.percent).ToList();
+
+    private static TechLevel cachedEra;
+    private static int cachedEraTick = -1;
+
+    /// <summary>
+    /// The colony's era: the higher of the player faction's starting tech level and the most advanced research it has finished.
+    /// Worked out once per tick, since the reforge window asks for every row it draws.
+    /// </summary>
+    public static TechLevel ColonyEra
+    {
+        get
+        {
+            int tick = Find.TickManager?.TicksGame ?? 0;
+            if (tick == cachedEraTick) return cachedEra;
+            var era = Faction.OfPlayerSilentFail?.def.techLevel ?? TechLevel.Undefined;
+            foreach (var project in DefDatabase<ResearchProjectDef>.AllDefsListForReading)
+                if (project.techLevel > era && project.IsFinished) era = project.techLevel;
+            cachedEraTick = tick;
+            return cachedEra = era;
+        }
+    }
 
     /// <summary>True when the pawn is a colonist master: the master trait, in the player's colony. Only they craft with faction tags.</summary>
     public static bool IsColonyMaster(Pawn pawn) =>

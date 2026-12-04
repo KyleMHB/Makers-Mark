@@ -18,6 +18,10 @@
 - With Makers and Takers and a primary ideoligion that loves Self-made gear, the candidate can hold a proving ritual in place of the judge's visit. The better the ritual, the likelier it succeeds: about 30% at the lowest quality and 80% at the highest. A failed ritual reopens the stage after 15 days. The ritual is added to the ideoligion automatically and is absent without Makers and Takers.
 - Chinese (Simplified) and Russian translations cover all the new text.
 
+### Changed
+
+- A trait your colony learns from a faction now reaches your colony's era. Colony masters can craft or reforge it onto gear up to the most advanced tech level your colony has researched, not only up to the faction's own. A medieval faction's armour trait goes on marine armour once you research spacer tech. Factions' own gear still carries their trait only at or below their tech level.
+
 ## 0.2.1 - 2026-12-04
 
 ### Fixed

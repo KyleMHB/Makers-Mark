@@ -178,15 +178,27 @@ public sealed class TraditionsBatch : Batch
             }
             else c.Note("every tag-taking category has a known tradition in this world");
 
-            // Wrong era: a known tradition never lands on gear above its faction's tech level.
-            var above = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => GearClassifier.TakesTags(d)
-                && GearClassifier.Classify(d) == known.category && !GearClassifier.AtOrBelow(d, known.techLevel));
-            if (above == null) c.Note("no gear in the category sits above the faction's tech level");
+            // Eras: a colony master reaches the higher of the colony's era and the faction's tech level, and no further.
+            var era = ColonyTraditions.ColonyEra;
+            var reach = era > known.techLevel ? era : known.techLevel;
+            c.Observe("eras", "colony " + era + ", faction " + known.techLevel);
+            ThingDef InCategory(System.Func<ThingDef, bool> where) => DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d =>
+                GearClassifier.TakesTags(d) && GearClassifier.Classify(d) == known.category && where(d));
+            var above = InCategory(d => !GearClassifier.AtOrBelow(d, reach));
+            if (above == null) c.Note("no gear in the category sits above both the colony's era and the faction's tech level");
             else
             {
                 var tooNew = Make(above);
                 MakerRecords.Stamp(tooNew, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
-                c.Step(CompMakerTags.Of(tooNew)?.Tags.Any(t => t.SameAs(known)) != true, "gear above the tradition's era does not take it");
+                c.Step(CompMakerTags.Of(tooNew)?.Tags.Any(t => t.SameAs(known)) != true, "gear above the colony's era and the faction's does not take it");
+            }
+            var colonyEraOnly = InCategory(d => GearClassifier.AtOrBelow(d, era) && !GearClassifier.AtOrBelow(d, known.techLevel));
+            if (colonyEraOnly == null) c.Note("no gear in the category sits above the faction's tech level but within the colony's era");
+            else
+            {
+                var ours = Make(colonyEraOnly);
+                MakerRecords.Stamp(ours, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
+                c.Step(CompMakerTags.Of(ours)?.Tags.Any(t => t.SameAs(known)) == true, "gear of the colony's era above the faction's takes it");
             }
             c.Conclude();
         }

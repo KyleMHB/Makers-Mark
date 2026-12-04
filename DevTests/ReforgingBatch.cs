@@ -220,15 +220,29 @@ public sealed class ReforgingBatch : Batch
                 c.Observe("unique", unique.defName + ": " + (r.Accepted ? "accepted" : r.Reason));
                 c.Step(!r.Accepted, "refused on a unique or persona weapon");
             }
-            // Above the faction's tech level.
-            var above = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => GearClassifier.TakesTags(d) && GearClassifier.Classify(d) == t1.category
-                && !GearClassifier.AtOrBelow(d, t1.techLevel));
-            if (above == null) c.Note("no gear in the category sits above the faction's tech level");
+            // Above both the colony's era and the faction's tech level.
+            var era = ColonyTraditions.ColonyEra;
+            var reach = era > t3.techLevel ? era : t3.techLevel;
+            var above = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => GearClassifier.TakesTags(d) && GearClassifier.Classify(d) == t3.category
+                && !GearClassifier.AtOrBelow(d, reach));
+            if (above == null) c.Note("no gear in the category sits above both the colony's era and the faction's tech level");
             else
             {
-                var r = Reforging.CheckAll(Make(above), t3, -1, map);
-                c.Observe("above tech", above.defName + ": " + (r.Accepted ? "accepted" : r.Reason));
-                c.Step(!r.Accepted, "refused above the faction's tech level");
+                var r = Reforging.Check(Make(above), t3, -1);
+                c.Observe("above tech", above.defName + " (colony " + era + ", faction " + t3.techLevel + "): " + (r.Accepted ? "accepted" : r.Reason));
+                c.Step(!r.Accepted && r.Reason == "MakersMark_ReforgeTooAdvanced".Translate().Resolve(), "refused above the colony's era and the faction's tech level");
+            }
+            // A tradition from an earlier era still reaches gear of the colony's era.
+            var early = t3.Copy();
+            early.techLevel = TechLevel.Neolithic;
+            var ours = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => GearClassifier.TakesTags(d) && GearClassifier.Classify(d) == t3.category
+                && GearClassifier.AtOrBelow(d, era) && !GearClassifier.AtOrBelow(d, early.techLevel));
+            if (ours == null) c.Note("no gear in the category sits above the neolithic era but within the colony's");
+            else
+            {
+                var r = Reforging.Check(Make(ours), early, -1);
+                c.Observe("colony era", ours.defName + " (colony " + era + ", tradition Neolithic): " + (r.Accepted ? "accepted" : r.Reason));
+                c.Step(r.Reason != "MakersMark_ReforgeTooAdvanced".Translate().Resolve(), "a neolithic tradition reaches gear of the colony's era");
             }
             // Full gear needs a chosen slot.
             c.Step(!Reforging.Check(item, t3, -1).Accepted, "full gear refuses a free-slot reforge");
