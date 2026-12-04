@@ -1,6 +1,6 @@
 # 06: Change quest and former specialities
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 03, 04
 
@@ -12,9 +12,9 @@
 
 ## Acceptance criteria
 
-- [ ] The change quest can't start within a year of the founding or the last change.
-- [ ] Completing it founds a new version and keeps the old at two thirds size; existing gear keeps its tag size.
-- [ ] A same-category change leaves an item able to hold both old and new tags.
-- [ ] Failing or declining keeps the current speciality.
-- [ ] A later change doesn't reduce an older former speciality again.
-- [ ] Former specialities and the cooldown survive a save and reload.
+- [x] The change quest can't start within a year of the founding or the last change.
+- [x] Completing it founds a new version and keeps the old at two thirds size; existing gear keeps its tag size.
+- [x] A same-category change leaves an item able to hold both old and new tags.
+- [x] Failing or declining keeps the current speciality.
+- [x] A later change doesn't reduce an older former speciality again.
+- [x] Former specialities and the cooldown survive a save and reload.

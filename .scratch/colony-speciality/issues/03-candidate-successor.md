@@ -1,6 +1,6 @@
 # 03: Candidate successor and switching
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02
 
@@ -12,7 +12,7 @@
 
 ## Acceptance criteria
 
-- [ ] Killing the candidate asks for a successor; the item count carries over and the Crafting 14 and masterpiece goals reset to the successor's own.
-- [ ] Kidnapping, banishment and leaving the colony each ask for a successor.
-- [ ] A voluntary switch behaves the same way.
-- [ ] The successor's later Excellent-or-better items in the category add to the carried count.
+- [x] Killing the candidate asks for a successor; the item count carries over and the Crafting 14 and masterpiece goals reset to the successor's own.
+- [x] Kidnapping, banishment and leaving the colony each ask for a successor.
+- [x] A voluntary switch behaves the same way.
+- [x] The successor's later Excellent-or-better items in the category add to the carried count.

@@ -1,6 +1,6 @@
 # 08: Proving ritual
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 04, 07
 
@@ -12,6 +12,6 @@
 
 ## Acceptance criteria
 
-- [ ] With Self-made Loved, the ritual is offered once the goals are met, as an alternative to the visit.
-- [ ] A successful ritual completes the quest; a failed one reopens the stage after the cooldown.
-- [ ] Without Makers and Takers, the ritual's defs don't load and nothing errors.
+- [x] With Self-made Loved, the ritual is offered once the goals are met, as an alternative to the visit.
+- [x] A successful ritual completes the quest; a failed one reopens the stage after the cooldown.
+- [x] Without Makers and Takers, the ritual's defs don't load and nothing errors.

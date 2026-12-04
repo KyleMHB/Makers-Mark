@@ -1,6 +1,6 @@
 # 02: Founding quest: goals and completion
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -14,9 +14,9 @@ For now the quest completes as soon as all three goals are met (ticket 04 adds t
 
 ## Acceptance criteria
 
-- [ ] A new game and a save the mod is added to each get the founding quest once.
-- [ ] Only the candidate's Excellent-or-better items in the category count; items from before they were the candidate don't.
-- [ ] The goals tick off in any order, and items made before Crafting 14 count.
-- [ ] Completion grants the trait and opens the picker; the chosen trait's size is within range and founds the speciality.
-- [ ] Declining resets everything and starts a new quest.
-- [ ] A closed picker can be reopened, and quest progress and a pending founding survive a save and reload.
+- [x] A new game and a save the mod is added to each get the founding quest once.
+- [x] Only the candidate's Excellent-or-better items in the category count; items from before they were the candidate don't.
+- [x] The goals tick off in any order, and items made before Crafting 14 count.
+- [x] Completion grants the trait and opens the picker; the chosen trait's size is within range and founds the speciality.
+- [x] Declining resets everything and starts a new quest.
+- [x] A closed picker can be reopened, and quest progress and a pending founding survive a save and reload.

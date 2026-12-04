@@ -1,6 +1,6 @@
 # 01: Colony tradition
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -14,9 +14,9 @@ Two traditions now count as the same only when faction, category and version all
 
 ## Acceptance criteria
 
-- [ ] The dev action founds a colony speciality; a colony master's craft in that category carries the colony tag, and a non-master's does not.
-- [ ] Reforging with the colony tradition spends no seal; reforging with a faction tradition still does.
-- [ ] The colony tradition goes on items of any tech level in its category.
-- [ ] A save made before this change loads with every existing tag, learned tradition and reforge order intact and matching as before.
-- [ ] Two colony traditions in the same category with different versions can both sit on one item and both be picked in one reforge order.
-- [ ] The colony speciality survives a save and reload.
+- [x] The dev action founds a colony speciality; a colony master's craft in that category carries the colony tag, and a non-master's does not.
+- [x] Reforging with the colony tradition spends no seal; reforging with a faction tradition still does.
+- [x] The colony tradition goes on items of any tech level in its category.
+- [x] A save made before this change loads with every existing tag, learned tradition and reforge order intact and matching as before.
+- [x] Two colony traditions in the same category with different versions can both sit on one item and both be picked in one reforge order.
+- [x] The colony speciality survives a save and reload.

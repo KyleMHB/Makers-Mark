@@ -1,6 +1,6 @@
 # 05: Journeyman quests and the cap
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 03
 
@@ -12,8 +12,8 @@
 
 ## Acceptance criteria
 
-- [ ] A journeyman quest is offered after the founding with fewer than three masters, and not at three.
-- [ ] Recruited foreign masters count towards the three.
-- [ ] Completing it grants the trait and founds no speciality.
-- [ ] A master's death below the cap offers a new journeyman quest.
-- [ ] A save already at three masters still gets the founding quest.
+- [x] A journeyman quest is offered after the founding with fewer than three masters, and not at three.
+- [x] Recruited foreign masters count towards the three.
+- [x] Completing it grants the trait and founds no speciality.
+- [x] A master's death below the cap offers a new journeyman quest.
+- [x] A save already at three masters still gets the founding quest.

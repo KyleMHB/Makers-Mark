@@ -1,6 +1,6 @@
 # 04: Judge visit
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02
 
@@ -12,8 +12,8 @@
 
 ## Acceptance criteria
 
-- [ ] The visit is offered only when all three goals are met.
-- [ ] A completed visit completes the quest, grants the trait and opens the picker.
-- [ ] Killing the judge reopens the visit after the cooldown, keeping the goals.
-- [ ] With every faction hostile, a wandering judge comes.
-- [ ] A visit in progress survives a save and reload.
+- [x] The visit is offered only when all three goals are met.
+- [x] A completed visit completes the quest, grants the trait and opens the picker.
+- [x] Killing the judge reopens the visit after the cooldown, keeping the goals.
+- [x] With every faction hostile, a wandering judge comes.
+- [x] A visit in progress survives a save and reload.

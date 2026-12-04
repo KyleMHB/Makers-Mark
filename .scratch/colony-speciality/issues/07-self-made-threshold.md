@@ -1,6 +1,6 @@
 # 07: Makers and Takers: Self-made threshold
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02
 
@@ -12,6 +12,6 @@
 
 ## Acceptance criteria
 
-- [ ] A Self-made candidate needs 8 items; a candidate without it needs 12.
-- [ ] Switching to a candidate of another ideoligion updates the threshold.
-- [ ] Without Makers and Takers or Ideology loaded, nothing errors and the threshold is 12.
+- [x] A Self-made candidate needs 8 items; a candidate without it needs 12.
+- [x] Switching to a candidate of another ideoligion updates the threshold.
+- [x] Without Makers and Takers or Ideology loaded, nothing errors and the threshold is 12.
