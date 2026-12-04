@@ -80,14 +80,8 @@ public class SitePartWorker_LostFragmentStash : SitePartWorker
         var def = slate.Get<LostTraditionDef>("lostTradition");
         var things = new List<Thing>();
         if (def != null) things.Add(LostFragments.Make(def, 2));
-        var settings = LostChains.Settings;
-        var relic = MakersMarkRelicDefOf.MakersMark_RelicPart;
-        if (relic != null && Rand.Chance(settings.siteRelicPartChance))
-        {
-            var parts = ThingMaker.MakeThing(relic);
-            parts.stackCount = System.Math.Max(1, settings.siteRelicPartCount.RandomInRange);
-            things.Add(parts);
-        }
+        var parts = LostChains.RollSiteRelicParts();
+        if (parts != null) things.Add(parts);
         part.things = new ThingOwner<Thing>(part, oneStackOnly: false);
         part.things.dontTickContents = true;
         part.things.TryAddRangeOrTransfer(things, canMergeWithExistingStacks: false);

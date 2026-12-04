@@ -214,11 +214,27 @@ public sealed partial class LostChains
         var part = site.parts.First(p => p.def == partDef);
         part.things = new ThingOwner<Thing>(part, oneStackOnly: false) { dontTickContents = true };
         part.things.TryAdd(fragment);
+        var relicParts = RollSiteRelicParts();
+        if (relicParts != null) part.things.TryAdd(relicParts);
         Find.WorldObjects.Add(site);
         chain.holder = null;
         chain.waiting = fragment;
         chain.place = site;
         Send(chain, "MakersMark_FragmentMovedLabel".Translate(def.LabelCap), text, site);
+    }
+
+    /// <summary>
+    /// The relic parts a chain site may hold besides its fragment, by the XML chance and count: a stack, or null for none. The
+    /// second fragment's site and a site a fragment moves to roll the same.
+    /// </summary>
+    public static Thing RollSiteRelicParts()
+    {
+        var settings = Settings;
+        var relic = MakersMarkRelicDefOf.MakersMark_RelicPart;
+        if (relic == null || !Rand.Chance(settings.siteRelicPartChance)) return null;
+        var parts = ThingMaker.MakeThing(relic);
+        parts.stackCount = System.Math.Max(1, settings.siteRelicPartCount.RandomInRange);
+        return parts;
     }
 
     private static void Send(LostChain chain, TaggedString label, TaggedString text, GlobalTargetInfo target) =>
