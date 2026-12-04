@@ -62,7 +62,8 @@ public sealed partial class LostChains
     public static bool HolderLost(Settlement settlement) =>
         settlement == null || settlement.Destroyed || !settlement.Spawned || settlement.Faction == null || settlement.Faction.IsPlayer || settlement.Faction.defeated;
 
-    private static string Price => Settings.thirdFragmentPrice.ToStringMoney();
+    /// <summary>The silver the holder's trader asks for the third fragment, as the player reads it.</summary>
+    public static string Price => Settings.thirdFragmentPrice.ToStringMoney();
 
     /// <summary>Picks the holder of the chain's third fragment and tells the player. With no settlement to pick, the fragment goes to a site.</summary>
     private void RevealHolder(LostChain chain)
@@ -242,7 +243,7 @@ public class QuestPart_LostHolder : QuestPart
             switch (chain.step)
             {
                 case ChainStep.ThirdRevealed when chain.holder != null:
-                    return "MakersMark_QuestThirdAtHolder".Translate(chain.holder.LabelCap, chain.holder.Faction?.Name ?? "", LostChains.Settings.thirdFragmentPrice.ToStringMoney()).Resolve();
+                    return "MakersMark_QuestThirdAtHolder".Translate(chain.holder.LabelCap, chain.holder.Faction?.Name ?? "", LostChains.Price).Resolve();
                 case ChainStep.ThirdRevealed when chain.place != null:
                     return "MakersMark_QuestFragmentAt".Translate(3, chain.place.LabelCap).Resolve();
                 case ChainStep.ThirdFound:
