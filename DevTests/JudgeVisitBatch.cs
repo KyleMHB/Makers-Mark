@@ -16,7 +16,8 @@ public sealed class JudgeVisitBatch : Batch
     private const string Canary = P + "canary", Offered = P + "the-visit-is-offered-only-when-all-three-goals-are-met",
         Completed = P + "a-completed-visit-grants-the-trait-and-opens-the-picker", Killed = P + "killing-the-judge-reopens-the-visit-after-the-cooldown",
         Early = P + "a-judge-who-turns-hostile-or-leaves-early-fails-the-visit", Wanderer = P + "with-every-faction-hostile-a-wandering-judge-comes",
-        Reload = P + "a-visit-in-progress-survives-a-reload";
+        Reload = P + "a-visit-in-progress-survives-a-reload", Taken = P + "a-judge-kidnapped-or-taken-off-the-map-after-the-stay-fails-the-visit",
+        Departing = P + "a-judge-still-here-after-a-failed-ritual-walks-off-before-the-next-comes";
 
     public override string Id => "makersmark-judgevisit";
     public override int SegmentCount => 2;
@@ -29,6 +30,8 @@ public sealed class JudgeVisitBatch : Batch
         new PlannedCase(Completed, Levels.PlayerWorkflow, "a judge who stays the full time and leaves completes the stage: the trait is granted and the picker opens"),
         new PlannedCase(Killed, Levels.PlayerWorkflow, "a dead judge fails the visit, the goals stay met, no trait is granted, and after the cooldown a new judge comes"),
         new PlannedCase(Early, Levels.Mechanical, "a judge whose faction turns hostile, and one who leaves before the stay is over, each fail the visit"),
+        new PlannedCase(Taken, Levels.Mechanical, "a judge kidnapped after the full stay, and one taken off the map without walking, each fail the visit instead of counting as satisfied"),
+        new PlannedCase(Departing, Levels.Mechanical, "after a failed ritual the judge on the map is left to their lord; no new judge comes until they have walked off, and a master judge is back in the world pawn pool"),
         new PlannedCase(Wanderer, Levels.PlayerWorkflow, "with every faction hostile an elder is not possible and a judge with no faction comes and stays"),
         new PlannedCase(Reload, Levels.Mechanical, "after a reload the visit is still running with the same judge and lord, and finishing it completes the quest"),
     };
@@ -79,11 +82,19 @@ public sealed class JudgeVisitBatch : Batch
             c.Step(visit.judge != null && visit.judge.thingIDNumber.ToString() == ctx.Recall("judge") && visit.judge.Spawned, "the judge is the same pawn and is on the map");
             c.Step(visit.judge.GetLord()?.LordJob is LordJob_VisitColony, "the judge is still under a visit lord");
             var candidate = PartOf<QuestPart_GrantMastery>(quest).candidate;
-            c.Step(!ColonyTraditions.IsColonyMaster(candidate), "the candidate is not a master while the judge is still here");
+            c.Step(candidate != null && candidate.thingIDNumber.ToString() == ctx.Recall("third"), "the grant still names the candidate");
+            c.Step(candidate != null && !ColonyTraditions.IsColonyMaster(candidate), "the candidate is not a master while the judge is still here");
+            var judge = visit.judge;
             visit.visitStartTick = Find.TickManager.TicksGame - QuestPart_JudgeVisit.VisitTicks;
-            visit.judge.ExitMap(false, Verse.Rot4.North);
+            judge.ExitMap(false, Verse.Rot4.North);
             visit.Review();
-            c.Step(ColonyTraditions.IsColonyMaster(candidate) && PartOf<QuestPart_ChooseSpeciality>(quest).Pending, "when the judge leaves, the candidate is a master and the founding is pending");
+            c.Observe("state after leaving", visit.state).Observe("judge dead", judge.Dead).Observe("judge spawned", judge.Spawned)
+                .Observe("judge faction", judge.Faction?.Name ?? "none").Observe("judge hostile", judge.HostileTo(Faction.OfPlayer))
+                .Observe("judge kidnapped", judge.IsKidnapped()).Observe("judge in world", Find.WorldPawns.Contains(judge))
+                .Observe("judge mental state", judge.MentalStateDef?.defName ?? "none");
+            c.Step(visit.state == JudgeVisitState.Done, "the stage is done once the judge has left");
+            c.Step(ColonyTraditions.IsColonyMaster(candidate), "the candidate is a master");
+            c.Step(PartOf<QuestPart_ChooseSpeciality>(quest).Pending, "the founding is pending");
             ClosePicker();
             c.Conclude();
             yield break;
@@ -185,6 +196,9 @@ public sealed class JudgeVisitBatch : Batch
             c.Step(faction.HostileTo(Faction.OfPlayer), "the judge's faction turns hostile");
             visit.Review();
             c.Step(visit.state == JudgeVisitState.Waiting, "the hostile judge fails the visit");
+            // No new judge comes while the last one is still on the map: see them off first.
+            var hostile = visit.departingJudge;
+            if (hostile != null && hostile.Spawned) hostile.ExitMap(false, Verse.Rot4.North);
             Relate(faction, FactionRelationKind.Neutral);
             visit.retryAtTick = Find.TickManager.TicksGame;
             visit.Review();
@@ -192,6 +206,62 @@ public sealed class JudgeVisitBatch : Batch
             visit.judge.ExitMap(false, Verse.Rot4.North);
             visit.Review();
             c.Step(visit.state == JudgeVisitState.Waiting && !ColonyTraditions.IsColonyMaster(second), "a judge who leaves on the first day fails the visit and grants nothing");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Taken);
+            var quest = Find.QuestManager.QuestsListForReading.First(q => q.root == MakersMarkQuestDefOf.MakersMark_Founding && PartOf<QuestPart_CraftingGoals>(q)?.candidate == second);
+            var visit = PartOf<QuestPart_JudgeVisit>(quest);
+            visit.retryAtTick = Find.TickManager.TicksGame;
+            visit.Review();
+            if (!Kit.Require(ctx, Taken, (visit.state == JudgeVisitState.Visiting, "a new judge came"))) yield break;
+            var judge = visit.judge;
+            var captor = Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer && !f.Hidden && f.def.humanlikeFaction && f != judge.Faction && f.HostileTo(Faction.OfPlayer));
+            var kidnapper = PawnGenerator.GeneratePawn(new PawnGenerationRequest(captor.RandomPawnKind() ?? PawnKindDefOf.Villager, captor));
+            visit.visitStartTick = Find.TickManager.TicksGame - QuestPart_JudgeVisit.VisitTicks;
+            captor.kidnapped.Kidnap(judge, kidnapper);
+            visit.Review();
+            c.Observe("state after kidnapping", visit.state);
+            c.Step(visit.state == JudgeVisitState.Waiting && !ColonyTraditions.IsColonyMaster(second), "a judge kidnapped after the full stay fails the visit and grants nothing");
+            visit.retryAtTick = Find.TickManager.TicksGame;
+            visit.Review();
+            if (!Kit.Require(ctx, Taken, (visit.state == JudgeVisitState.Visiting, "another judge came"))) yield break;
+            judge = visit.judge;
+            visit.visitStartTick = Find.TickManager.TicksGame - QuestPart_JudgeVisit.VisitTicks;
+            // Taken away without walking off, as into a shuttle or a caravan: off the map, alive, in the world.
+            judge.GetLord()?.Notify_PawnLost(judge, PawnLostCondition.Vanished);
+            judge.DeSpawn();
+            Find.WorldPawns.PassToWorld(judge);
+            visit.Review();
+            c.Observe("state after removal", visit.state);
+            c.Step(visit.state == JudgeVisitState.Waiting && !ColonyTraditions.IsColonyMaster(second), "a judge taken off the map without walking off fails the visit");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Departing);
+            var quest = Find.QuestManager.QuestsListForReading.First(q => q.root == MakersMarkQuestDefOf.MakersMark_Founding && PartOf<QuestPart_CraftingGoals>(q)?.candidate == second);
+            var visit = PartOf<QuestPart_JudgeVisit>(quest);
+            visit.retryAtTick = Find.TickManager.TicksGame;
+            visit.Review();
+            if (!Kit.Require(ctx, Departing, (visit.state == JudgeVisitState.Visiting && visit.kind == JudgeKind.Master, "a master judge came"))) yield break;
+            var judge = visit.judge;
+            visit.ResolveRitual(false);
+            c.Step(visit.state == JudgeVisitState.Waiting && judge.Spawned && judge.GetLord()?.LordJob is LordJob_VisitColony, "a failed ritual leaves the judge on the map under their visit lord");
+            visit.retryAtTick = Find.TickManager.TicksGame;
+            visit.ritualBlockedUntilTick = visit.retryAtTick;
+            visit.Review();
+            c.Step(visit.state == JudgeVisitState.Waiting && visit.judge == null, "no second judge comes while the first is still here");
+            judge.ExitMap(false, Verse.Rot4.North);
+            c.Step(Find.WorldPawns.Contains(judge) && !judge.Dead, "the master walks off into the world pawn pool");
+            visit.retryAtTick = Find.TickManager.TicksGame;
+            visit.Review();
+            // The next judge may be the same master again: they are back in the pool.
+            c.Step(visit.state == JudgeVisitState.Visiting && visit.judge != null && visit.judge.Spawned && visit.judge.GetLord()?.LordJob is LordJob_VisitColony, "once they have gone, the next judge comes");
+            // Leave the stage waiting with nobody on the map, so it brings nobody during the rest of the batch.
+            visit.judge.ExitMap(false, Verse.Rot4.North);
+            visit.Review();
             c.Conclude();
         }
 
@@ -209,6 +279,7 @@ public sealed class JudgeVisitBatch : Batch
             c.Step(visit.judge != null && visit.judge.Faction == null && visit.judge.Spawned && visit.judge.GetLord()?.LordJob is LordJob_VisitColony, "the judge has no faction and is a visitor");
             c.Step(!visit.judge.HostileTo(Faction.OfPlayer), "the judge is not an enemy");
             ctx.Remember("judge", visit.judge.thingIDNumber.ToString());
+            ctx.Remember("third", third.thingIDNumber.ToString());
             c.Conclude();
         }
 

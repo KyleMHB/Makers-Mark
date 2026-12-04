@@ -37,8 +37,11 @@ public enum JudgeVisitState
 /// fails. A failed visit (the judge dies, is attacked until hostile, is captured, or leaves early, for instance because of a
 /// siege) is not the end: the stage waits <see cref="RetryTicks"/> and a new judge comes. It never fails the quest.
 /// The change quest and the proving ritual alternative wire to these two signals, nothing else.
+/// The judge is satisfied only by walking off the map after the full stay; a judge kidnapped, captured, killed or carried off is a
+/// failed visit. A judge whose visit ends while they are still on the map is left to their lord to walk off, and no new judge comes
+/// until they have gone. A master judge taken from the world pawn pool goes back to it however the visit ends.
 /// </summary>
-public class QuestPart_JudgeVisit : QuestPart
+public class QuestPart_JudgeVisit : QuestPart, ICandidateHolder
 {
     public const int VisitTicks = 3 * GenDate.TicksPerDay;
     public const int RetryTicks = 15 * GenDate.TicksPerDay;
@@ -53,6 +56,10 @@ public class QuestPart_JudgeVisit : QuestPart
     public int ritualBlockedUntilTick;
     public Pawn judge;
     public JudgeKind kind;
+    /// <summary>A judge whose visit ended while they were still on the map. Their lord walks them off; the next judge waits for that.</summary>
+    public Pawn departingJudge;
+    /// <summary>True once the current judge walked off the map on their own feet, set as they leave (<see cref="Patch_Pawn_ExitMap_JudgeWalksOff"/>).</summary>
+    private bool walkedOff;
 
     public override IEnumerable<GlobalTargetInfo> QuestLookTargets
     {
@@ -97,27 +104,34 @@ public class QuestPart_JudgeVisit : QuestPart
     {
         base.Notify_QuestSignalReceived(signal);
         if (signal.tag != inSignal || state != JudgeVisitState.Idle) return;
+        // Goals met again after a successor took over: a cooldown still running from a failed visit is kept.
+        if (retryAtTick > Find.TickManager.TicksGame)
+        {
+            state = JudgeVisitState.Waiting;
+            return;
+        }
         Begin();
     }
 
-    /// <summary>Brings a judge, or tries again later when there is no map or no way in.</summary>
+    /// <summary>Brings a judge, or tries again later when there is no map, no way in, or the last judge is still on the map.</summary>
     public void Begin()
     {
+        ForgetDepartedJudge();
         var map = Find.AnyPlayerHomeMap;
-        if (map == null || !JudgeVisits.TryBring(map, category, VisitTicks, out var pawn, out var picked))
+        if (departingJudge != null || map == null || !JudgeVisits.TryBring(map, category, VisitTicks, out var pawn, out var picked))
         {
             Wait(NoMapRetryTicks);
             return;
         }
         judge = pawn;
         kind = picked;
+        walkedOff = false;
         visitStartTick = Find.TickManager.TicksGame;
         state = JudgeVisitState.Visiting;
     }
 
     private void Wait(int ticks)
     {
-        judge = null;
         state = JudgeVisitState.Waiting;
         retryAtTick = Find.TickManager.TicksGame + ticks;
     }
@@ -126,17 +140,34 @@ public class QuestPart_JudgeVisit : QuestPart
     public void Review()
     {
         int now = Find.TickManager.TicksGame;
+        ForgetDepartedJudge();
         if (state == JudgeVisitState.Waiting && now >= retryAtTick) Begin();
         if (state != JudgeVisitState.Visiting) return;
-        if (judge == null || judge.Dead || judge.Destroyed || judge.Discarded || judge.IsPrisoner || judge.HostileTo(Faction.OfPlayer))
+        if (judge == null || judge.Dead || judge.Destroyed || judge.Discarded || judge.IsKidnapped())
         {
             Fail();
             return;
         }
-        if (judge.Spawned) return;
-        // The judge walked off the map: satisfied after the full stay, otherwise they left early.
-        if (now - visitStartTick >= VisitTicks) Succeed();
-        else Fail();
+        // Judged as they left: a judge with no faction is given one in the world, which may be hostile to the colony.
+        if (walkedOff && !judge.SpawnedOrAnyParentSpawned)
+        {
+            if (now - visitStartTick >= VisitTicks) Succeed();
+            else Fail();
+            return;
+        }
+        if (judge.IsPrisoner || judge.IsSlave || judge.Faction == Faction.OfPlayer || judge.HostileTo(Faction.OfPlayer))
+        {
+            Fail();
+            return;
+        }
+        // Still here, or carried about the map; gone any other way than on foot is a failed visit.
+        if (!judge.SpawnedOrAnyParentSpawned) Fail();
+    }
+
+    /// <summary>Marks the current judge as walking off. Called just before a visitor under a visit lord leaves the map on foot.</summary>
+    public void Notify_JudgeWalkingOff(Pawn pawn)
+    {
+        if (state == JudgeVisitState.Visiting && pawn == judge) walkedOff = true;
     }
 
     /// <summary>
@@ -148,34 +179,98 @@ public class QuestPart_JudgeVisit : QuestPart
         if (state == JudgeVisitState.Done) return;
         if (success)
         {
-            state = JudgeVisitState.Done;
-            Messages.Message("MakersMark_RitualSatisfied".Translate(RitualCandidate?.LabelShort ?? "?"), MessageTypeDefOf.PositiveEvent, historical: false);
-            if (!outSignal.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignal));
+            Complete("MakersMark_RitualSatisfied".Translate(RitualCandidate?.LabelShort ?? "?"));
             return;
         }
         Messages.Message("MakersMark_RitualFailed".Translate(RetryTicks.ToStringTicksToDays()), MessageTypeDefOf.NegativeEvent, historical: false);
+        EndVisit();
         Wait(RetryTicks);
         ritualBlockedUntilTick = retryAtTick;
         if (!outSignalFailed.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignalFailed));
     }
 
-    private void Succeed()
+    private void Succeed() => Complete("MakersMark_JudgeSatisfied".Translate(judge.LabelShort));
+
+    /// <summary>
+    /// Completes the stage, unless the candidate was lost in the meantime: then there is nobody to judge, and the stage goes back to
+    /// waiting for the goals with no cooldown. The quest asks for a successor, whose own goals bring the next judge.
+    /// </summary>
+    private void Complete(string message)
     {
+        EndVisit();
+        if (SuccessorRules.IsLost(RitualCandidate))
+        {
+            state = JudgeVisitState.Idle;
+            return;
+        }
         state = JudgeVisitState.Done;
-        Messages.Message("MakersMark_JudgeSatisfied".Translate(judge.LabelShort), MessageTypeDefOf.PositiveEvent, historical: false);
+        Messages.Message(message, MessageTypeDefOf.PositiveEvent, historical: false);
         if (!outSignal.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignal));
     }
 
     private void Fail()
     {
         Messages.Message("MakersMark_JudgeVisitFailed".Translate(RetryTicks.ToStringTicksToDays()), judge != null && judge.Spawned ? new LookTargets(judge) : LookTargets.Invalid, MessageTypeDefOf.NegativeEvent, historical: false);
+        EndVisit();
         Wait(RetryTicks);
         if (!outSignalFailed.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignalFailed));
+    }
+
+    /// <summary>Lets the current judge go: one still on the map is left to their lord to walk off, one off it returns to the world.</summary>
+    private void EndVisit()
+    {
+        if (judge == null) return;
+        if (judge.Spawned) departingJudge = judge;
+        else ReturnToWorld(judge);
+        judge = null;
+        walkedOff = false;
+    }
+
+    /// <summary>Drops the departing judge once they are no longer visiting: walked off, captured, killed or recruited.</summary>
+    private void ForgetDepartedJudge()
+    {
+        if (departingJudge == null || StillVisiting(departingJudge)) return;
+        ReturnToWorld(departingJudge);
+        departingJudge = null;
+    }
+
+    private static bool StillVisiting(Pawn pawn) => pawn.Spawned && !pawn.Dead && pawn.GetLord()?.LordJob is LordJob_VisitColony;
+
+    /// <summary>
+    /// A master judge was taken out of the world pawn pool to visit. One who is alive and off the map but not back in the pool (walking
+    /// off or being kidnapped already puts them there) is passed back, so the roster keeps them.
+    /// </summary>
+    private static void ReturnToWorld(Pawn pawn)
+    {
+        if (pawn == null || pawn.Dead || pawn.Destroyed || pawn.Discarded || pawn.SpawnedOrAnyParentSpawned || Find.WorldPawns.Contains(pawn)) return;
+        Find.WorldPawns.PassToWorld(pawn);
+    }
+
+    /// <summary>The candidate, read from the goals part.</summary>
+    public Pawn Candidate => RitualCandidate;
+
+    /// <summary>
+    /// A successor took over before the stage was done: their own goals must bring the judge. A visit in progress ends without a
+    /// cooldown; a cooldown from an earlier failed visit keeps running.
+    /// </summary>
+    public void SetCandidate(Pawn pawn)
+    {
+        if (state != JudgeVisitState.Visiting && state != JudgeVisitState.Waiting) return;
+        EndVisit();
+        state = JudgeVisitState.Idle;
+    }
+
+    public override void Cleanup()
+    {
+        base.Cleanup();
+        EndVisit();
+        ForgetDepartedJudge();
     }
 
     public override void ReplacePawnReferences(Pawn replace, Pawn with)
     {
         if (judge == replace) judge = with;
+        if (departingJudge == replace) departingJudge = with;
     }
 
     public override void ExposeData()
@@ -191,6 +286,22 @@ public class QuestPart_JudgeVisit : QuestPart
         Scribe_Values.Look(ref ritualBlockedUntilTick, "ritualBlockedUntilTick");
         Scribe_Values.Look(ref kind, "kind");
         Scribe_References.Look(ref judge, "judge");
+        Scribe_References.Look(ref departingJudge, "departingJudge");
+        Scribe_Values.Look(ref walkedOff, "walkedOff");
+    }
+}
+
+/// <summary>
+/// Tells a visit stage its judge is leaving on foot: spawned, standing, not held and still under the visit lord. A judge carried
+/// off is removed from the carrier first and so is not spawned here, and a kidnapped judge never gets here.
+/// </summary>
+[HarmonyLib.HarmonyPatch(typeof(Pawn), nameof(Pawn.ExitMap))]
+public static class Patch_Pawn_ExitMap_JudgeWalksOff
+{
+    public static void Prefix(Pawn __instance)
+    {
+        if (!__instance.Spawned || __instance.Downed || __instance.IsPrisoner || __instance.GetLord()?.LordJob is not LordJob_VisitColony) return;
+        foreach (var visit in QuestParts.Ongoing<QuestPart_JudgeVisit>()) visit.Notify_JudgeWalkingOff(__instance);
     }
 }
 
