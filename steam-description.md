@@ -48,6 +48,8 @@ Once the colony knows a speciality, any master in your colony crafts with it.
 
 Select a weapon or piece of apparel and press Reforge to have a colony master rework it at a smithy, machining table or tailoring bench. Reforging adds the trait of a speciality your colony knows to a free slot, or replaces one you choose. It costs materials, work and one seal of that faction.
 
+[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/reforge-window.png[/img]
+
 Seals come from a friendly faction's traders, its quest rewards, gifts from allies, and from hostile masters, raid leaders and attacked settlements. A faction that is always hostile can only be reached through the last of these.
 
 [h2]Requirements and compatibility[/h2]
