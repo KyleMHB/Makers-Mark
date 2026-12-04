@@ -41,6 +41,16 @@ public sealed class Tradition : IExposable
     /// </summary>
     public bool reduced;
 
+    /// <summary>
+    /// The def name of the lost tradition this is, or null for a faction's or the colony's tradition. Kept as text, like the trait,
+    /// so a save outlives the def. It is part of a tradition's identity (<see cref="SameAs"/>); every tradition in a save from
+    /// before lost traditions reads it as null, so its tags, known traditions and reforge orders match as they did.
+    /// </summary>
+    public string lostDefName;
+
+    /// <summary>The <see cref="factionLoadId"/> of a lost tradition, which belongs to no faction: no faction has this load ID.</summary>
+    public const int NoFaction = -1;
+
     public Tradition() { }
 
     public Tradition(Faction faction, GearCategory category, CraftBonusDef bonus, int percent)
@@ -58,6 +68,7 @@ public sealed class Tradition : IExposable
     {
         factionLoadId = factionLoadId, factionName = factionName, category = category,
         bonusDefName = bonusDefName, percent = percent, techLevel = techLevel, version = version, reduced = reduced,
+        lostDefName = lostDefName,
     };
 
     /// <summary>
@@ -70,8 +81,24 @@ public sealed class Tradition : IExposable
         bonusDefName = bonus.defName, percent = percent, techLevel = TechLevel.Archotech, version = version,
     };
 
+    /// <summary>
+    /// A lost tradition with its trait size rolled: no faction, and no era rule, so it goes on gear of any tech level in its
+    /// category. Its name is kept as the owner's name, for display after the def is gone.
+    /// </summary>
+    public static Tradition ForLost(LostTraditionDef def, int percent) => new Tradition
+    {
+        factionLoadId = NoFaction, factionName = def.LabelCap, category = def.category,
+        bonusDefName = def.bonus.defName, percent = percent, techLevel = TechLevel.Archotech, lostDefName = def.defName,
+    };
+
     /// <summary>True for the colony's own tradition, which its masters work in without a seal.</summary>
-    public bool IsColony => Faction.OfPlayerSilentFail?.loadID == factionLoadId;
+    public bool IsColony => lostDefName == null && Faction.OfPlayerSilentFail?.loadID == factionLoadId;
+
+    /// <summary>True for a lost tradition, one no living faction practises.</summary>
+    public bool IsLost => lostDefName != null;
+
+    /// <summary>The lost tradition's def, or null for any other tradition or when the def is gone.</summary>
+    public LostTraditionDef Lost => lostDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(lostDefName);
 
     /// <summary>
     /// The name to show for the tradition's owner. The colony's own tradition has one version per founding, all under the
@@ -81,6 +108,7 @@ public sealed class Tradition : IExposable
     {
         get
         {
+            if (IsLost) return Lost?.LabelCap.Resolve() ?? factionName;
             if (!IsColony) return factionName;
             var current = ColonyTraditions.Current?.Speciality;
             return current != null && version < current.version ? "MakersMark_FormerSpeciality".Translate(factionName).Resolve() : factionName;
@@ -96,8 +124,12 @@ public sealed class Tradition : IExposable
     /// <summary>The faction the tradition belongs to, or null when it no longer exists.</summary>
     public Faction Faction => Find.FactionManager?.AllFactionsListForReading.Find(f => f.loadID == factionLoadId);
 
-    /// <summary>True when the tradition is the same faction's craft in the same category and version. The trait is not compared.</summary>
-    public bool SameAs(Tradition other) => other != null && other.factionLoadId == factionLoadId && other.category == category && other.version == version;
+    /// <summary>
+    /// True when the tradition is the same faction's craft in the same category and version, or the same lost tradition. The trait
+    /// is not compared.
+    /// </summary>
+    public bool SameAs(Tradition other) => other != null && other.factionLoadId == factionLoadId && other.category == category && other.version == version
+        && other.lostDefName == lostDefName;
 
     /// <summary>
     /// True when a tag from this tradition may go on the item: it takes tags, is in the tradition's category and sits at or
@@ -132,5 +164,7 @@ public sealed class Tradition : IExposable
         // Defaults to 0, so faction traditions save as before and older saves load as version 0.
         Scribe_Values.Look(ref version, "makersMarkVersion", 0);
         Scribe_Values.Look(ref reduced, "makersMarkReduced", false);
+        // Null for every faction and colony tradition, so they save as before and older saves load as not lost.
+        Scribe_Values.Look(ref lostDefName, "makersMarkLostTradition", null);
     }
 }

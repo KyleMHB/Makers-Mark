@@ -340,7 +340,8 @@ public static class Reforging
         {
             var report = Check(item, pick.tradition, pick.slot);
             if (!report.Accepted) return report;
-            if (picks.Count(p => p.tradition.factionLoadId == pick.tradition.factionLoadId && p.tradition.version == pick.tradition.version) > 1)
+            // One item, so one category: the same tradition is the same faction and version, or the same lost tradition.
+            if (picks.Count(p => p.tradition.SameAs(pick.tradition)) > 1)
                 return "MakersMark_ReforgeHasTag".Translate();
         }
         if (!HasMaster()) return "MakersMark_ReforgeNoMaster".Translate();

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Lost traditions: named crafts from before the collapse. Each has a fixed category and trait (a CraftBonusDef rolled in
+       that category) and its lore as the description; only the trait's size is rolled, once per world, between minPercent and
+       maxPercent. A world draws two to four of them. 1.7 only, so the 1.6 build never meets the def type. -->
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_IroncladProtocol</defName>
+    <label>Ironclad Protocol</label>
+    <description>A standard for hardened body armour, written for the last orbital garrisons. Its plates were laid in angled layers that turned a blade or a slug aside. The garrisons fell, and the standard with them.</description>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_LastFoundryEdge</defName>
+    <label>Edge of the Last Foundry</label>
+    <description>The blade-folding method of a foundry that kept working through the collapse, long after the cities around it went dark. Its smiths drew the edge thin and hard. The foundry is gone, and only pieces of the method are left.</description>
+    <category>Blade</category>
+    <bonus>MakersMark_Blade_Damage</bonus>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+</Defs>

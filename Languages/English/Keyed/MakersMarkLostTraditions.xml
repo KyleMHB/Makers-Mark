@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The colony recovered a lost tradition. {0} its name, {1} gear category, {2} the trait such as +22% sharp armour. -->
+  <MakersMark_LostTraditionLearned>The colony has recovered the lost tradition {0} ({1}): {2}.</MakersMark_LostTraditionLearned>
+</LanguageData>
