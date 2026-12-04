@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The proving ritual, an alternative to the judge's visit with Makers and Takers' Self-made Loved. -->
+  <!-- {0} candidate. Shown under the visit stage in the quest. -->
+  <MakersMark_QuestRitualOpen>With Self-made: loved, {0} can hold the proving ritual instead of waiting for the judge. A good ritual is likely to settle the stage; a failed one costs the same wait as a failed visit.</MakersMark_QuestRitualOpen>
+  <MakersMark_RitualNeedsLoved>Needs the colony's primary ideoligion to hold Self-made: loved.</MakersMark_RitualNeedsLoved>
+  <MakersMark_RitualNoStage>No quest is waiting for a judge's verdict. The candidate must first meet the quest's goals.</MakersMark_RitualNoStage>
+  <!-- {0} colonist. -->
+  <MakersMark_RitualNotCandidate>{0} is not the candidate of a quest waiting for a verdict.</MakersMark_RitualNotCandidate>
+  <MakersMark_RitualBeginsLabel>Proving ritual</MakersMark_RitualBeginsLabel>
+  <MakersMark_RitualBeginsText>{CANDIDATE_labelShort} crafts before the colony. If the colony finds the work worthy, it counts as the judge's visit.</MakersMark_RitualBeginsText>
+  <!-- {0} candidate; {1} the wait after a failure. -->
+  <MakersMark_RitualVerdictSuccess>{0}'s work was found worthy. The stage is done, as if a judge had left satisfied.</MakersMark_RitualVerdictSuccess>
+  <MakersMark_RitualVerdictFailure>{0}'s work was not found worthy. The stage reopens in {1}, and the quest's goals are kept.</MakersMark_RitualVerdictFailure>
+  <!-- {0} candidate. -->
+  <MakersMark_RitualSatisfied>The colony found {0}'s work worthy.</MakersMark_RitualSatisfied>
+  <!-- {0} the wait after a failure. -->
+  <MakersMark_RitualFailed>The proving ritual failed. The stage reopens in {0}. The quest's goals are kept.</MakersMark_RitualFailed>
+</LanguageData>

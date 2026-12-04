@@ -49,6 +49,8 @@ public class QuestPart_JudgeVisit : QuestPart
     public GearCategory category;
     public JudgeVisitState state;
     public int retryAtTick, visitStartTick;
+    /// <summary>A failed proving ritual shuts the ritual until this tick, the same cooldown as a failed visit.</summary>
+    public int ritualBlockedUntilTick;
     public Pawn judge;
     public JudgeKind kind;
 
@@ -61,19 +63,33 @@ public class QuestPart_JudgeVisit : QuestPart
         }
     }
 
+    /// <summary>The stage's candidate, read from the quest's goals part so a successor is followed automatically.</summary>
+    public Pawn RitualCandidate => quest?.PartsListForReading.OfType<QuestPart_CraftingGoals>().FirstOrDefault()?.candidate;
+
+    /// <summary>True while a proving ritual could take the place of the visit: the goals are met, the stage is open and no failed ritual is cooling down.</summary>
+    public bool RitualOpen => quest != null && quest.State == QuestState.Ongoing && (state == JudgeVisitState.Visiting || state == JudgeVisitState.Waiting)
+        && Find.TickManager.TicksGame >= ritualBlockedUntilTick && RitualCandidate != null;
+
     public override string DescriptionPart
     {
         get
         {
-            switch (state)
-            {
-                case JudgeVisitState.Visiting:
-                    return "MakersMark_QuestJudgeVisiting".Translate(judge?.LabelShort ?? "?", category.Label()).Resolve();
-                case JudgeVisitState.Waiting:
-                    return "MakersMark_QuestJudgeWaiting".Translate(Mathf.Max(0, retryAtTick - Find.TickManager.TicksGame).ToStringTicksToPeriod()).Resolve();
-                default:
-                    return null;
-            }
+            string ritual = RitualOpen && ProvingRitual.ColonyHoldsLoved() ? "MakersMark_QuestRitualOpen".Translate(RitualCandidate.LabelShort).Resolve() : null;
+            string visit = VisitDescription();
+            return visit == null ? ritual : ritual == null ? visit : visit + "\n" + ritual;
+        }
+    }
+
+    private string VisitDescription()
+    {
+        switch (state)
+        {
+            case JudgeVisitState.Visiting:
+                return "MakersMark_QuestJudgeVisiting".Translate(judge?.LabelShort ?? "?", category.Label()).Resolve();
+            case JudgeVisitState.Waiting:
+                return "MakersMark_QuestJudgeWaiting".Translate(Mathf.Max(0, retryAtTick - Find.TickManager.TicksGame).ToStringTicksToPeriod()).Resolve();
+            default:
+                return null;
         }
     }
 
@@ -123,6 +139,26 @@ public class QuestPart_JudgeVisit : QuestPart
         else Fail();
     }
 
+    /// <summary>
+    /// The proving ritual's verdict, standing in for the judge's. Success completes the stage as a satisfied judge would; failure costs
+    /// the same <see cref="RetryTicks"/> as a failed visit, after which a judge comes. A judge still on the map is left to go home.
+    /// </summary>
+    public void ResolveRitual(bool success)
+    {
+        if (state == JudgeVisitState.Done) return;
+        if (success)
+        {
+            state = JudgeVisitState.Done;
+            Messages.Message("MakersMark_RitualSatisfied".Translate(RitualCandidate?.LabelShort ?? "?"), MessageTypeDefOf.PositiveEvent, historical: false);
+            if (!outSignal.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignal));
+            return;
+        }
+        Messages.Message("MakersMark_RitualFailed".Translate(RetryTicks.ToStringTicksToDays()), MessageTypeDefOf.NegativeEvent, historical: false);
+        Wait(RetryTicks);
+        ritualBlockedUntilTick = retryAtTick;
+        if (!outSignalFailed.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignalFailed));
+    }
+
     private void Succeed()
     {
         state = JudgeVisitState.Done;
@@ -152,6 +188,7 @@ public class QuestPart_JudgeVisit : QuestPart
         Scribe_Values.Look(ref state, "state");
         Scribe_Values.Look(ref retryAtTick, "retryAtTick");
         Scribe_Values.Look(ref visitStartTick, "visitStartTick");
+        Scribe_Values.Look(ref ritualBlockedUntilTick, "ritualBlockedUntilTick");
         Scribe_Values.Look(ref kind, "kind");
         Scribe_References.Look(ref judge, "judge");
     }

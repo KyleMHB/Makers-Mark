@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The proving ritual. This folder loads only when Makers and Takers is active (LoadFolders.xml), so the defs can sit beside
+       its Self-made precept without it being a dependency. The ritual's behaviour is in Source/ProvingRitual.cs. It is added to
+       the colony's primary ideoligion only once that holds Self-made Loved (ProvingRitualInstaller), so it has no selection
+       weight and is never rolled for other ideoligions. -->
+
+  <RitualOutcomeEffectDef>
+    <defName>MakersMark_ProvingOutcome</defName>
+    <description>The candidate presents their work to the colony. The better the ritual, the more likely it counts as the judge's visit: about 30% at the lowest quality, 60% at 40% quality and 80% at the highest.</description>
+    <workerClass>MakersMark.RitualOutcomeEffectWorker_Proving</workerClass>
+    <allowAttachableOutcome>false</allowAttachableOutcome>
+    <givesDevelopmentPoints>false</givesDevelopmentPoints>
+    <startingQuality>0.2</startingQuality>
+    <minQuality>0.1</minQuality>
+    <maxQuality>1</maxQuality>
+    <comps>
+      <li Class="RitualOutcomeComp_RitualTargetDefs">
+        <allowAltars>true</allowAltars>
+        <label>started at altar</label>
+        <qualityOffset>0.15</qualityOffset>
+        <expectedThingLabelTip>an altar</expectedThingLabelTip>
+      </li>
+      <li Class="RitualOutcomeComp_ParticipantCount">
+        <label>participant count</label>
+        <curve>
+          <points>
+            <li>(1,  0.0)</li>
+            <li>(5,  0.25)</li>
+            <li>(10, 0.5)</li>
+          </points>
+        </curve>
+      </li>
+    </comps>
+    <!-- Quality q weighs success as 0.8 * q and failure as 0.2, so the chance of success is 4q / (4q + 1). -->
+    <outcomeChances>
+      <li>
+        <label>Failure</label>
+        <chance>0.2</chance>
+        <description>The {0} did not convince the colony. The work was not found worthy yet.</description>
+        <positivityIndex>-1</positivityIndex>
+      </li>
+      <li>
+        <label>Success</label>
+        <chance>0.8</chance>
+        <description>The {0} was a success. The colony saw the work and agreed it deserves the name.</description>
+        <positivityIndex>1</positivityIndex>
+      </li>
+    </outcomeChances>
+  </RitualOutcomeEffectDef>
+
+  <RitualBehaviorDef>
+    <defName>MakersMark_ProvingBehavior</defName>
+    <workerClass>MakersMark.RitualBehaviorWorker_Proving</workerClass>
+    <durationTicks>5000</durationTicks>
+    <letterTitle>{RITUAL_labelCap}</letterTitle>
+    <letterText>{CANDIDATE_labelShort} is presenting their work to the colony.</letterText>
+    <roles>
+      <li Class="MakersMark.RitualRole_Candidate">
+        <label>candidate</label>
+        <id>candidate</id>
+        <required>True</required>
+        <maxCount>1</maxCount>
+        <countsAsParticipant>False</countsAsParticipant>
+        <allowChild>false</allowChild>
+        <mustBeAbleToReachTarget>True</mustBeAbleToReachTarget>
+      </li>
+    </roles>
+    <stages>
+      <li>
+        <defaultDuty>Spectate</defaultDuty>
+        <allowedSpectateSidesOverride>Vertical</allowedSpectateSidesOverride>
+        <spectateDistanceOverride>1</spectateDistanceOverride>
+        <spectatorsRequired>true</spectatorsRequired>
+        <endTriggers>
+          <li Class="StageEndTrigger_DurationPercentage">
+            <percentage>1</percentage>
+          </li>
+        </endTriggers>
+        <roleBehaviors>
+          <li>
+            <roleId>candidate</roleId>
+            <dutyDef>SpeakOnCell_Leader</dutyDef>
+            <speakerInteraction>Speech_Leader</speakerInteraction>
+            <customPositions>
+              <li Class="RitualPosition_BesideThing" />
+            </customPositions>
+          </li>
+        </roleBehaviors>
+        <visualEffectDef>Speech</visualEffectDef>
+      </li>
+    </stages>
+  </RitualBehaviorDef>
+
+  <RitualPatternDef>
+    <defName>MakersMark_ProvingPattern</defName>
+    <ritualBehavior>MakersMark_ProvingBehavior</ritualBehavior>
+    <ritualOutcomeEffect>MakersMark_ProvingOutcome</ritualOutcomeEffect>
+    <ritualObligationTargetFilter>AnyIdeoBuildingOrRitualSpot</ritualObligationTargetFilter>
+    <ritualTargetFilter>IdeoBuildingOrRitualSpot</ritualTargetFilter>
+    <alwaysStartAnytime>true</alwaysStartAnytime>
+    <ritualOnlyForIdeoMembers>false</ritualOnlyForIdeoMembers>
+    <canMergeGizmosFromDifferentIdeos>false</canMergeGizmosFromDifferentIdeos>
+    <playsIdeoMusic>false</playsIdeoMusic>
+    <shortDescOverride>proving ritual</shortDescOverride>
+  </RitualPatternDef>
+
+  <PreceptDef>
+    <defName>MakersMarkProvingRitual</defName>
+    <issue>Ritual</issue>
+    <preceptClass>Precept_Ritual</preceptClass>
+    <label>proving ritual</label>
+    <description>While a quest waits for the judge's visit, the candidate crafts before the colony and the colony judges the work. A good ritual is likely to count as the judge's visit. A failed ritual costs the same wait as a failed visit.</description>
+    <iconPath>UI/Icons/Rituals/RitualFestival</iconPath>
+    <ritualPatternBase>MakersMark_ProvingPattern</ritualPatternBase>
+    <impact>Low</impact>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateAsSpecialPrecept>false</canGenerateAsSpecialPrecept>
+    <visibleOnAddFloatMenu>false</visibleOnAddFloatMenu>
+    <countsTowardsPreceptLimit>false</countsTowardsPreceptLimit>
+    <allowDuplicates>false</allowDuplicates>
+    <ignoreNameUniqueness>true</ignoreNameUniqueness>
+  </PreceptDef>
+</Defs>

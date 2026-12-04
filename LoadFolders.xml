@@ -7,5 +7,6 @@
   <v1.7>
     <li>/</li>
     <li>1.7</li>
+    <li IfModActive="kylemhb.makersandtakers">1.7/MakersAndTakers</li>
   </v1.7>
 </loadFolders>
