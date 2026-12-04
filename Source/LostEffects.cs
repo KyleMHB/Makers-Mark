@@ -178,6 +178,9 @@ public static class LostEffectComps
         var mass = StatDefOf.Mass;
         mass.parts ??= new List<StatPart>();
         if (!mass.parts.Any(p => p is StatPart_LostMass)) mass.parts.Add(new StatPart_LostMass { parentStat = mass });
+        var deterioration = StatDefOf.DeteriorationRate;
+        deterioration.parts ??= new List<StatPart>();
+        if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
         foreach (var def in DefDatabase<ThingDef>.AllDefsListForReading)
         {
             if (!typeof(ThingWithComps).IsAssignableFrom(def.thingClass) || !GearClassifier.TakesTags(def)) continue;
@@ -202,6 +205,22 @@ public class StatPart_LostMass : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.Has(req.Thing, LostEffect.LessMass)
             ? "MakersMark_LostEffect_MassPart".Translate(LostEffects.MassFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Slower wear also slows deterioration: gear lying outside rots and weathers at <see cref="LostEffects.WearFactor"/> of the
+/// usual rate. Added to the DeteriorationRate stat at startup by <see cref="LostEffectComps"/>.
+/// </summary>
+public class StatPart_LostDeterioration : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.Has(req.Thing, LostEffect.SlowerWear)) val *= LostEffects.WearFactor;
+    }
+
+    public override string ExplanationPart(StatRequest req) =>
+        req.HasThing && LostEffects.Has(req.Thing, LostEffect.SlowerWear)
+            ? "MakersMark_LostEffect_DeteriorationPart".Translate(LostEffects.WearFactor.ToString("0.###")).Resolve() : null;
 }
 
 /// <summary>Slower wear: the item takes less damage to its hit points, whether a weapon or apparel.</summary>

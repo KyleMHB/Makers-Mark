@@ -6,8 +6,8 @@
 
   <MakersMark_LostEffect_SlowerWear_Label>Slower wear</MakersMark_LostEffect_SlowerWear_Label>
   <!-- {0} is the whole percent, such as 30. -->
-  <MakersMark_LostEffect_SlowerWear_Value>-{0}% damage taken</MakersMark_LostEffect_SlowerWear_Value>
-  <MakersMark_LostEffect_SlowerWear_Desc>This item loses hit points more slowly when it is hit, worn or wielded. A lost tradition's craft.</MakersMark_LostEffect_SlowerWear_Desc>
+  <MakersMark_LostEffect_SlowerWear_Value>-{0}% damage taken and deterioration</MakersMark_LostEffect_SlowerWear_Value>
+  <MakersMark_LostEffect_SlowerWear_Desc>This item loses hit points more slowly when it is hit, and rots or weathers more slowly when it lies outside. A lost tradition's craft.</MakersMark_LostEffect_SlowerWear_Desc>
 
   <MakersMark_LostEffect_SelfRepair_Label>Self-repair</MakersMark_LostEffect_SelfRepair_Label>
   <!-- {0} is the whole percent of the item's hit points mended each hour, such as 1. -->
@@ -24,4 +24,6 @@
 
   <!-- A line in the Mass stat's breakdown: {0} is the factor, such as 0.8. -->
   <MakersMark_LostEffect_MassPart>Lost tradition: x{0}</MakersMark_LostEffect_MassPart>
+  <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->
+  <MakersMark_LostEffect_DeteriorationPart>Lost tradition: x{0}</MakersMark_LostEffect_DeteriorationPart>
 </LanguageData>
