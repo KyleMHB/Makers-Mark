@@ -121,6 +121,22 @@ public sealed class Tradition : IExposable
     /// <summary>True when reforging with the tradition spends one ancient relic part in place of a seal: a lost tradition.</summary>
     public bool NeedsRelicPart => IsLost;
 
+    /// <summary>True when a reforge with the tradition spends a seal or a relic part; the colony's own spends neither.</summary>
+    public bool NeedsSupply => NeedsSeal || NeedsRelicPart;
+
+    /// <summary>What one reforge with the tradition spends one of: a lost tradition's relic part, a faction's seal, or null for the colony's own.</summary>
+    public ThingDef SupplyDef => NeedsRelicPart ? MakersMarkRelicDefOf.MakersMark_RelicPart : NeedsSeal ? MakersMarkSealDefOf.MakersMark_Seal : null;
+
+    /// <summary>True when the thing is the supply this tradition spends: a relic part, or a seal of its faction.</summary>
+    public bool IsSupply(Thing thing) => NeedsRelicPart ? RelicParts.IsRelicPart(thing) : NeedsSeal && FactionSeals.IsSealOf(thing, factionLoadId);
+
+    /// <summary>How many of the supply lie in the colony's reach on the map, not forbidden; 0 for a tradition that needs none.</summary>
+    public int SupplyCount(Map map) => NeedsRelicPart ? RelicParts.Count(map) : NeedsSeal ? FactionSeals.Count(map, factionLoadId) : 0;
+
+    /// <summary>True when both traditions spend the same supply: relic parts, or seals of one faction.</summary>
+    public bool SharesSupplyWith(Tradition other) =>
+        other != null && NeedsSupply && other.NeedsSupply && NeedsRelicPart == other.NeedsRelicPart && (NeedsRelicPart || factionLoadId == other.factionLoadId);
+
     /// <summary>The trait's def, or null when the def is gone (the mod that added it was removed).</summary>
     public CraftBonusDef Bonus => DefDatabase<CraftBonusDef>.GetNamedSilentFail(bonusDefName);
 

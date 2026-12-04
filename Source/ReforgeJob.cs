@@ -7,8 +7,8 @@ using Verse.AI;
 namespace MakersMark;
 
 /// <summary>
-/// Hands a colony master the gear marked for reforging, when a seal of the faction, the materials and a ready bench are all in
-/// reach. Only masters get the job.
+/// Hands a colony master the gear marked for reforging, when a seal of the faction (or a relic part), the materials and a ready
+/// bench are all in reach. Only masters get the job.
 /// </summary>
 public class WorkGiver_Reforge : WorkGiver_Scanner
 {
@@ -27,21 +27,19 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         if (order == null) return null;
         var map = pawn.Map;
 
-        // One pick per job: the first that can go on now and has a seal in reach, or needs none (the colony's own tradition).
-        // A pick still waiting for its seal does not hold up the rest.
-        Thing seal = null;
+        // One pick per job: the first that can go on now and has its supply in reach, or needs none (the colony's own tradition).
+        // A pick still waiting for its seal or relic part does not hold up the rest. The supply rides in the first queue slot.
+        Thing supply = null;
         bool found = false;
         foreach (var pick in order.picks)
         {
             if (!Reforging.Check(t, pick.tradition, pick.slot).Accepted) continue;
-            if (!pick.tradition.NeedsSeal && !pick.tradition.NeedsRelicPart) { found = true; break; }
-            // A lost tradition takes a relic part where a faction's takes its seal; the part rides in the same queue slot.
-            bool relic = pick.tradition.NeedsRelicPart;
-            var supplyDef = relic ? MakersMarkRelicDefOf.MakersMark_RelicPart : MakersMarkSealDefOf.MakersMark_Seal;
+            if (!pick.tradition.NeedsSupply) { found = true; break; }
+            var supplyDef = pick.tradition.SupplyDef;
             if (supplyDef == null) continue;
-            seal = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(supplyDef), PathEndMode.Touch,
-                TraverseParms.For(pawn), 9999f, s => (relic || FactionSeals.IsSealOf(s, pick.tradition.factionLoadId)) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
-            if (seal != null) { found = true; break; }
+            supply = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(supplyDef), PathEndMode.Touch,
+                TraverseParms.For(pawn), 9999f, s => pick.tradition.IsSupply(s) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
+            if (supply != null) { found = true; break; }
         }
         if (!found) return null;
 
@@ -64,9 +62,9 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         var job = JobMaker.MakeJob(MakersMarkSealDefOf.MakersMark_Reforge_Job, t, null, bench);
         job.targetQueueB = new List<LocalTargetInfo>();
         job.countQueue = new List<int>();
-        if (seal != null)
+        if (supply != null)
         {
-            job.targetQueueB.Add(seal);
+            job.targetQueueB.Add(supply);
             job.countQueue.Add(1);
         }
         int left = cost.count;
