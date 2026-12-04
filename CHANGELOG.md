@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Fixed
+
+- Gear is reforged only at a bench or spot that can craft it, so a rifle needs a fabrication bench and no longer goes to a smithy. Loot-only gear can still be reforged at a smithy, machining table or tailoring bench. With no suitable bench, the Reforge window names the benches the gear needs.
+
 ## 0.2.0 - 2026-12-04
 
 ### Changed

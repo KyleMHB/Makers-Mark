@@ -51,7 +51,7 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         if (have < cost.count) return null;
 
         Thing bench = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForGroup(ThingRequestGroup.PotentialBillGiver), PathEndMode.InteractionCell,
-            TraverseParms.For(pawn), 9999f, b => Reforging.BenchReady(b) && !b.IsForbidden(pawn) && pawn.CanReserve(b));
+            TraverseParms.For(pawn), 9999f, b => Reforging.BenchReady(b, t) && !b.IsForbidden(pawn) && pawn.CanReserve(b));
         if (bench == null || !pawn.CanReach(t, PathEndMode.Touch, Danger.Deadly)) return null;
 
         var job = JobMaker.MakeJob(MakersMarkSealDefOf.MakersMark_Reforge_Job, t, null, bench);
@@ -110,7 +110,7 @@ public class JobDriver_Reforge : JobDriver
         yield return Toils_Goto.GotoThing(ItemIndex, PathEndMode.Touch).FailOnDespawnedNullOrForbidden(ItemIndex);
         yield return Toils_Haul.TakeToInventory(ItemIndex, () => 1);
 
-        yield return Toils_Goto.GotoThing(BenchIndex, PathEndMode.InteractionCell).FailOnDespawnedNullOrForbidden(BenchIndex).FailOn(() => !Reforging.BenchReady(Bench));
+        yield return Toils_Goto.GotoThing(BenchIndex, PathEndMode.InteractionCell).FailOnDespawnedNullOrForbidden(BenchIndex).FailOn(() => !Reforging.BenchReady(Bench, Item));
 
         var work = new Toil
         {
@@ -128,7 +128,7 @@ public class JobDriver_Reforge : JobDriver
             defaultCompleteMode = ToilCompleteMode.Never,
         };
         work.WithProgressBar(BenchIndex, () => workTotal <= 0f ? 1f : 1f - workLeft / workTotal);
-        work.FailOnDespawnedNullOrForbidden(BenchIndex).FailOn(() => !Reforging.BenchReady(Bench));
+        work.FailOnDespawnedNullOrForbidden(BenchIndex).FailOn(() => !Reforging.BenchReady(Bench, Item));
         work.activeSkill = () => SkillDefOf.Crafting;
         yield return work;
 

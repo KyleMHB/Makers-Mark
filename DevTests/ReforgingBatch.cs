@@ -148,7 +148,16 @@ public sealed class ReforgingBatch : Batch
             c.Step(tags.HasFreeSlot && offered.Count == 2 && offered.Select(o => o.Label).Distinct().Count() == 2, "gear with a free slot is offered both adding the new tag and overwriting the filled slot");
             var quality = item.TryGetComp<CompQuality>().Quality;
             GenSpawn.Spawn(item, Shop(shop, 4, 6), map);
-            Kit.Place(ctx, "HandTailoringBench", Shop(shop, 8, 6));
+            // Only a bench that crafts the gear will do: a rifle goes to the machining or fabrication table, never the smithy.
+            var benchDefs = Reforging.BenchesFor(item.def);
+            c.Observe("benches", string.Join(", ", benchDefs.Select(b => b.defName)));
+            var smithy = DefDatabase<ThingDef>.GetNamedSilentFail("FueledSmithy");
+            if (smithy != null && !smithy.AllRecipes.Any(r => r.products.Any(p => p.thingDef == item.def)))
+                c.Step(!Reforging.CanReforgeAt(smithy, item.def), "a smithy that cannot craft the gear cannot reforge it");
+            var benchDef = benchDefs.First();
+            var bench = Kit.Place(ctx, benchDef, Shop(shop, 8, 6), Rot4.North, benchDef.MadeFromStuff ? GenStuff.DefaultStuffFor(benchDef) : null);
+            if (bench.TryGetComp<CompPowerTrader>() != null) Kit.HoldPower(ctx, bench, true);
+            bench.TryGetComp<CompRefuelable>()?.Refuel(1000f);
             var cost = Reforging.Cost(item);
             c.Observe("cost", cost.count + " " + cost.thingDef.label + ", " + Reforging.WorkFor(item) + " work");
             var materials = ThingMaker.MakeThing(cost.thingDef);

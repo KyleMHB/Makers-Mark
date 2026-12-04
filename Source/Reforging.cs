@@ -149,10 +149,32 @@ public static class Reforging
     /// <summary>A bench that carries <see cref="ReforgeBenchExtension"/>: the vanilla smithies, machining table and tailoring benches, plus whatever other mods mark.</summary>
     public static bool IsBench(ThingDef def) => def != null && def.HasModExtension<ReforgeBenchExtension>();
 
-    /// <summary>True when the bench can be worked at now: built, powered and fuelled where it needs to be.</summary>
-    public static bool BenchReady(Thing bench)
+    private static readonly Dictionary<ThingDef, List<ThingDef>> benchesFor = new Dictionary<ThingDef, List<ThingDef>>();
+
+    /// <summary>
+    /// The benches and spots that can reforge this gear: those with a recipe that makes it, so a rifle goes to the fabrication
+    /// bench and not the smithy. Gear no recipe makes (loot only) falls back to the benches marked with <see cref="ReforgeBenchExtension"/>.
+    /// </summary>
+    public static List<ThingDef> BenchesFor(ThingDef item)
     {
-        if (bench == null || !bench.Spawned || !IsBench(bench.def)) return false;
+        if (item == null) return new List<ThingDef>();
+        if (benchesFor.TryGetValue(item, out var benches)) return benches;
+        benches = DefDatabase<RecipeDef>.AllDefsListForReading
+            .Where(r => r.products != null && r.products.Any(p => p.thingDef == item))
+            .SelectMany(r => r.AllRecipeUsers)
+            .Where(b => b.building != null)
+            .Distinct().ToList();
+        if (benches.Count == 0) benches = DefDatabase<ThingDef>.AllDefsListForReading.Where(IsBench).ToList();
+        benchesFor[item] = benches;
+        return benches;
+    }
+
+    public static bool CanReforgeAt(ThingDef bench, ThingDef item) => bench != null && BenchesFor(item).Contains(bench);
+
+    /// <summary>True when the bench can reforge this gear and can be worked at now: built, powered and fuelled where it needs to be.</summary>
+    public static bool BenchReady(Thing bench, Thing item)
+    {
+        if (bench == null || item == null || !bench.Spawned || !CanReforgeAt(bench.def, item.def)) return false;
         var power = bench.TryGetComp<CompPowerTrader>();
         if (power != null && !power.PowerOn) return false;
         var fuel = bench.TryGetComp<CompRefuelable>();
@@ -195,9 +217,9 @@ public static class Reforging
 
     public static bool HasMaster() => PawnsFinder.AllMaps_FreeColonists.Any(ColonyTraditions.IsColonyMaster);
 
-    /// <summary>True when the map has a bench a master could reforge at now.</summary>
-    public static bool HasReadyBench(Map map) =>
-        map != null && map.listerBuildings.allBuildingsColonist.Any(b => BenchReady(b) && !b.IsForbidden(Faction.OfPlayer));
+    /// <summary>True when the map has a bench a master could reforge this gear at now.</summary>
+    public static bool HasReadyBench(Map map, Thing item) =>
+        map != null && map.listerBuildings.allBuildingsColonist.Any(b => BenchReady(b, item) && !b.IsForbidden(Faction.OfPlayer));
 
     /// <summary>Everything a reforge needs to be possible now: <see cref="Check"/>, a master, a seal and enough materials on the item's map.</summary>
     public static AcceptanceReport CheckAll(Thing item, Tradition tradition, int slot, Map map)

@@ -711,7 +711,7 @@ public class Dialog_Reforge : Window
         var bench = Bench(map);
         Requirement(new Rect(rect.x, row1, w1 - Gap, 24f), null, "MakersMark_ReforgeStatusMaster".Translate(), Reforging.HasMaster());
         Requirement(new Rect(rect.x, row2, w1 - Gap, 24f), null,
-            bench != null ? bench.def.LabelCap.Resolve() : "MakersMark_ReforgeStatusBench".Translate().Resolve(), bench != null);
+            bench != null ? bench.def.LabelCap.Resolve() : BenchNeeded(), bench != null);
 
         // Full cost for every trait: each pick is its own job.
         var chosen = plan.Where(p => p != null).ToList();
@@ -797,8 +797,15 @@ public class Dialog_Reforge : Window
 
     private static string Percent(float share) => (share * 100f).ToString("0.#") + "%";
 
+    // With no ready bench, name the ones that can make this gear, such as "Fabrication bench".
+    private string BenchNeeded()
+    {
+        var benches = Reforging.BenchesFor(item.def);
+        return benches.Count == 0 ? "MakersMark_ReforgeStatusBench".Translate().Resolve() : string.Join(", ", benches.Select(b => b.LabelCap.Resolve()));
+    }
+
     private Thing Bench(Map map) =>
-        map?.listerBuildings.allBuildingsColonist.Where(b => Reforging.BenchReady(b) && !b.IsForbidden(Faction.OfPlayer))
+        map?.listerBuildings.allBuildingsColonist.Where(b => Reforging.BenchReady(b, item) && !b.IsForbidden(Faction.OfPlayer))
             .OrderBy(b => b.Position.DistanceToSquared(item.Position)).FirstOrDefault();
 
     // A small square in the colour of the faction's relation to the colony (hostile, neutral, ally) on the icon's corner: it says
