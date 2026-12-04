@@ -171,7 +171,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
-                ("MakersMark_Lost_IroncladProtocol", vest, "Slower wear", "-30% damage taken"),
+                ("MakersMark_Lost_IroncladProtocol", vest, "Slower wear", "-30% damage taken and deterioration"),
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Self-repair", "1% of hit points an hour"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_PortersFrame", vest, "Less mass", "-20% mass"),
