@@ -18,7 +18,7 @@ public sealed class LostChainBatch : Batch
     private const string Canary = P + "canary", Temple = P + "ancient-danger-loot-can-drop-a-first-fragment",
         Gate = P + "no-drop-for-a-started-chain-or-within-the-cooldown", Sealed = P + "a-fragment-is-found-when-the-colony-has-it",
         Found = P + "finding-it-sends-the-letter-and-starts-the-quest-with-the-site", Second = P + "the-second-fragment-is-in-the-site-and-its-pickup-signals",
-        Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
+        SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
         Reload = P + "reload-keeps-the-chain-and-the-cooldown";
 
     private readonly bool coreOnly;
@@ -40,6 +40,7 @@ public sealed class LostChainBatch : Batch
                 new PlannedCase(Gate, Levels.Mechanical, "while the cooldown runs, or every drawn tradition's chain has started, the option makes nothing; after it, only an unstarted tradition's"),
                 new PlannedCase(Sealed, Levels.Mechanical, "a fragment in a sealed casket, another faction's pack or no hands is not the colony's; in a colonist's pack or in the open on the home map it is"),
                 new PlannedCase(Found, Levels.PlayerWorkflow, "the colony getting a placed first fragment sends the letter naming the tradition, starts its quest and reveals a site on the world map"),
+                new PlannedCase(SiteMap, Levels.PlayerWorkflow, "the site's own map, once generated, has the second fragment lying on it, not yet the colony's"),
                 new PlannedCase(Second, Levels.PlayerWorkflow, "the site holds the second fragment of the same tradition, and a colonist taking it signals the quest and moves the chain on"),
             };
             if (coreOnly) plan.Add(new PlannedCase(NoIdeology, Levels.Mechanical, "with no Ideology there is no terminal def, the hook is applied and a hack drops nothing and logs nothing"));
@@ -78,7 +79,7 @@ public sealed class LostChainBatch : Batch
             c.Step(foundChain != null && foundChain.step >= ChainStep.Found, "the found chain is still found");
             var savedQuest = foundChain?.Quest;
             c.Step(savedQuest != null && savedQuest.State == QuestState.Ongoing && savedQuest.root == LostChainDefOf.MakersMark_LostChain, "its quest is still ongoing");
-            c.Step(LostSite(found) != null, "its site is still on the world map with the second fragment");
+            c.Step(Find.WorldObjects.Sites.Any(site => site.parts.Any(p => p.def.defName == "MakersMark_LostFragmentStash")), "its site is still on the world map");
             var placedChain = chains.Of(placed);
             c.Step(placedChain != null && placedChain.step == ChainStep.Placed && placedChain.firstFragment is LostFragment f && f.Number == 1, "the other chain is still placed, with its fragment");
             c.Observe("cooldown", chains.LastDropTick + " saved as " + ctx.Recall("lastDrop"));
@@ -183,7 +184,18 @@ public sealed class LostChainBatch : Batch
             if (!Kit.Require(ctx, Found, (fragment != null, "the option made a fragment"))) yield break;
             int letters = Find.LetterStack.LettersListForReading.Count;
             chains.Poll();
-            c.Step(chains.Of(foundDef).step == ChainStep.Placed && Find.LetterStack.LettersListForReading.Count == letters, "while nobody has it, a poll changes nothing");
+            c.Step(chains.Of(foundDef) == null, "a fragment that never reached the world frees its tradition to drop again");
+            chains.Clear();
+            fragment.Destroy();
+            fragment = Drop(option);
+            foundDef = fragment.TraditionDef;
+            var holding = (Building_Casket)ThingMaker.MakeThing(ThingDefOf.AncientCryptosleepCasket);
+            GenSpawn.Spawn(holding, near + new IntVec3(-4, 0, 0), map);
+            c.Step(holding.TryAcceptThing(fragment), "(setup) the fragment is sealed in a casket");
+            chains.Poll();
+            c.Step(chains.Of(foundDef)?.step == ChainStep.Placed && Find.LetterStack.LettersListForReading.Count == letters, "while it is sealed in a casket a poll changes nothing");
+            holding.GetDirectlyHeldThings().Remove(fragment);
+            holding.Destroy();
             GenSpawn.Spawn(fragment, near, map);
             chains.Poll();
             var chain = chains.Of(foundDef);
@@ -227,6 +239,21 @@ public sealed class LostChainBatch : Batch
             colonist.inventory.innerContainer.Remove(second);
             part.things.TryAdd(second);
             ctx.Remember("found", foundDef.defName);
+
+            // The site's own map: the stash gen step puts the second fragment on it, where the colony does not have it yet.
+            var c2 = ctx.Begin(SiteMap);
+            var siteMap = GetOrGenerateMapUtility.GetOrGenerateMap(site.Tile, new IntVec3(50, 1, 50), null);
+            var onSite = siteMap == null ? null : LostFragments.Of(foundDef).FirstOrDefault(f => f.Number == 2 && f.MapHeld == siteMap);
+            c2.Step(siteMap != null, "the site's map generated");
+            c2.Step(onSite != null && onSite.Spawned, "fragment 2 lies on it");
+            c2.Step(onSite != null && !LostChains.IsWithColony(onSite), "and is not the colony's until a colonist carries it off");
+            if (siteMap != null)
+            {
+                onSite?.DeSpawn();
+                onSite?.Destroy();
+                Current.Game.DeinitAndRemoveMap(siteMap, false);
+            }
+            c2.Conclude();
         }
 
         if (coreOnly)
