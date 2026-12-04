@@ -56,7 +56,7 @@ public sealed class ColonySpecialityBatch : Batch
             if (master == null) c.Note("the master is not on the loaded map");
             else
             {
-                var def = GearClassifier.DefsIn(colony.Speciality.category).First();
+                var def = GearClassifier.DefsIn(colony.Speciality.category).First(colony.Speciality.AppliesTo);
                 var made = Make(def);
                 MakerRecords.Stamp(made, Faction.OfPlayer, master, Faction.OfPlayer.Name, null, master.Name.ToStringFull);
                 c.Step(CompMakerTags.Of(made)?.Has(colony.Speciality) == true, "the master crafts with the colony speciality after the reload");
