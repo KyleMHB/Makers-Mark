@@ -27,7 +27,17 @@ public sealed class PerfBatch : Batch
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
         new PlannedCase(Raid, Levels.Mechanical, $"generating a raid of 60 pawns from a hostile specialist faction, with its gear tagged, a master redressed and a seal carried, adds under {PerfBudgetMs} ms"),
+        new PlannedCase(VisitorsLeave, Levels.Mechanical, $"{VisitorsAtScale} visitors walking off the map while a founding quest is running: Maker's Mark's patches on Pawn.ExitMap (the judge walking off and a freed master going home) add under {ExitBudgetMs} ms"),
     };
+
+    public const string VisitorsLeave = "perf.visitors-leave";
+
+    // The judge prefix runs for every pawn leaving a map, and does its quest lookup for each one in a visiting lord. 60 is a large
+    // visitor or trader group leaving at once; leaving is spread over many ticks in play, so this total is the worst it adds.
+    // Measured on the dev machine before this was set (2026-12-04, seed 1): all three patches on ExitMap add 0.012 ms a call,
+    // 0.72 ms for 60 visitors. The budget is 2 ms: about three times that, for timing noise, and still a fraction of one frame.
+    private const int VisitorsAtScale = 60;
+    private const double ExitBudgetMs = 2;
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
@@ -100,6 +110,57 @@ public sealed class PerfBatch : Batch
             data.specialty = specialty;
             MasterRoster.GroupChance = groupChance;
             if (props != null) { props.hostileMasterCarryChance = masterCarry; props.hostileLeaderCarryChance = leaderCarry; }
+        }
+
+        foreach (var wait in TimeVisitorsLeaving(ctx)) yield return wait;
+    }
+
+    // Times the Pawn.ExitMap prefix on its expensive branch: a visitor under LordJob_VisitColony leaving while a founding quest with
+    // a visit stage is ongoing, so the quest lookup runs for every call.
+    private static IEnumerable<Wait> TimeVisitorsLeaving(BatchContext ctx)
+    {
+        var map = ctx.Map;
+        var c = ctx.Begin(VisitorsLeave);
+        var guest = Find.FactionManager.AllFactionsListForReading
+            .FirstOrDefault(f => !f.IsPlayer && !f.Hidden && !f.defeated && f.def.humanlikeFaction && !f.def.permanentEnemy);
+        bool edgeFound = CellFinder.TryFindRandomEdgeCellWith(cell => cell.Standable(map) && map.reachability.CanReachColony(cell), map, CellFinder.EdgeRoadChance_Neutral, out var edge);
+        if (!Kit.Require(ctx, VisitorsLeave, (guest != null, "a faction that can be made neutral exists"), (edgeFound, "a map edge cell reaches the colony")))
+            yield break;
+
+        var relation = guest.RelationWith(Faction.OfPlayer).kind;
+        var candidate = Kit.Worker(ctx, map.Center, WorkTypeDefOf.Smithing, SkillDefOf.Crafting);
+        var quest = ColonyQuestOffer.Current.StartFounding(candidate, MasteryRules.Categories().First());
+        var visitor = PawnGenerator.GeneratePawn(new PawnGenerationRequest(guest.RandomPawnKind() ?? PawnKindDefOf.Villager, guest, forceGenerateNewPawn: true, canGeneratePawnRelations: false));
+        try
+        {
+            guest.SetRelation(new FactionRelation { other = Faction.OfPlayer, kind = FactionRelationKind.Neutral });
+            if (!Kit.Require(ctx, VisitorsLeave, (quest?.PartOf<QuestPart_JudgeVisit>() != null, "a founding quest with a visit stage is ongoing")))
+                yield break;
+
+            // The same visitor arrives, joins a visiting lord and walks off each call, so rounds don't build up pawns.
+            void OneLeaves()
+            {
+                if (Find.WorldPawns.Contains(visitor)) Find.WorldPawns.RemovePawn(visitor);
+                GenSpawn.Spawn(visitor, edge, map);
+                Verse.AI.Group.LordMaker.MakeNewLord(guest, new LordJob_VisitColony(guest, map.Center, 60000), map, new[] { visitor });
+                visitor.ExitMap(false, Rot4.North);
+            }
+
+            var original = AccessTools.Method(typeof(Pawn), nameof(Pawn.ExitMap));
+            var cost = PerfTiming.PatchCost(original, OneLeaves, calls: 200);
+            cost.Report(c, scale: VisitorsAtScale, situation: $"{VisitorsAtScale} visitors leaving while a founding quest runs");
+            // A lord left behind by each call would grow the map's lord list and slow later rounds.
+            c.Observe("lordsAfter", map.lordManager.lords.Count);
+            c.Expect("addedMsAtScale", $"< {ExitBudgetMs}");
+            c.Check(cost.AddedMsPerCall * VisitorsAtScale < ExitBudgetMs, $"the ExitMap patches add {cost.AddedMsPerCall * VisitorsAtScale:F3} ms to {VisitorsAtScale} visitors leaving, over the {ExitBudgetMs} ms budget");
+        }
+        finally
+        {
+            guest.SetRelation(new FactionRelation { other = Faction.OfPlayer, kind = relation });
+            if (visitor.Spawned) visitor.DeSpawn();
+            if (Find.WorldPawns.Contains(visitor)) Find.WorldPawns.RemovePawn(visitor);
+            Find.WorldPawns.PassToWorld(visitor, PawnDiscardDecideMode.Discard);
+            if (quest != null && quest.State == QuestState.Ongoing) quest.End(QuestEndOutcome.Unknown, sendLetter: false);
         }
     }
 }
