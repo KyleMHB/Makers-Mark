@@ -64,7 +64,7 @@ public static class ColonyChange
             return;
         }
         Find.WindowStack.Add(new Dialog_FoundingOffer(SuccessorRules.Candidates(SuccessorRule.ColonyMaster), MasteryRules.Categories(), (pawn, category) => Start(pawn, category),
-            "MakersMark_ChangeDialogTitle".Translate(), "MakersMark_ChangeNoCandidate".Translate()));
+            "MakersMark_ChangeDialogTitle", "MakersMark_ChangeNoCandidate".Translate()));
     }
 
     /// <summary>The button on the colony's speciality window. Disabled, with the reason as its tooltip, until the quest can start.</summary>
