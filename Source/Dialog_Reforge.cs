@@ -535,14 +535,24 @@ public class Dialog_Reforge : Window
         GUI.color = ready ? Color.white : Muted;
         Text.Anchor = TextAnchor.UpperLeft;
         var trait = new Rect(x, row.y + 3f, traitWidth, 22f);
-        Widgets.Label(trait, c.tradition.Describe());
+        string describe = c.tradition.Describe();
         if (c.share < 1f)
         {
-            GUI.color = Warn;
+            // The note goes after the trait in small type, and the trait gives way so neither runs into the seal column.
             string counts = "MakersMark_TagShare".Translate(Percent(c.share));
-            Widgets.Label(new Rect(trait.x + Text.CalcSize(c.tradition.Describe()).x + 6f, trait.y, traitWidth, 22f), counts);
+            Text.Font = GameFont.Tiny;
+            float countsWidth = Text.CalcSize(counts).x;
+            Text.Font = GameFont.Small;
+            string shownDescribe = describe.Truncate(traitWidth - countsWidth - 6f);
+            Widgets.Label(trait, shownDescribe);
+            float describeWidth = Text.CalcSize(shownDescribe).x;
+            GUI.color = Warn;
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(trait.x + describeWidth + 6f, trait.y + 3f, countsWidth + 2f, 20f), counts);
+            Text.Font = GameFont.Small;
             TooltipHandler.TipRegion(trait, "MakersMark_ReforgeRepeatTip".Translate(c.bonus.label));
         }
+        else Widgets.Label(trait, describe.Truncate(traitWidth));
         StrengthBar(new Rect(x, row.y + row.height - 8f, traitWidth - 20f, 4f), c.tradition, c.bonus, ready);
         x += traitWidth + 8f;
 
