@@ -7,18 +7,57 @@ using Verse;
 
 namespace MakersMark;
 
-/// <summary>A reforge a player has asked for: this item, this known tradition, this slot (-1 for a free slot).</summary>
+/// <summary>One trait of a reforge order: this known tradition, in this filled slot, or -1 for a free slot.</summary>
+public sealed class ReforgePick : IExposable
+{
+    public Tradition tradition;
+    public int slot = -1;
+
+    public ReforgePick() { }
+
+    public ReforgePick(Tradition tradition, int slot)
+    {
+        this.tradition = tradition;
+        this.slot = slot;
+    }
+
+    public bool SameAs(ReforgePick other) => other != null && other.slot == slot && tradition.SameAs(other.tradition);
+
+    public void ExposeData()
+    {
+        Scribe_Deep.Look(ref tradition, "makersMarkTradition");
+        Scribe_Values.Look(ref slot, "makersMarkSlot", -1);
+    }
+}
+
+/// <summary>
+/// A reforge a player has asked for: one item and the traits to put on it, replacements first. A master carries out one pick
+/// per job; the order stays until the last is done.
+/// </summary>
 public sealed class ReforgeOrder : IExposable
 {
     public Thing item;
-    public Tradition tradition;
-    public int slot = -1;
+    public List<ReforgePick> picks = new List<ReforgePick>();
 
     public void ExposeData()
     {
         Scribe_References.Look(ref item, "makersMarkItem");
-        Scribe_Deep.Look(ref tradition, "makersMarkTradition");
-        Scribe_Values.Look(ref slot, "makersMarkSlot", -1);
+        Scribe_Collections.Look(ref picks, "makersMarkPicks", LookMode.Deep);
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            // Saves from 0.1.0 hold one tradition and slot on the order itself: read them as its only pick.
+            Tradition legacy = null;
+            int legacySlot = -1;
+            Scribe_Deep.Look(ref legacy, "makersMarkTradition");
+            Scribe_Values.Look(ref legacySlot, "makersMarkSlot", -1);
+            picks ??= new List<ReforgePick>();
+            if (picks.Count == 0 && legacy != null) picks.Add(new ReforgePick(legacy, legacySlot));
+        }
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            picks ??= new List<ReforgePick>();
+            picks.RemoveAll(p => p?.tradition == null);
+        }
     }
 }
 
@@ -36,11 +75,23 @@ public sealed class ReforgeOrders : WorldComponent
     public ReforgeOrder OrderFor(Thing item) => orders.Find(o => o.item == item);
 
     /// <summary>Asks for the reforge, replacing any earlier order on the item, and marks the item for the masters.</summary>
-    public void Place(Thing item, Tradition tradition, int slot)
+    public void Place(Thing item, Tradition tradition, int slot) => Place(item, new List<ReforgePick> { new ReforgePick(tradition, slot) });
+
+    /// <summary>Asks for several traits at once, replacements first, replacing any earlier order on the item.</summary>
+    public void Place(Thing item, List<ReforgePick> picks)
     {
         Cancel(item);
-        orders.Add(new ReforgeOrder { item = item, tradition = tradition, slot = slot });
+        if (picks.NullOrEmpty()) return;
+        orders.Add(new ReforgeOrder { item = item, picks = picks.OrderBy(p => p.slot < 0).ToList() });
         Mark(item);
+    }
+
+    /// <summary>Takes a carried-out pick off the order, and the order itself once nothing is left.</summary>
+    public void Done(Thing item, ReforgePick pick)
+    {
+        var order = OrderFor(item);
+        order?.picks.Remove(pick);
+        if (order == null || order.picks.Count == 0) Cancel(item);
     }
 
     public void Cancel(Thing item)
@@ -71,7 +122,7 @@ public sealed class ReforgeOrders : WorldComponent
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             orders ??= new List<ReforgeOrder>();
-            orders.RemoveAll(o => o?.item == null || o.item.Destroyed || o.tradition == null);
+            orders.RemoveAll(o => o?.item == null || o.item.Destroyed || o.picks.NullOrEmpty());
         }
     }
 }
@@ -144,12 +195,22 @@ public static class Reforging
 
     public static bool HasMaster() => PawnsFinder.AllMaps_FreeColonists.Any(ColonyTraditions.IsColonyMaster);
 
+    /// <summary>True when the map has a bench a master could reforge at now.</summary>
+    public static bool HasReadyBench(Map map) =>
+        map != null && map.listerBuildings.allBuildingsColonist.Any(b => BenchReady(b) && !b.IsForbidden(Faction.OfPlayer));
+
     /// <summary>Everything a reforge needs to be possible now: <see cref="Check"/>, a master, a seal and enough materials on the item's map.</summary>
     public static AcceptanceReport CheckAll(Thing item, Tradition tradition, int slot, Map map)
     {
         var report = Check(item, tradition, slot);
         if (!report.Accepted) return report;
         if (!HasMaster()) return "MakersMark_ReforgeNoMaster".Translate();
+        return CheckSupplies(item, tradition, map);
+    }
+
+    /// <summary>The seal and the materials a reforge of this gear with this tradition needs, on the map.</summary>
+    public static AcceptanceReport CheckSupplies(Thing item, Tradition tradition, Map map)
+    {
         if (FactionSeals.Count(map, tradition.factionLoadId) < 1) return "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
         var cost = Cost(item);
         if (map != null && MaterialsOn(map, cost.thingDef) < cost.count)
@@ -165,13 +226,16 @@ public static class Reforging
     {
         var order = ReforgeOrders.Current?.OrderFor(item);
         var tags = CompMakerTags.Of(item);
-        if (order == null || tags == null || !Check(item, order.tradition, order.slot).Accepted) return false;
+        if (order == null || tags == null) return false;
         var cost = Cost(item);
         var pack = pawn.inventory.innerContainer;
-        var seal = pack.FirstOrDefault(t => FactionSeals.IsSealOf(t, order.tradition.factionLoadId));
-        if (seal == null || pack.Where(t => t.def == cost.thingDef).Sum(t => t.stackCount) < cost.count) return false;
+        // The job fetched one faction's seal: the pick it was for is the first that can go on now and whose seal is in the pack.
+        var pick = order.picks.FirstOrDefault(p => Check(item, p.tradition, p.slot).Accepted && pack.Any(t => FactionSeals.IsSealOf(t, p.tradition.factionLoadId)));
+        if (pick == null) return false;
+        var seal = pack.First(t => FactionSeals.IsSealOf(t, pick.tradition.factionLoadId));
+        if (pack.Where(t => t.def == cost.thingDef).Sum(t => t.stackCount) < cost.count) return false;
 
-        bool applied = order.slot < 0 ? tags.Add(order.tradition) : tags.Overwrite(order.slot, order.tradition);
+        bool applied = pick.slot < 0 ? tags.Add(pick.tradition) : tags.Overwrite(pick.slot, pick.tradition);
         if (!applied) return false;
         Spend(pack, seal, 1);
         int left = cost.count;
@@ -182,8 +246,8 @@ public static class Reforging
             Spend(pack, stack, take);
             left -= take;
         }
-        ReforgeOrders.Current.Cancel(item);
-        Messages.Message("MakersMark_ReforgeDone".Translate(item.LabelCap, order.tradition.factionName, order.tradition.category.Label(), order.tradition.Describe()),
+        ReforgeOrders.Current.Done(item, pick);
+        Messages.Message("MakersMark_ReforgeDone".Translate(item.LabelCap, pick.tradition.factionName, pick.tradition.category.Label(), pick.tradition.Describe()),
             item, MessageTypeDefOf.PositiveEvent, historical: false);
         return true;
     }
@@ -200,8 +264,17 @@ public static class Reforging
         var colony = ColonyTraditions.Current;
         var orders = ReforgeOrders.Current;
         if (colony == null || orders == null || !item.Spawned || CompMakerTags.Of(item) == null || item.Faction != Faction.OfPlayer && item.Faction != null) yield break;
-        if (orders.OrderFor(item) != null)
+        bool ordered = orders.OrderFor(item) != null;
+        if (!ordered && (!item.def.IsWeapon && !item.def.IsApparel || !colony.KnownFor(item.def).Any())) yield break;
+        // With an order the window opens on it, to change it or cancel it there; the quick Cancel stays beside it.
+        yield return new Command_Action
         {
+            defaultLabel = "MakersMark_ReforgeGizmo".Translate(),
+            defaultDesc = (ordered ? "MakersMark_ReforgeGizmoOrderedDesc" : "MakersMark_ReforgeGizmoDesc").Translate(),
+            icon = ReforgeIcon,
+            action = () => Find.WindowStack.Add(new Dialog_Reforge(item)),
+        };
+        if (ordered)
             yield return new Command_Action
             {
                 defaultLabel = "MakersMark_ReforgeCancel".Translate(),
@@ -209,23 +282,49 @@ public static class Reforging
                 icon = ReforgeIcon,
                 action = () => orders.Cancel(item),
             };
-            yield break;
-        }
-        if (!item.def.IsWeapon && !item.def.IsApparel) yield break;
-        if (!colony.KnownFor(item.def).Any()) yield break;
-        yield return new Command_Action
-        {
-            defaultLabel = "MakersMark_ReforgeGizmo".Translate(),
-            defaultDesc = "MakersMark_ReforgeGizmoDesc".Translate(),
-            icon = ReforgeIcon,
-            action = () => Find.WindowStack.Add(new FloatMenu(Options(item))),
-        };
     }
 
     private static UnityEngine.Texture2D reforgeIcon;
     private static UnityEngine.Texture2D ReforgeIcon => reforgeIcon ??= ContentFinder<UnityEngine.Texture2D>.Get("Designations/MakersMark_Reforge");
 
-    /// <summary>The Reforge menu: for each known tradition the gear can take, adding to a free slot (if any) and overwriting each filled slot.</summary>
+    /// <summary>Places the order and says so: what the Reforge window's button does.</summary>
+    public static void Order(Thing item, Tradition tradition, int slot) => Order(item, new List<ReforgePick> { new ReforgePick(tradition, slot) });
+
+    public static void Order(Thing item, List<ReforgePick> picks)
+    {
+        if (picks.NullOrEmpty()) return;
+        ReforgeOrders.Current.Place(item, picks);
+        var first = picks[0].tradition;
+        string text = picks.Count == 1
+            ? "MakersMark_ReforgeOrdered".Translate(item.LabelCap, first.factionName, first.category.Label())
+            : "MakersMark_ReforgeOrderedMany".Translate(item.LabelCap, picks.Count);
+        Messages.Message(text, item, MessageTypeDefOf.TaskCompletion, historical: false);
+    }
+
+    /// <summary>
+    /// Everything a whole order needs to be placed now: each pick fits its slot, no faction twice, a master, a seal of each
+    /// faction and the materials for every pick on the map.
+    /// </summary>
+    public static AcceptanceReport CheckOrder(Thing item, List<ReforgePick> picks, Map map)
+    {
+        if (picks.NullOrEmpty()) return false;
+        foreach (var pick in picks)
+        {
+            var report = Check(item, pick.tradition, pick.slot);
+            if (!report.Accepted) return report;
+            if (picks.Count(p => p.tradition.factionLoadId == pick.tradition.factionLoadId) > 1)
+                return "MakersMark_ReforgeHasTag".Translate();
+        }
+        if (!HasMaster()) return "MakersMark_ReforgeNoMaster".Translate();
+        foreach (var pick in picks)
+            if (FactionSeals.Count(map, pick.tradition.factionLoadId) < 1) return "MakersMark_ReforgeNoSeal".Translate(pick.tradition.factionName);
+        var cost = Cost(item);
+        if (map != null && MaterialsOn(map, cost.thingDef) < cost.count * picks.Count)
+            return "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, cost.count * picks.Count);
+        return AcceptanceReport.WasAccepted;
+    }
+
+    /// <summary>Every choice the Reforge window offers, flat: for each known tradition the gear can take, adding to a free slot (if any) and overwriting each filled slot. The developer tests read it.</summary>
     public static List<FloatMenuOption> Options(Thing item)
     {
         var options = new List<FloatMenuOption>();
@@ -250,11 +349,7 @@ public static class Reforging
     {
         var report = CheckAll(item, tradition, slot, item.Map);
         if (!report.Accepted) return new FloatMenuOption(label + " (" + report.Reason + ")", null);
-        return new FloatMenuOption(label, () =>
-        {
-            ReforgeOrders.Current.Place(item, tradition, slot);
-            Messages.Message("MakersMark_ReforgeOrdered".Translate(item.LabelCap, tradition.factionName, tradition.category.Label()), item, MessageTypeDefOf.TaskCompletion, historical: false);
-        });
+        return new FloatMenuOption(label, () => Order(item, tradition, slot));
     }
 }
 

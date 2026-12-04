@@ -8,14 +8,85 @@
 
   <!-- Reforging. {0} item label, {1} faction name, {2} gear category, {3} the trait such as +12% damage. -->
   <MakersMark_ReforgeGizmo>Reforge</MakersMark_ReforgeGizmo>
-  <MakersMark_ReforgeGizmoDesc>Have a colony master reforge this gear at a smithy, giving it the trait of a speciality the colony knows. It costs materials, work and one seal of that faction.</MakersMark_ReforgeGizmoDesc>
+  <!-- The window's button with several traits picked. {0} how many. -->
+  <MakersMark_ReforgeGizmoCount>Reforge ({0} traits)</MakersMark_ReforgeGizmoCount>
+  <MakersMark_ReforgeGizmoDesc>Choose specialities the colony knows for one or more trait slots, and a colony master will reforge this gear with those traits at a smithy, machining table or tailoring bench, one at a time. Each trait costs materials, work and one seal of its faction.</MakersMark_ReforgeGizmoDesc>
   <MakersMark_ReforgeCancel>Cancel reforge</MakersMark_ReforgeCancel>
   <MakersMark_ReforgeCancelDesc>Stop waiting for a master to reforge this gear.</MakersMark_ReforgeCancelDesc>
   <MakersMark_ReforgeNone>The colony knows no speciality that fits this gear.</MakersMark_ReforgeNone>
   <MakersMark_ReforgeAdd>Add {1} {2} trait ({3})</MakersMark_ReforgeAdd>
   <MakersMark_ReforgeReplace>Replace {4} with {1} {2} trait ({3})</MakersMark_ReforgeReplace>
   <MakersMark_ReforgeOrdered>{0} will be reforged with the {2} speciality of {1}.</MakersMark_ReforgeOrdered>
+  <!-- {1} how many traits. -->
+  <MakersMark_ReforgeOrderedMany>{0} will be reforged with {1} traits, one at a time.</MakersMark_ReforgeOrderedMany>
   <MakersMark_ReforgeDone>{0} reforged with the {2} speciality of {1}: {3}.</MakersMark_ReforgeDone>
+
+  <!-- The Reforge window. {0} item label. -->
+  <MakersMark_ReforgeTitle>Reforge {0}</MakersMark_ReforgeTitle>
+  <!-- {0} quality such as Masterwork, {1} how many trait slots that quality gives. -->
+  <MakersMark_ReforgeSubtitle>{0} · {1} trait slots</MakersMark_ReforgeSubtitle>
+  <!-- {0} slots filled, {1} slots the gear has. -->
+  <MakersMark_ReforgeSlots>Trait slots: {0} of {1} filled</MakersMark_ReforgeSlots>
+  <MakersMark_ReforgeSlotFree>Free slot</MakersMark_ReforgeSlotFree>
+  <MakersMark_ReforgeSlotEmpty>Choose a speciality</MakersMark_ReforgeSlotEmpty>
+  <MakersMark_ReforgeClearPick>Leave this slot as it is</MakersMark_ReforgeClearPick>
+  <MakersMark_ReforgeCurrentEffects>Current values</MakersMark_ReforgeCurrentEffects>
+  <MakersMark_ReforgeOnlyReady>Can reforge now</MakersMark_ReforgeOnlyReady>
+  <MakersMark_ReforgeSortStat>Sort: by stat</MakersMark_ReforgeSortStat>
+  <MakersMark_ReforgeSortStrength>Sort: by strength</MakersMark_ReforgeSortStrength>
+  <MakersMark_ReforgeNoneMatch>No speciality matches.</MakersMark_ReforgeNoneMatch>
+  <!-- A stat group's header. {0} the strongest trait in it, such as +14% range. -->
+  <MakersMark_ReforgeGroupBest>best {0}</MakersMark_ReforgeGroupBest>
+  <!-- {0} how many in the group can be reforged now, {1} how many are in it. -->
+  <MakersMark_ReforgeGroupReady>{0} of {1} available</MakersMark_ReforgeGroupReady>
+  <!-- Marks the strongest speciality that can be reforged now. -->
+  <MakersMark_ReforgeBest>best</MakersMark_ReforgeBest>
+  <!-- A row's state, kept short. {0} material. -->
+  <MakersMark_ReforgeShortReady>Available</MakersMark_ReforgeShortReady>
+  <MakersMark_ReforgeShortNoSeal>No seal</MakersMark_ReforgeShortNoSeal>
+  <MakersMark_ReforgeShortNoMaterials>Not enough {0}</MakersMark_ReforgeShortNoMaterials>
+  <MakersMark_ReforgeShortUnavailable>Unavailable</MakersMark_ReforgeShortUnavailable>
+  <!-- A speciality already picked for another slot. {0} slot number. -->
+  <MakersMark_ReforgeShortPicked>In slot {0}</MakersMark_ReforgeShortPicked>
+  <MakersMark_ReforgePickedElsewhere>This speciality is already picked for slot {0}. Gear takes one trait from each faction.</MakersMark_ReforgePickedElsewhere>
+  <!-- {0} the stat, such as range. -->
+  <MakersMark_ReforgeRepeatTip>The gear already has {0}, so this counts for less: repeats on one stat count in full, then half, then a quarter.</MakersMark_ReforgeRepeatTip>
+  <MakersMark_ReforgeChoose>Choose a speciality for one or more slots on the left.</MakersMark_ReforgeChoose>
+  <MakersMark_ReforgeEffectNone>none</MakersMark_ReforgeEffectNone>
+  <!-- Above the stat changes all the picks make together. -->
+  <MakersMark_ReforgeResult>Result</MakersMark_ReforgeResult>
+  <!-- The checklist beside the buttons: master, bench, material, seal and work, each but the work followed by a tick or a cross. -->
+  <MakersMark_ReforgeRequirements>Requirements</MakersMark_ReforgeRequirements>
+  <!-- {0} material, {1} amount needed, {2} amount in the colony. -->
+  <MakersMark_ReforgeCostMaterial>{0} {1} (have {2})</MakersMark_ReforgeCostMaterial>
+  <!-- {0} faction name, {1} seals of it in the colony. -->
+  <MakersMark_ReforgeCostSeal>1 {0} seal (have {1})</MakersMark_ReforgeCostSeal>
+  <!-- {0} how many seals: one of each picked faction. -->
+  <MakersMark_ReforgeCostSeals>{0} seals, one of each faction</MakersMark_ReforgeCostSeals>
+  <!-- {0} a span of time such as 1.2 hours. -->
+  <MakersMark_ReforgeCostWork>About {0} of work</MakersMark_ReforgeCostWork>
+  <!-- The bench line shows the bench's own name when there is one. -->
+  <MakersMark_ReforgeStatusMaster>Master craftsman</MakersMark_ReforgeStatusMaster>
+  <MakersMark_ReforgeStatusBench>Smithy, machining table or tailoring bench</MakersMark_ReforgeStatusBench>
+
+  <!-- Reforge window: gear that already has an order. {0} the ordered traits. -->
+  <MakersMark_ReforgeOrderBanner>Ordered: {0}. Waiting for a master craftsman.</MakersMark_ReforgeOrderBanner>
+  <!-- One trait of the order, joined with commas into {0} above. {0} faction name, {1} the trait, {2} where it goes. -->
+  <MakersMark_ReforgeOrderPick>{0} {1} {2}</MakersMark_ReforgeOrderPick>
+  <MakersMark_ReforgeOrderFree>in a free slot</MakersMark_ReforgeOrderFree>
+  <!-- {0} slot number. -->
+  <MakersMark_ReforgeOrderSlot>replacing slot {0}</MakersMark_ReforgeOrderSlot>
+  <MakersMark_ReforgeCancelOrder>Cancel order</MakersMark_ReforgeCancelOrder>
+  <MakersMark_ReforgeChangeOrder>Change order</MakersMark_ReforgeChangeOrder>
+  <MakersMark_ReforgeSameOrder>This is the order already placed.</MakersMark_ReforgeSameOrder>
+  <MakersMark_ReforgeGizmoOrderedDesc>This gear is waiting for a colony master to reforge it. Open the window to see the order, change it or cancel it.</MakersMark_ReforgeGizmoOrderedDesc>
+  <MakersMark_ReforgeNoneLearn>No other speciality the colony knows fits this gear. The colony learns more from craft licenses, from captured masters a warden talks to, and from masters who join.</MakersMark_ReforgeNoneLearn>
+
+  <!-- Where a faction's seals come from, shown when the colony has none. {0} faction name. -->
+  <MakersMark_SealHintFriendly>Seals of {0} come from its traders and its quest rewards.</MakersMark_SealHintFriendly>
+  <MakersMark_SealHintAlly>As allies, its visitors sometimes leave them as gifts.</MakersMark_SealHintAlly>
+  <MakersMark_SealHintHostile>{0} is hostile. Its masters and raid leaders sometimes carry seals and drop them when they fall, and its settlements hold them when attacked.</MakersMark_SealHintHostile>
+  <MakersMark_SealHintGone>{0} is gone, so no more of its seals can be found.</MakersMark_SealHintGone>
 
   <!-- Why a reforge is refused. -->
   <MakersMark_ReforgeNoTags>This gear cannot take traits.</MakersMark_ReforgeNoTags>

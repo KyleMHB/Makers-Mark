@@ -143,12 +143,33 @@ public class CompMakerTags : ThingComp
         return factor;
     }
 
-    private List<Resolved> Resolve()
+    // Only the tags that fit the item's slots count, whatever a crafting step has added so far.
+    private List<Resolved> Resolve() => resolved ??= ResolveAll(tags.Take(SlotCapacity));
+
+    /// <summary>
+    /// The total factor a set of tags puts on the stat that <paramref name="bonus"/> changes, after repeats shrink: 1 when none
+    /// of them touches it. For previewing tags an item does not carry yet, such as a reforge.
+    /// </summary>
+    public static float CombinedFactor(IEnumerable<Tradition> set, CraftBonusDef bonus)
     {
-        if (resolved != null) return resolved;
-        var list = new List<Resolved>(tags.Count);
-        // Only the tags that fit the item's slots count, whatever a crafting step has added so far.
-        foreach (var tag in tags.Take(SlotCapacity))
+        float factor = 1f;
+        foreach (var r in ResolveAll(set))
+            if (SameStat(r.Bonus, bonus)) factor *= r.Factor;
+        return factor;
+    }
+
+    /// <summary>The share (1, 0.5, 0.25) of <paramref name="tag"/> that counts within a set of tags.</summary>
+    public static float ShareIn(IEnumerable<Tradition> set, Tradition tag)
+    {
+        foreach (var r in ResolveAll(set))
+            if (r.Source == tag) return r.Share;
+        return 1f;
+    }
+
+    private static List<Resolved> ResolveAll(IEnumerable<Tradition> set)
+    {
+        var list = new List<Resolved>();
+        foreach (var tag in set)
         {
             var bonus = tag.Bonus;
             if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.percent) });
@@ -171,7 +192,7 @@ public class CompMakerTags : ThingComp
             r.Factor = 1f + (r.Factor - 1f) * r.Share;
             list[i] = r;
         }
-        return resolved = list;
+        return list;
     }
 
     /// <summary>True when both traits change the same thing (same kind, stat and wearer flag), so they shrink each other.</summary>

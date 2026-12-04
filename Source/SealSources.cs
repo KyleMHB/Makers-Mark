@@ -19,6 +19,21 @@ public static class SealSources
     public static bool HasSeals(Faction faction) =>
         faction != null && !faction.IsPlayer && !faction.defeated && MakersMarkWorld.Current?.SpecialtyOf(faction) != null;
 
+    /// <summary>
+    /// Where the player can get this tradition's faction's seals, as one or two sentences for a tooltip: its traders and quests
+    /// while it is not hostile (and gifts once allied), its masters, raid leaders and settlements while hostile, or nowhere once it is gone.
+    /// Kept beside the sources it describes so the two change together.
+    /// </summary>
+    public static string HowToGet(Tradition tradition)
+    {
+        var faction = tradition.Faction;
+        if (faction == null || faction.defeated) return "MakersMark_SealHintGone".Translate(tradition.factionName);
+        if (faction.HostileTo(Faction.OfPlayer)) return "MakersMark_SealHintHostile".Translate(faction.Name);
+        string text = "MakersMark_SealHintFriendly".Translate(faction.Name);
+        if (faction.PlayerRelationKind == FactionRelationKind.Ally) text += " " + "MakersMark_SealHintAlly".Translate();
+        return text;
+    }
+
     /// <summary>The chance a gift from the faction holds seals: only an ally, whose goodwill is high, sends them.</summary>
     public static float GiftChance(Faction faction, CompProperties_Seal props)
     {

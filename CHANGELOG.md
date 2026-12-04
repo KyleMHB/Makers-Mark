@@ -2,6 +2,18 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Changed
+
+- The Reforge button opens a window in place of a menu. Every trait slot is listed on the left, free and filled, and each can be given a speciality from the list on the right: a free slot gets a new trait and a filled one has its trait replaced. Picking a speciality moves on to the next empty slot, and a cross clears a slot's pick. One order covers all the picks, and a master reforges them one job at a time, each at full cost. A pick still waiting for its seal doesn't hold up the others. Specialities are grouped by the stat they change, with the strongest shown on each group's line, a search box, a "Can reforge now" filter and sorting by stat or strength. Each row shows its faction's seals in the colony, and rows that can't be reforged now are greyed out with the reason in a tooltip. A speciality picked for one slot is not offered for another, as gear takes one trait from each faction. A repeat of a stat the gear already has is marked with how much of it counts.
+- The window shows the item's icon and traits, each slot as a card with its faction's icon in the faction's colour, and the item's current values for the stats on offer. Each row has the faction's icon, a bar for where the trait falls in its range, the seal count and a short reason when it can't be reforged now. The strongest speciality that can be reforged now is marked, and goes in the first free slot when the window opens. Filter and sort are remembered between openings.
+- The window previews all the picks together in the item's real values, such as "Range 34.6 → 36.3 (+12% → +17.6%)", in green for a gain and red for a loss, counting how repeats on one stat shrink. Hovering over a row previews it in the selected slot without picking it. Beside the buttons, one Requirements list shows a master craftsman, the nearest ready bench (such as "Fueled smithy"), the material and the seals with what the colony has, each with a green tick or a red cross, and the total work as time. Rows that can be reforged now say "Available".
+- Hovering a speciality the colony has no seal for says where that faction's seals come from: its traders and quests, gifts once allied, or its masters, raid leaders and settlements while hostile. A coloured mark on each faction's icon shows whether it is hostile, neutral or an ally.
+- Under "Current values" each stat has a bar split by the traits that make it up, in their factions' colours and sized by how much each counts. While a choice is previewed the bar shows the result, with the new trait in gold and a tick where the stat stands now, and a trait a pick would overwrite is struck through in red on its slot.
+- Gear with a reforge order keeps its Reforge button. The window opens with the order's picks in their slots, shows the order in a banner with a Cancel order button, and its main button becomes Change order. Orders in saves from 0.1.0 load as one pick. Enter places or changes the order.
+- When no other known speciality fits the gear, the window says how the colony learns more: craft licenses, captured masters a warden talks to, and masters who join.
+
 ## 0.1.0 - 2026-12-03
 
 ### Added

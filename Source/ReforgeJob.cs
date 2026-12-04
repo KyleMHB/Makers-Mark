@@ -24,11 +24,18 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
     {
         if (!ColonyTraditions.IsColonyMaster(pawn) || t.IsForbidden(pawn) || !pawn.CanReserve(t, 1, -1, null, forced)) return null;
         var order = ReforgeOrders.Current?.OrderFor(t);
-        if (order == null || !Reforging.Check(t, order.tradition, order.slot).Accepted) return null;
+        if (order == null) return null;
         var map = pawn.Map;
 
-        Thing seal = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(MakersMarkSealDefOf.MakersMark_Seal), PathEndMode.Touch,
-            TraverseParms.For(pawn), 9999f, s => FactionSeals.IsSealOf(s, order.tradition.factionLoadId) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
+        // One pick per job: the first that can go on now and has a seal in reach. A pick still waiting for its seal does not hold up the rest.
+        Thing seal = null;
+        foreach (var pick in order.picks)
+        {
+            if (!Reforging.Check(t, pick.tradition, pick.slot).Accepted) continue;
+            seal = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(MakersMarkSealDefOf.MakersMark_Seal), PathEndMode.Touch,
+                TraverseParms.For(pawn), 9999f, s => FactionSeals.IsSealOf(s, pick.tradition.factionLoadId) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
+            if (seal != null) break;
+        }
         if (seal == null) return null;
 
         var cost = Reforging.Cost(t);
@@ -132,7 +139,7 @@ public class JobDriver_Reforge : JobDriver
                 var item = Item;
                 finished = Reforging.Complete(pawn, item, Bench);
                 if (!finished) return;
-                // The gear goes down beside the bench: the order was cleared, so it is ordinary gear again.
+                // The gear goes down beside the bench. If picks are left on its order, spawning marks it for the next job.
                 pawn.inventory.innerContainer.TryDrop(item, Bench.InteractionCell, Bench.Map, ThingPlaceMode.Near, out _);
             },
             defaultCompleteMode = ToilCompleteMode.Instant,
