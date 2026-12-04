@@ -215,7 +215,8 @@ public sealed class ColonySpecialityBatch : Batch
             Scribe_Deep.Look(ref toSave, "tradition");
             Scribe.saver.FinalizeSaving();
             string saved = File.ReadAllText(savedPath);
-            c.Step(saved.Contains("makersMarkFactionId") && !saved.Contains("makersMarkVersion"), "a faction tradition is saved with no version node, as before");
+            c.Observe("saved", saved);
+            c.Step(saved.Contains("makersMarkBonus") && !saved.Contains("makersMarkVersion"), "a faction tradition is saved with no version node, as before");
 
             // As a save from before versions would hold them: a tradition (a tag or a known tradition) and a reforge pick.
             string body = "<makersMarkFactionId>" + faction.loadID + "</makersMarkFactionId><makersMarkFactionName>" + SecurityElementEscape(faction.Name)
