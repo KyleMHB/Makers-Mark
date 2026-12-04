@@ -1,0 +1,1 @@
+0.1.0: First release. Factions specialise in one kind of gear, and the gear they make carries a trait and the name of a master craftsman. Your colony learns a speciality from captured or hired masters or a craft license, then reforges its own gear with that faction's seals.
