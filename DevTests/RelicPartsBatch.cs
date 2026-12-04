@@ -119,6 +119,10 @@ public sealed class RelicPartsBatch : Batch
             foreach (var s in map.listerThings.ThingsOfDef(MakersMarkSealDefOf.MakersMark_Seal).Where(s => FactionSeals.IsSealOf(s, rival.loadID)).ToList()) s.Destroy();
             c.Step(!Reforging.CheckSupplies(fresh, faction, map).Accepted, "a relic part does not stand in for the faction's seal");
             GenSpawn.Spawn(FactionSeals.Make(rival, 1), Shop(shop, 6, 3), map);
+            // The first reforge used materials up: top them up so only the seal is in question.
+            var more = ThingMaker.MakeThing(cost.thingDef);
+            more.stackCount = System.Math.Min(cost.count * 2, cost.thingDef.stackLimit);
+            GenSpawn.Spawn(more, Shop(shop, 5, 5), map);
             var part = map.listerThings.ThingsOfDef(partDef).FirstOrDefault();
             part?.Destroy();
             c.Step(Reforging.CheckSupplies(fresh, faction, map).Accepted, "its seal alone is enough, with no relic part");
