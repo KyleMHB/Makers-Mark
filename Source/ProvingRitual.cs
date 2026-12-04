@@ -91,7 +91,8 @@ public class RitualOutcomeEffectWorker_Proving : RitualOutcomeEffectWorker_FromQ
     protected override void ApplyExtraOutcome(Dictionary<Pawn, int> totalPresence, LordJob_Ritual jobRitual, RitualOutcomePossibility outcome, out string extraOutcomeDesc, ref LookTargets letterLookTargets)
     {
         extraOutcomeDesc = null;
-        var candidate = jobRitual.Organizer;
+        // The pawn in the candidate role, not the organizer: the verdict is theirs whoever started the ritual.
+        var candidate = jobRitual.assignments?.FirstAssignedPawn("candidate");
         var stage = ProvingRitual.StageFor(candidate);
         if (stage == null) return;
         letterLookTargets = candidate;
