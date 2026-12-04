@@ -176,6 +176,10 @@ public sealed class ColonySpecialityBatch : Batch
             var refused = Reforging.CheckAll(fresh, foreign, -1, map);
             c.Observe("faction tradition", refused.Accepted ? "accepted" : refused.Reason);
             c.Step(!refused.Accepted && refused.Reason == "MakersMark_ReforgeNoSeal".Translate("Test Folk").Resolve(), "a faction tradition is refused for want of its seal");
+            // A learned faction tradition in the category does not go on at craft, while the colony's own still does.
+            var madeAfter = Make(low);
+            MakerRecords.Stamp(madeAfter, Faction.OfPlayer, smith, Faction.OfPlayer.Name, null, smith.Name.ToStringFull);
+            c.Step(CompMakerTags.Of(madeAfter).Has(v1) && !CompMakerTags.Of(madeAfter).Has(foreign), "a master's craft carries the colony tag and not the learned faction tradition");
             c.Conclude();
         }
 
@@ -185,6 +189,9 @@ public sealed class ColonySpecialityBatch : Batch
             var v2 = colonyNow.Found(category, bonus);
             c.Step(v2 != null && v2.version == 2 && colonyNow.Speciality == v2, "a second founding in the category is version 2 and the current speciality");
             c.Step(colonyNow.Knows(v1) && colonyNow.Knows(v2) && !v1.SameAs(v2), "both versions are known, and they are not the same tradition");
+            var crafted = Make(low);
+            MakerRecords.Stamp(crafted, Faction.OfPlayer, smith, Faction.OfPlayer.Name, null, smith.Name.ToStringFull);
+            c.Step(CompMakerTags.Of(crafted).Has(v1) && CompMakerTags.Of(crafted).Has(v2), "a master's craft still carries the former speciality as well as the current one");
             both = Make(low);
             both.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Excellent, ArtGenerationContext.Colony);
             var tags = CompMakerTags.Of(both);

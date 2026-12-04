@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Changed
+
+- A colony master's craft now carries only the colony's own specialities, the current one and any former ones. Traits your colony learned from other factions are no longer added to new gear. You now add them by reforging, which uses up one of that faction's seals as before. Gear a faction makes still carries its own trait, and tags already on your gear stay.
+
 ## 0.3.0 - 2026-12-04
 
 ### Added

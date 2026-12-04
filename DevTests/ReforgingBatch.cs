@@ -13,7 +13,7 @@ namespace MakersMark.DevTests;
 public sealed class ReforgingBatch : Batch
 {
     private const string P = "makersmark.reforging.";
-    private const string Canary = P + "canary", Stock = P + "traders-stock-seals-for-friendly-specialists", Flow = P + "capture-learn-craft-reforge-second-tag",
+    private const string Canary = P + "canary", Stock = P + "traders-stock-seals-for-friendly-specialists", Flow = P + "capture-learn-reforge-second-tag",
         Refused = P + "refused-without-seal-master-or-on-unique-and-above-tech", Overwrite = P + "overwriting-a-filled-slot-replaces-that-tag";
 
     public override string Id => "makersmark-reforging";
@@ -24,7 +24,7 @@ public sealed class ReforgingBatch : Batch
     {
         new PlannedCase(Canary, Levels.Mechanical, "the seal, designation, work giver and job are loaded, and the trader kinds carry the seal generator"),
         new PlannedCase(Stock, Levels.Mechanical, "the seal generator offers a few seals of a friendly specialist faction, and none for a hostile faction, a non-specialist or no faction"),
-        new PlannedCase(Flow, Levels.PlayerWorkflow, "a warden learns a captured master's tradition, a colony master crafts gear with it, then reforges a second tradition onto it at a bench using a seal and materials"),
+        new PlannedCase(Flow, Levels.PlayerWorkflow, "a warden learns a captured master's tradition, a colony master's craft carries no learned tradition, then reforges a second tradition onto gear at a bench using a seal and materials"),
         new PlannedCase(Refused, Levels.Mechanical, "a reforge is refused with no seal, with no master, on a unique or persona weapon, and above the faction's tech level"),
         new PlannedCase(Overwrite, Levels.PlayerWorkflow, "reforging full gear over a chosen slot replaces that tag, keeps the others and the quality, and spends a seal"),
     };
@@ -136,8 +136,11 @@ public sealed class ReforgingBatch : Batch
             MakerRecords.Stamp(item, Faction.OfPlayer, smith, Faction.OfPlayer.Name, null, smith.Name.ToStringFull);
             item.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Excellent, ArtGenerationContext.Colony);
             var tags = CompMakerTags.Of(item);
+            c.Step(tags.Tags.Count == 0, "the master's gear carries no learned faction tradition: it goes on by reforging only");
+            // The first tradition goes on as it would on gear a faction made; the later cases need a filled slot and a free one.
+            tags.Add(t1);
             c.Observe("item", item.LabelCap + " with " + tags.Tags.Count + " of " + tags.SlotCapacity + " slots");
-            c.Step(tags.Tags.Count == 1 && tags.Tags[0].SameAs(t1), "the master's gear carries the learned tradition in one of two slots");
+            c.Step(tags.Tags.Count == 1 && tags.Tags[0].SameAs(t1), "the gear now carries the first tradition in one of two slots");
 
             // A second tradition: another faction's, in the same category, learned from a license-like route.
             t2 = Variant(t1, f2.loadID, f2.Name, t1.percent + 2);

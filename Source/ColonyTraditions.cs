@@ -212,7 +212,7 @@ public static class Patch_Pawn_SetFaction_LearnFromMaster
 }
 
 /// <summary>
-/// Puts the colony's known traditions on gear a colony master crafts. Tradition tags go on at the stamp, which happens before
+/// Puts the colony's own specialities on gear a colony master crafts. Tradition tags go on at the stamp, which happens before
 /// the item's quality is set; how many fit is the tag comp's business.
 /// </summary>
 [StaticConstructorOnStartup]
@@ -233,7 +233,8 @@ public static class MasterCrafting
         var colony = ColonyTraditions.Current;
         var tags = CompMakerTags.Of(thing);
         if (colony == null || tags == null) return;
-        foreach (var tradition in SpreadFirst(colony.KnownFor(thing.def))) tags.AddBeforeQuality(tradition);
+        // Only the colony's own specialities, current and former. A learned faction tradition goes on by reforging, which spends a seal.
+        foreach (var tradition in SpreadFirst(colony.KnownFor(thing.def).Where(t => t.IsColony))) tags.AddBeforeQuality(tradition);
     }
 
     /// <summary>

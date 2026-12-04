@@ -25,11 +25,11 @@ public sealed class TraditionsBatch : Batch
         new PlannedCase(Canary, Levels.Mechanical, "the learn interaction, work giver, job and talk are loaded, the colony starts knowing nothing, and two specialist factions have masters"),
         new PlannedCase(Warden, Levels.PlayerWorkflow, "a warden with the interaction on talks to a captured master over separate sessions: the tradition is not known after the first and is known after the last"),
         new PlannedCase(Recruit, Levels.Mechanical, "a master of another faction who joins the colony teaches their tradition at once, and it stays after they leave the roster"),
-        new PlannedCase(Crafting, Levels.Mechanical, "gear a colony master crafts carries a known tradition in its category; the same gear from a non-master, an unknown tradition or the wrong category does not"),
+        new PlannedCase(Crafting, Levels.Mechanical, "gear a colony master crafts carries the colony speciality in its category but no learned faction tradition; the same gear from a non-master or in the wrong category carries none"),
         new PlannedCase(Enslaved, Levels.Mechanical, "an enslaved master leaves the roster; handed back by imprisoning, or emancipated and gone home, they rejoin it and the vacancy is cancelled"),
         new PlannedCase(Defeated, Levels.Mechanical, "a master the colony holds keeps their tradition to teach after their faction is defeated and its roster dropped"),
         new PlannedCase(Before, Levels.Mechanical, "the known traditions are fingerprinted"),
-        new PlannedCase(After, Levels.Mechanical, "after save and load the colony still knows the same traditions, the recruited master still crafts with them, and the held master of the defeated faction can still teach"),
+        new PlannedCase(After, Levels.Mechanical, "after save and load the colony still knows the same traditions, the recruited master still crafts with the colony speciality only, and the held master of the defeated faction can still teach"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -51,7 +51,8 @@ public sealed class TraditionsBatch : Batch
                 var def = GearClassifier.DefsIn(colony.Known[0].category).FirstOrDefault(colony.Known[0].AppliesTo);
                 var item = Make(def);
                 MakerRecords.Stamp(item, Faction.OfPlayer, master, Faction.OfPlayer.Name, null, master.Name.ToStringFull);
-                c.Step(CompMakerTags.Of(item)?.Tags.Any(t => t.SameAs(colony.Known[0])) == true, "the master crafts with a tradition learned before the save");
+                c.Step(CompMakerTags.Of(item)?.Tags.Any(t => t.SameAs(colony.Speciality)) == true && !CompMakerTags.Of(item).Tags.Any(t => t.SameAs(colony.Known[0])),
+                    "the master still crafts with the colony speciality and with no learned faction tradition");
             }
             var held = Find.CurrentMap.mapPawns.PrisonersOfColony.FirstOrDefault(p => p.thingIDNumber.ToString() == ctx.Recall("held"));
             var heldTradition = held == null ? null : ColonyTraditions.TraditionOf(held);
@@ -164,7 +165,15 @@ public sealed class TraditionsBatch : Batch
             var byMaster = Make(def);
             MakerRecords.Stamp(byMaster, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
             var tags = CompMakerTags.Of(byMaster)?.Tags;
-            c.Step(tags != null && tags.Any(t => t.SameAs(known)), "gear the colony master crafts carries the known tradition");
+            c.Step(tags != null && tags.Count == 0, "gear the colony master crafts carries no learned faction tradition: those go on by reforging only");
+
+            // The colony's own speciality in the same category does go on at craft.
+            var speciality = colonyNow.Found(known.category, SpecialtyRoller.BonusesFor(known.category).First());
+            var bySpeciality = Make(def);
+            MakerRecords.Stamp(bySpeciality, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
+            var specialityTags = CompMakerTags.Of(bySpeciality)?.Tags;
+            c.Step(specialityTags != null && specialityTags.Any(t => t.SameAs(speciality)) && !specialityTags.Any(t => t.SameAs(known)),
+                "once the colony has a speciality in the category, the master's gear carries it and still no faction tradition");
 
             var byPlain = Make(def);
             MakerRecords.Stamp(byPlain, Faction.OfPlayer, plain, Faction.OfPlayer.Name, null, plain.Name.ToStringFull);
@@ -178,28 +187,6 @@ public sealed class TraditionsBatch : Batch
             }
             else c.Note("every tag-taking category has a known tradition in this world");
 
-            // Eras: a colony master reaches the higher of the colony's era and the faction's tech level, and no further.
-            var era = ColonyTraditions.ColonyEra;
-            var reach = era > known.techLevel ? era : known.techLevel;
-            c.Observe("eras", "colony " + era + ", faction " + known.techLevel);
-            ThingDef InCategory(System.Func<ThingDef, bool> where) => DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d =>
-                GearClassifier.TakesTags(d) && GearClassifier.Classify(d) == known.category && where(d));
-            var above = InCategory(d => !GearClassifier.AtOrBelow(d, reach));
-            if (above == null) c.Note("no gear in the category sits above both the colony's era and the faction's tech level");
-            else
-            {
-                var tooNew = Make(above);
-                MakerRecords.Stamp(tooNew, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
-                c.Step(CompMakerTags.Of(tooNew)?.Tags.Any(t => t.SameAs(known)) != true, "gear above the colony's era and the faction's does not take it");
-            }
-            var colonyEraOnly = InCategory(d => GearClassifier.AtOrBelow(d, era) && !GearClassifier.AtOrBelow(d, known.techLevel));
-            if (colonyEraOnly == null) c.Note("no gear in the category sits above the faction's tech level but within the colony's era");
-            else
-            {
-                var ours = Make(colonyEraOnly);
-                MakerRecords.Stamp(ours, Faction.OfPlayer, joiner, Faction.OfPlayer.Name, null, joiner.Name.ToStringFull);
-                c.Step(CompMakerTags.Of(ours)?.Tags.Any(t => t.SameAs(known)) == true, "gear of the colony's era above the faction's takes it");
-            }
             c.Conclude();
         }
 
