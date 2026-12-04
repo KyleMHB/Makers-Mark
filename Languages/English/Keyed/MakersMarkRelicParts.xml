@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Reforging a lost tradition uses one ancient relic part in place of a faction seal. -->
+  <MakersMark_ReforgeNoRelicPart>The colony has no ancient relic part.</MakersMark_ReforgeNoRelicPart>
+  <MakersMark_ReforgeNotEnoughRelicParts>Not enough ancient relic parts ({0} needed).</MakersMark_ReforgeNotEnoughRelicParts>
+  <MakersMark_ReforgeShortNoRelicPart>No relic part</MakersMark_ReforgeShortNoRelicPart>
+  <!-- {0} how many parts the picks need, {1} how many the colony has. -->
+  <MakersMark_ReforgeCostRelicPart>{0} ancient relic part (have {1})</MakersMark_ReforgeCostRelicPart>
+  <MakersMark_RelicPartHint>Ancient relic parts are found in ancient dangers: the sealed ancient temples.</MakersMark_RelicPartHint>
+</LanguageData>
