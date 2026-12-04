@@ -20,3 +20,7 @@ For now the quest completes as soon as all three goals are met (ticket 04 adds t
 - [x] Completion grants the trait and opens the picker; the chosen trait's size is within range and founds the speciality.
 - [x] Declining resets everything and starts a new quest.
 - [x] A closed picker can be reopened, and quest progress and a pending founding survive a save and reload.
+
+## Comments
+
+2026-12-04: Confirmed by the user. If the founding master dies or leaves before choosing a trait, the picker offers only Decline, which restarts the founding quest. The quest makes one master, so "any living master made by this quest" leaves no one else to choose.
