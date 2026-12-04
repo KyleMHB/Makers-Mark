@@ -141,7 +141,9 @@ public sealed partial class LostChains
         switch (chain.step)
         {
             case ChainStep.Found:
-                if (chain.waiting != null && chain.waiting.Destroyed)
+                // Also when the reference went missing with a discarded map (not saved, so null after a load); a chain whose quest
+                // could not be made never had a fragment to lose.
+                if (chain.questId >= 0 && !Alive(chain.waiting))
                     MoveToNewSite(chain, 2, "MakersMark_FragmentToSiteLostText".Translate(def.LabelCap, 2));
                 break;
             case ChainStep.ThirdRevealed:

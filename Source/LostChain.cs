@@ -87,19 +87,28 @@ public class LostChain : IExposable
     /// <summary>The chain's quest, or null before it starts or once it is gone from the quest manager.</summary>
     public Quest Quest => questId < 0 ? null : Find.QuestManager?.QuestsListForReading.Find(q => q.id == questId);
 
+    /// <summary>True when a fragment is still somewhere the game saves it: not destroyed or discarded, and on a map or in a holder.</summary>
+    private static bool Kept(Thing thing) => thing == null || !thing.Destroyed && !thing.Discarded && (thing.Spawned || thing.ParentHolder != null);
+
+    /// <summary>True when a world object is still in the world (a null one is kept as null).</summary>
+    private static bool Kept(WorldObject worldObject) => worldObject == null || !worldObject.Destroyed && Find.WorldObjects.Contains(worldObject);
+
     public void ExposeData()
     {
         Scribe_Values.Look(ref traditionDefName, "tradition");
         Scribe_Values.Look(ref step, "step", ChainStep.Placed);
-        Scribe_References.Look(ref firstFragment, "firstFragment");
-        Scribe_Values.Look(ref questId, "questId", -1);
-        // A fragment discarded with its map, or a removed world object, is not saved anywhere, so its reference would not load.
+        // A fragment discarded with its map, or lying nowhere any more, and a removed world object are not saved anywhere, so their
+        // references would not load. Drop them: the poll puts a fragment that went missing back in a new site, and the old copy is
+        // gone from the game, so there is never a second live one.
         if (Scribe.mode == LoadSaveMode.Saving)
         {
-            if (waiting != null && waiting.Destroyed) waiting = null;
-            if (holder != null && holder.Destroyed) holder = null;
-            if (place != null && place.Destroyed) place = null;
+            if (!Kept(firstFragment)) firstFragment = null;
+            if (!Kept(waiting)) waiting = null;
+            if (!Kept(holder)) holder = null;
+            if (!Kept(place)) place = null;
         }
+        Scribe_References.Look(ref firstFragment, "firstFragment");
+        Scribe_Values.Look(ref questId, "questId", -1);
         Scribe_References.Look(ref holder, "holder");
         Scribe_References.Look(ref waiting, "waiting");
         Scribe_References.Look(ref place, "place");
