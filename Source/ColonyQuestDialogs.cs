@@ -13,15 +13,17 @@ public class Dialog_FoundingOffer : Window
     private readonly List<Pawn> candidates;
     private readonly List<GearCategory> categories;
     private readonly Action<Pawn, GearCategory> onConfirm;
+    private readonly TaggedString? noCandidate;
     private Pawn candidate;
     private GearCategory? category;
     private Vector2 scrollCandidates, scrollCategories;
 
     private readonly string titleKey;
 
-    public Dialog_FoundingOffer(List<Pawn> candidates, List<GearCategory> categories, Action<Pawn, GearCategory> onConfirm, string titleKey = "MakersMark_FoundingDialogTitle")
+    public Dialog_FoundingOffer(List<Pawn> candidates, List<GearCategory> categories, Action<Pawn, GearCategory> onConfirm, string titleKey = "MakersMark_FoundingDialogTitle", TaggedString? noCandidate = null)
     {
         this.titleKey = titleKey;
+        this.noCandidate = noCandidate;
         this.candidates = candidates;
         this.categories = categories;
         this.onConfirm = onConfirm;
@@ -46,7 +48,7 @@ public class Dialog_FoundingOffer : Window
             return (c.Label(), category == c, () => category = c);
         });
         if (candidates.Count == 0)
-            Widgets.Label(new Rect(half + 12f, top + 26f, half, listHeight - 26f), "MakersMark_FoundingNoCandidate".Translate());
+            Widgets.Label(new Rect(half + 12f, top + 26f, half, listHeight - 26f), noCandidate ?? "MakersMark_FoundingNoCandidate".Translate());
         else
             DoList(new Rect(half + 12f, top + 26f, half, listHeight - 26f), ref scrollCandidates, candidates.Count, i =>
             {
@@ -118,7 +120,7 @@ public class Dialog_ChooseSpeciality : Window
         }
         Widgets.EndScrollView();
         if (Widgets.ButtonText(new Rect(0f, inRect.height - 40f, 200f, 36f), "MakersMark_ChooseDecline".Translate()))
-            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("MakersMark_ChooseDeclineConfirm".Translate(part.category.Label()), () =>
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation((part.change ? "MakersMark_ChooseDeclineChangeConfirm" : "MakersMark_ChooseDeclineConfirm").Translate(part.category.Label()), () =>
             {
                 part.Decline();
                 Close();

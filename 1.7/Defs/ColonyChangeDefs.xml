@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The letter that tells the player the colony can change its speciality. -->
+  <LetterDef>
+    <defName>MakersMark_ChangeOffer</defName>
+    <letterClass>MakersMark.ChoiceLetter_ChangeOffer</letterClass>
+    <color>(95, 151, 191)</color>
+    <flashInterval>-1</flashInterval>
+  </LetterDef>
+
+  <!-- The change quest: a colony master builds a body of work and a masterpiece in a category, a judge visits, and the colony
+       founds a new version of its speciality. It makes no master. [categoryLabel] and [candidateName] are filled in when the
+       quest is made. -->
+  <QuestScriptDef>
+    <defName>MakersMark_Change</defName>
+    <autoAccept>true</autoAccept>
+    <isRootSpecial>true</isRootSpecial>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Change the colony's speciality to [categoryLabel]</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->[candidateName] will build a new body of work in [categoryLabel] and craft a masterpiece, in either order. Then a judge visits for a few days to inspect the colony's work. When the judge leaves satisfied, you choose the colony's new trait. The old speciality stays usable at two thirds of its size. If the quest fails or you decline, the colony keeps its current speciality.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="MakersMark.QuestNode_Root_Change" />
+  </QuestScriptDef>
+</Defs>

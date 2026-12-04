@@ -32,6 +32,12 @@ public sealed class Tradition : IExposable
     /// </summary>
     public int version;
 
+    /// <summary>
+    /// True once a colony speciality has been cut to two thirds because a newer one replaced it. Saved so a later change never
+    /// cuts it again.
+    /// </summary>
+    public bool reduced;
+
     public Tradition() { }
 
     public Tradition(Faction faction, GearCategory category, CraftBonusDef bonus, int percent)
@@ -48,7 +54,7 @@ public sealed class Tradition : IExposable
     public Tradition Copy() => new Tradition
     {
         factionLoadId = factionLoadId, factionName = factionName, category = category,
-        bonusDefName = bonusDefName, percent = percent, techLevel = techLevel, version = version,
+        bonusDefName = bonusDefName, percent = percent, techLevel = techLevel, version = version, reduced = reduced,
     };
 
     /// <summary>
@@ -63,6 +69,20 @@ public sealed class Tradition : IExposable
 
     /// <summary>True for the colony's own tradition, which its masters work in without a seal.</summary>
     public bool IsColony => Faction.OfPlayerSilentFail?.loadID == factionLoadId;
+
+    /// <summary>
+    /// The name to show for the tradition's owner. The colony's own tradition has one version per founding, all under the
+    /// colony's name, so every version but the current one is marked as former; faction traditions show their faction's name.
+    /// </summary>
+    public string DisplayName
+    {
+        get
+        {
+            if (!IsColony) return factionName;
+            var current = ColonyTraditions.Current?.Speciality;
+            return current != null && version < current.version ? "MakersMark_FormerSpeciality".Translate(factionName).Resolve() : factionName;
+        }
+    }
 
     /// <summary>True when reforging with the tradition spends one of its faction's seals: every tradition but the colony's own.</summary>
     public bool NeedsSeal => !IsColony;
@@ -96,5 +116,6 @@ public sealed class Tradition : IExposable
         Scribe_Values.Look(ref techLevel, "makersMarkTechLevel");
         // Defaults to 0, so faction traditions save as before and older saves load as version 0.
         Scribe_Values.Look(ref version, "makersMarkVersion", 0);
+        Scribe_Values.Look(ref reduced, "makersMarkReduced", false);
     }
 }

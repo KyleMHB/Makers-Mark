@@ -19,6 +19,9 @@ public sealed class ColonyTraditions : WorldComponent
     private List<Tradition> known = new List<Tradition>();
     private List<LearnProgress> progress = new List<LearnProgress>();
 
+    /// <summary>The tick the colony last founded a speciality, which starts the year before it can change it.</summary>
+    public int lastFoundedTick;
+
     public ColonyTraditions(World world) : base(world) { }
 
     /// <summary>The current world's colony traditions, or null outside a game.</summary>
@@ -51,14 +54,23 @@ public sealed class ColonyTraditions : WorldComponent
 
     /// <summary>
     /// Founds the colony's own speciality in the category with the trait, its size rolled within the trait's range. It becomes
-    /// the current speciality, one version after any the colony founded before, and a known tradition. Returns it.
+    /// the current speciality, one version after any the colony founded before, and a known tradition. Returns it. The speciality
+    /// it replaces becomes a former one: its size drops to two thirds, rounded down, once. Gear already made keeps its tag's size,
+    /// since a tag is a copy.
     /// </summary>
     public Tradition Found(GearCategory category, CraftBonusDef bonus)
     {
         if (bonus == null || !bonus.categories.Contains(category)) return null;
         int version = known.Where(t => t.IsColony).Select(t => t.version).DefaultIfEmpty(0).Max() + 1;
         var tradition = Tradition.ForColony(category, bonus, Rand.RangeInclusive(bonus.minPercent, bonus.maxPercent), version);
+        var replaced = Speciality;
+        if (replaced != null && !replaced.reduced)
+        {
+            replaced.percent = replaced.percent * 2 / 3;
+            replaced.reduced = true;
+        }
         known.Add(tradition);
+        lastFoundedTick = Find.TickManager?.TicksGame ?? 0;
         if (Verse.Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null)
             Messages.Message("MakersMark_SpecialityFounded".Translate(tradition.category.Label(), tradition.Describe()),
                 MessageTypeDefOf.PositiveEvent, historical: false);
@@ -122,6 +134,7 @@ public sealed class ColonyTraditions : WorldComponent
     {
         base.ExposeData();
         Scribe_Collections.Look(ref known, "makersMarkKnownTraditions", LookMode.Deep);
+        Scribe_Values.Look(ref lastFoundedTick, "makersMarkLastFoundedTick");
         // Once released, recruited, sold or dead they no longer teach as prisoners, and a discarded pawn would not resolve on load.
         if (Scribe.mode == LoadSaveMode.Saving) heldAfterDefeat.RemoveAll(h => h.pawn == null || h.pawn.Discarded || !h.pawn.IsPrisonerOfColony);
         Scribe_Collections.Look(ref progress, "makersMarkLearnProgress", LookMode.Deep);

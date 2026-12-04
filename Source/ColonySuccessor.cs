@@ -50,23 +50,48 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
     public Pawn candidate;
     public SuccessorRule rule;
     private bool pending;
+    private bool waitingForMaster;
 
     public Pawn Candidate => candidate;
     public bool Pending => pending;
 
+    /// <summary>
+    /// True when the candidate is lost and nobody can be named: a change quest needs a colony master and the colony has none. The
+    /// quest waits rather than failing, and asks again once there is one.
+    /// </summary>
+    public bool Paused => pending && SuccessorRules.Candidates(rule).All(p => p == candidate);
+
     private bool GoalsDone => quest != null && quest.PartsListForReading.OfType<QuestPart_CraftingGoals>().Any(g => g.Signalled);
 
-    public bool QuestActionAvailable => quest != null && quest.State == QuestState.Ongoing && !GoalsDone;
+    public bool QuestActionAvailable => quest != null && quest.State == QuestState.Ongoing && !GoalsDone && !Paused;
     public string QuestActionLabel => (pending ? "MakersMark_SuccessorButtonLost" : "MakersMark_SuccessorButtonSwitch").Translate();
     public void QuestActionInvoke() => Open();
 
-    public override string DescriptionPart => pending ? "MakersMark_SuccessorPending".Translate(candidate?.LabelShort ?? "?").Resolve() : null;
+    public override string DescriptionPart => Paused ? "MakersMark_SuccessorPaused".Translate(candidate?.LabelShort ?? "?").Resolve() : pending ? "MakersMark_SuccessorPending".Translate(candidate?.LabelShort ?? "?").Resolve() : null;
 
     /// <summary>Marks the quest as asking for a successor if its candidate has been lost. Called on a timer by <see cref="ColonyQuestWatch"/>.</summary>
     public void Review()
     {
-        if (pending || quest == null || quest.State != QuestState.Ongoing || GoalsDone || !SuccessorRules.IsLost(candidate)) return;
+        if (quest == null || quest.State != QuestState.Ongoing || GoalsDone) return;
+        if (pending)
+        {
+            // A master has appeared since the quest paused: ask for a successor now.
+            if (waitingForMaster && !Paused)
+            {
+                waitingForMaster = false;
+                Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorLetterText".Translate(candidate?.LabelShort ?? "?"), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
+                Open();
+            }
+            return;
+        }
+        if (!SuccessorRules.IsLost(candidate)) return;
         pending = true;
+        if (Paused)
+        {
+            waitingForMaster = true;
+            Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorPausedLetterText".Translate(candidate?.LabelShort ?? "?"), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
+            return;
+        }
         Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorLetterText".Translate(candidate?.LabelShort ?? "?"), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
         Open();
     }
@@ -85,6 +110,7 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
         if (quest == null || quest.State != QuestState.Ongoing || GoalsDone || !SuccessorRules.IsEligible(pawn, rule)) return false;
         foreach (var holder in quest.PartsListForReading.OfType<ICandidateHolder>().ToList()) holder.SetCandidate(pawn);
         pending = false;
+        waitingForMaster = false;
         return true;
     }
 
@@ -101,6 +127,7 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
         Scribe_References.Look(ref candidate, "candidate");
         Scribe_Values.Look(ref rule, "rule");
         Scribe_Values.Look(ref pending, "pending");
+        Scribe_Values.Look(ref waitingForMaster, "waitingForMaster");
     }
 }
 

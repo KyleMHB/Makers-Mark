@@ -187,6 +187,8 @@ public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction, ICandidateHol
     public string inSignal;
     public Pawn candidate;
     public GearCategory category;
+    /// <summary>True for the change quest: the candidate is a master already, and declining keeps the current speciality instead of starting a founding quest.</summary>
+    public bool change;
     private bool pending;
 
     public bool Pending => pending;
@@ -230,6 +232,11 @@ public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction, ICandidateHol
     {
         if (!pending) return;
         pending = false;
+        if (change)
+        {
+            quest.End(QuestEndOutcome.Fail, sendLetter: false);
+            return;
+        }
         var trait = MakersMarkTraitDefOf.MakersMark_MasterCraftsman;
         var held = candidate?.story?.traits?.GetTrait(trait);
         if (held != null) candidate.story.traits.RemoveTrait(held);
@@ -248,6 +255,7 @@ public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction, ICandidateHol
         Scribe_Values.Look(ref inSignal, "inSignal");
         Scribe_References.Look(ref candidate, "candidate");
         Scribe_Values.Look(ref category, "category");
+        Scribe_Values.Look(ref change, "change");
         Scribe_Values.Look(ref pending, "pending");
     }
 }

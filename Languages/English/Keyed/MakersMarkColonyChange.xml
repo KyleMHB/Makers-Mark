@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The letter when the colony can change its speciality. -->
+  <MakersMark_ChangeLetterLabel>Change the colony's speciality</MakersMark_ChangeLetterLabel>
+  <MakersMark_ChangeLetterText>The colony has held its speciality for a year. A master can build a new body of work, in the same category or another, and a judge will visit. If it succeeds, you pick a new trait and the old speciality stays usable at two thirds of its size.</MakersMark_ChangeLetterText>
+  <MakersMark_ChangeChoose>Choose a category and a master</MakersMark_ChangeChoose>
+  <!-- The button on the known specialities window, and the reasons it is disabled. {0} time left. -->
+  <MakersMark_ChangeButton>Change speciality</MakersMark_ChangeButton>
+  <MakersMark_ChangeNoSpeciality>The colony has no speciality to change yet.</MakersMark_ChangeNoSpeciality>
+  <MakersMark_ChangeRunning>A change quest is already running.</MakersMark_ChangeRunning>
+  <MakersMark_ChangeTooSoon>The colony can change its speciality no sooner than a year after it founded it. {0} left.</MakersMark_ChangeTooSoon>
+  <MakersMark_ChangeNoMaster>The colony has no master craftsman who can take the quest.</MakersMark_ChangeNoMaster>
+  <!-- The offer dialog. -->
+  <MakersMark_ChangeDialogTitle>Change the speciality</MakersMark_ChangeDialogTitle>
+  <MakersMark_ChangeNoCandidate>No colonist can be named. A candidate must be an adult master craftsman of the colony.</MakersMark_ChangeNoCandidate>
+  <!-- {0} gear category. -->
+  <MakersMark_ChooseDeclineChangeConfirm>Decline {0}? The quest fails and the colony keeps its current speciality.</MakersMark_ChooseDeclineChangeConfirm>
+  <!-- A former colony speciality, in lists and on gear. {0} the colony's name. -->
+  <MakersMark_FormerSpeciality>{0} (former)</MakersMark_FormerSpeciality>
+  <!-- A paused quest: the candidate is lost and no colonist can be named. {0} the candidate. -->
+  <MakersMark_SuccessorPaused>{0} is lost to the quest and no colonist can take it. The quest is paused until one can.</MakersMark_SuccessorPaused>
+  <MakersMark_SuccessorPausedLetterText>{0} can no longer carry the quest, and no colonist can take their place yet. The quest is paused and asks for a successor again as soon as one can be named.</MakersMark_SuccessorPausedLetterText>
+</LanguageData>
