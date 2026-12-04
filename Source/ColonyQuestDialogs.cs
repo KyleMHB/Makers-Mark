@@ -101,7 +101,8 @@ public class Dialog_ChooseSpeciality : Window
         Text.Font = GameFont.Medium;
         Widgets.Label(new Rect(0f, 0f, inRect.width, 34f), "MakersMark_ChooseDialogTitle".Translate(part.category.Label()));
         Text.Font = GameFont.Small;
-        Widgets.Label(new Rect(0f, 38f, inRect.width, 44f), "MakersMark_ChooseDialogText".Translate());
+        bool canChoose = part.CanChoose;
+        Widgets.Label(new Rect(0f, 38f, inRect.width, 44f), canChoose ? "MakersMark_ChooseDialogText".Translate() : "MakersMark_QuestChooseNoMaster".Translate(part.candidate?.LabelShort ?? "?", part.category.Label()));
         var options = SpecialtyRoller.BonusesFor(part.category).ToList();
         var outRect = new Rect(0f, 88f, inRect.width, inRect.height - 88f - 48f);
         var view = new Rect(0f, 0f, outRect.width - 16f, options.Count * 40f);
@@ -112,7 +113,7 @@ public class Dialog_ChooseSpeciality : Window
             var row = new Rect(0f, i * 40f, view.width, 38f);
             if (i % 2 == 1) Widgets.DrawLightHighlight(row);
             Widgets.Label(new Rect(row.x, row.y + 6f, row.width - 130f, 30f), "MakersMark_ChooseOption".Translate(bonus.Describe(bonus.minPercent), bonus.minPercent, bonus.maxPercent));
-            if (Widgets.ButtonText(new Rect(row.xMax - 120f, row.y + 3f, 120f, 32f), "MakersMark_ChoosePick".Translate()))
+            if (Widgets.ButtonText(new Rect(row.xMax - 120f, row.y + 3f, 120f, 32f), "MakersMark_ChoosePick".Translate(), active: canChoose) && canChoose)
             {
                 part.Choose(bonus);
                 Close();

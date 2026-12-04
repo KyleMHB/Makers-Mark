@@ -43,7 +43,8 @@ public interface ICandidateHolder
 /// Asks for a successor when the quest's candidate is lost, and lets the player switch candidate at any time. Naming one calls
 /// <see cref="ICandidateHolder.SetCandidate"/> on every part of the quest that holds the candidate: the item count stays, while
 /// Crafting 14 and the masterpiece are the successor's own. A rescued candidate is not restored; the player can name them again.
-/// A quest whose candidate has already earned mastery (all goals met) has nothing to hand over, so it is left alone.
+/// This holds after the goals are met too: the goals reopen for the successor and a visit in progress ends. Once the quest has
+/// granted mastery, or its pick is waiting, there is nothing left to hand over, so it is left alone.
 /// </summary>
 public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
 {
@@ -61,9 +62,10 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
     /// </summary>
     public bool Paused => pending && SuccessorRules.Candidates(rule).All(p => p == candidate);
 
-    private bool GoalsDone => quest != null && quest.PartsListForReading.OfType<QuestPart_CraftingGoals>().Any(g => g.Signalled);
+    /// <summary>True once the quest has made its master, or its pick is waiting: the candidate's part is over.</summary>
+    private bool Settled => quest.PartOf<QuestPart_GrantMastery>()?.grantedTo != null || quest.PartOf<QuestPart_ChooseSpeciality>()?.Pending == true;
 
-    public bool QuestActionAvailable => quest != null && quest.State == QuestState.Ongoing && !GoalsDone && !Paused;
+    public bool QuestActionAvailable => quest != null && quest.State == QuestState.Ongoing && !Settled && !Paused;
     public string QuestActionLabel => (pending ? "MakersMark_SuccessorButtonLost" : "MakersMark_SuccessorButtonSwitch").Translate();
     public void QuestActionInvoke() => Open();
 
@@ -72,7 +74,7 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
     /// <summary>Marks the quest as asking for a successor if its candidate has been lost. Called on a timer by <see cref="ColonyQuestWatch"/>.</summary>
     public void Review()
     {
-        if (quest == null || quest.State != QuestState.Ongoing || GoalsDone) return;
+        if (quest == null || quest.State != QuestState.Ongoing || Settled) return;
         if (pending)
         {
             // A master has appeared since the quest paused: ask for a successor now.
@@ -107,7 +109,7 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
     /// <summary>Hands the quest to the pawn. Ignored if they do not meet the quest's rule.</summary>
     public bool Appoint(Pawn pawn)
     {
-        if (quest == null || quest.State != QuestState.Ongoing || GoalsDone || !SuccessorRules.IsEligible(pawn, rule)) return false;
+        if (quest == null || quest.State != QuestState.Ongoing || Settled || !SuccessorRules.IsEligible(pawn, rule)) return false;
         foreach (var holder in quest.PartsListForReading.OfType<ICandidateHolder>().ToList()) holder.SetCandidate(pawn);
         pending = false;
         waitingForMaster = false;

@@ -166,11 +166,16 @@ public class QuestPart_CraftingGoals : QuestPart, ICandidateHolder
     }
 }
 
-/// <summary>On its signal, gives the candidate the master craftsman trait, then sends its own signal.</summary>
+/// <summary>
+/// On its signal, gives the candidate the master craftsman trait, then sends its own signal. A candidate lost by then gets nothing
+/// and no signal is sent: the quest asks for a successor, whose goals bring the signal again.
+/// </summary>
 public class QuestPart_GrantMastery : QuestPart, ICandidateHolder
 {
     public string inSignal, outSignal;
     public Pawn candidate;
+    /// <summary>The master this quest made, once it has.</summary>
+    public Pawn grantedTo;
 
     public Pawn Candidate => candidate;
     public void SetCandidate(Pawn pawn) => candidate = pawn;
@@ -178,8 +183,9 @@ public class QuestPart_GrantMastery : QuestPart, ICandidateHolder
     public override void Notify_QuestSignalReceived(Signal signal)
     {
         base.Notify_QuestSignalReceived(signal);
-        if (signal.tag != inSignal) return;
+        if (signal.tag != inSignal || SuccessorRules.IsLost(candidate)) return;
         Grant(candidate);
+        grantedTo = candidate;
         if (!outSignal.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignal));
     }
 
@@ -194,6 +200,7 @@ public class QuestPart_GrantMastery : QuestPart, ICandidateHolder
     public override void ReplacePawnReferences(Pawn replace, Pawn with)
     {
         if (candidate == replace) candidate = with;
+        if (grantedTo == replace) grantedTo = with;
     }
 
     public override void ExposeData()
@@ -202,6 +209,7 @@ public class QuestPart_GrantMastery : QuestPart, ICandidateHolder
         Scribe_Values.Look(ref inSignal, "inSignal");
         Scribe_Values.Look(ref outSignal, "outSignal");
         Scribe_References.Look(ref candidate, "candidate");
+        Scribe_References.Look(ref grantedTo, "grantedTo");
     }
 }
 
@@ -227,7 +235,15 @@ public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction, ICandidateHol
     public string QuestActionLabel => "MakersMark_QuestChooseTrait".Translate();
     public void QuestActionInvoke() => Open();
 
-    public override string DescriptionPart => pending ? "MakersMark_QuestChoosePending".Translate(category.Label()).Resolve() : null;
+    /// <summary>
+    /// True when the pick can be made: in a quest that makes a master, only while the master it made (the candidate) is alive and
+    /// still the colony's, as the spec recommends. The change quest makes none, so the colony can always pick there.
+    /// </summary>
+    public bool CanChoose => quest.PartOf<QuestPart_GrantMastery>() == null || (!SuccessorRules.IsLost(candidate) && ColonyTraditions.IsColonyMaster(candidate));
+
+    public override string DescriptionPart => !pending ? null
+        : CanChoose ? "MakersMark_QuestChoosePending".Translate(category.Label()).Resolve()
+        : "MakersMark_QuestChooseNoMaster".Translate(candidate?.LabelShort ?? "?", category.Label()).Resolve();
 
     public override void Notify_QuestSignalReceived(Signal signal)
     {
@@ -247,7 +263,7 @@ public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction, ICandidateHol
     /// <summary>Founds the speciality with the picked trait and completes the quest.</summary>
     public Tradition Choose(CraftBonusDef bonus)
     {
-        if (!pending) return null;
+        if (!pending || !CanChoose) return null;
         var tradition = ColonyTraditions.Current?.Found(category, bonus);
         if (tradition == null) return null;
         pending = false;

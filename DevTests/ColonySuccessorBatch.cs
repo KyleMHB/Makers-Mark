@@ -4,6 +4,7 @@ using RimWorld;
 using RimWorld.Planet;
 using RimWorldDevTests;
 using Verse;
+using Verse.AI.Group;
 
 namespace MakersMark.DevTests;
 
@@ -16,7 +17,11 @@ public sealed class ColonySuccessorBatch : Batch
         Kidnap = P + "kidnapping-asks-for-a-successor", Banish = P + "banishment-asks-for-a-successor", Leave = P + "leaving-the-colony-asks-for-a-successor",
         Switch = P + "a-voluntary-switch-behaves-the-same", Later = P + "the-successors-later-items-add-to-the-count",
         Back = P + "a-rescued-candidate-can-be-switched-back-to", Rule = P + "the-successor-rule-is-a-parameter",
-        Before = P + "before-reload", Pending = P + "reload-keeps-the-pending-successor";
+        Before = P + "before-reload", Pending = P + "reload-keeps-the-pending-successor",
+        LostVisit = P + "a-candidate-lost-during-the-visit-asks-for-a-successor-whose-own-goals-bring-the-next-judge",
+        LostThenJudged = P + "a-judge-who-leaves-after-the-candidate-is-lost-grants-nothing",
+        SwitchVisit = P + "a-switch-during-the-visit-ends-it-with-no-cooldown",
+        AfterGrant = P + "after-the-grant-no-successor-is-asked-and-the-pick-needs-a-living-master";
 
     public override string Id => "makersmark-colonysuccessor";
     public override int SegmentCount => 2;
@@ -33,6 +38,10 @@ public sealed class ColonySuccessorBatch : Batch
         new PlannedCase(Later, Levels.Mechanical, "the successor's Excellent items add to the carried count and the former candidate's do not"),
         new PlannedCase(Back, Levels.PlayerWorkflow, "a rescued candidate is not restored on their own but can be named again"),
         new PlannedCase(Rule, Levels.Mechanical, "the colony-master rule accepts a master and rejects a colonist who is not one; the founding rule is the reverse"),
+        new PlannedCase(LostVisit, Levels.PlayerWorkflow, "a candidate killed while the judge visits asks for a successor; naming one ends the visit, keeps the count and reopens the personal goals, and meeting them brings a new judge"),
+        new PlannedCase(LostThenJudged, Levels.PlayerWorkflow, "a judge who leaves satisfied after the candidate was kidnapped completes nothing and grants the trait to nobody; the quest asks for a successor"),
+        new PlannedCase(SwitchVisit, Levels.PlayerWorkflow, "switching candidate while the judge visits ends the visit with no cooldown; the new candidate's goals bring the next judge at once"),
+        new PlannedCase(AfterGrant, Levels.PlayerWorkflow, "once the trait is granted a lost master asks for no successor; the pick waits for a living master made by the quest, and declining still works"),
         new PlannedCase(Before, Levels.Mechanical, "a quest with a pending successor is prepared for a reload"),
         new PlannedCase(Pending, Levels.Mechanical, "after a reload the quest still asks for a successor and naming one works"),
     };
@@ -142,8 +151,9 @@ public sealed class ColonySuccessorBatch : Batch
             var victim = workers[2];
             var q = Prepare(victim);
             var part = PartOf<QuestPart_Successor>(q);
-            var captor = Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer);
-            var raider = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Villager, null));
+            var captor = Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer && !f.Hidden && f.def.humanlikeFaction);
+            // A kidnapper with a faction, as in a raid: the vanilla letter names it.
+            var raider = PawnGenerator.GeneratePawn(new PawnGenerationRequest(captor.RandomPawnKind() ?? PawnKindDefOf.Villager, captor));
             captor.kidnapped.Kidnap(victim, raider);
             part.Review();
             c.Step(AskingForSuccessor(part), "the kidnapped candidate leaves the quest asking for a successor");
@@ -242,10 +252,117 @@ public sealed class ColonySuccessorBatch : Batch
             master.story.traits.RemoveTrait(master.story.traits.GetTrait(MakersMarkTraitDefOf.MakersMark_MasterCraftsman));
         }
 
+        // Quests that reach the judge's visit. Each ends its quest, so the reload below finds only its own.
+        sw.End(QuestEndOutcome.Fail, sendLetter: false);
+        var late = Enumerable.Range(0, 8).Select(i => Kit.Worker(ctx, new IntVec3(shop.minX + 1 + i, 0, shop.maxZ - 1), WorkTypeDefOf.Smithing, SkillDefOf.Crafting)).ToList();
+        foreach (var w in late) SetCrafting(w, 6);
+        void MeetGoals(Quest quest, Pawn candidate, int excellent)
+        {
+            SetCrafting(candidate, 14);
+            Produce(candidate, item, QualityCategory.Excellent, excellent);
+            Produce(candidate, item, QualityCategory.Masterwork, 1);
+            PartOf<QuestPart_CraftingGoals>(quest).Check();
+        }
+
+        {
+            var c = ctx.Begin(LostVisit);
+            var q = Start(late[0]);
+            var part = PartOf<QuestPart_Successor>(q);
+            var goals = PartOf<QuestPart_CraftingGoals>(q);
+            var visit = PartOf<QuestPart_JudgeVisit>(q);
+            MeetGoals(q, late[0], 11);
+            if (!Kit.Require(ctx, LostVisit, (visit.state == JudgeVisitState.Visiting && visit.judge != null, "the goals are met and a judge is visiting"))) yield break;
+            var judge = visit.judge;
+            late[0].Kill(null);
+            part.Review();
+            c.Step(AskingForSuccessor(part) && part.QuestActionAvailable, "the dead candidate asks for a successor although the goals were met");
+            CloseDialog();
+            c.Step(part.Appoint(late[1]), "a successor can be named during the visit");
+            c.Step(visit.state == JudgeVisitState.Idle && visit.judge == null, "the visit ended");
+            c.Step(judge.Spawned && judge.GetLord()?.LordJob is LordJob_VisitColony && visit.departingJudge == judge, "the judge is left to their lord to walk off");
+            c.Step(goals.items == 12 && !goals.masterpiece && !goals.SkillMet && !goals.Signalled, "the count stays and the personal goals reopen, not " + goals.items);
+            c.Step(PartOf<QuestPart_GrantMastery>(q).candidate == late[1], "the grant follows the successor");
+            judge.ExitMap(false, Rot4.North);
+            MeetGoals(q, late[1], 0);
+            c.Observe("state after the successor's goals", visit.state);
+            c.Step(visit.state == JudgeVisitState.Visiting && visit.judge != null && visit.judge != judge, "the successor's own goals bring a new judge");
+            visit.judge.ExitMap(false, Rot4.North);
+            q.End(QuestEndOutcome.Fail, sendLetter: false);
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(LostThenJudged);
+            var q = Start(late[2]);
+            var part = PartOf<QuestPart_Successor>(q);
+            var visit = PartOf<QuestPart_JudgeVisit>(q);
+            MeetGoals(q, late[2], 12);
+            if (!Kit.Require(ctx, LostThenJudged, (visit.state == JudgeVisitState.Visiting && visit.judge != null, "a judge is visiting"))) yield break;
+            var captor = Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer && !f.Hidden && f.def.humanlikeFaction && f != visit.judge.Faction);
+            captor.kidnapped.Kidnap(late[2], PawnGenerator.GeneratePawn(new PawnGenerationRequest(captor.RandomPawnKind() ?? PawnKindDefOf.Villager, captor)));
+            // The judge leaves satisfied before the timer has noticed the loss.
+            visit.visitStartTick = Find.TickManager.TicksGame - QuestPart_JudgeVisit.VisitTicks;
+            visit.judge.ExitMap(false, Rot4.North);
+            visit.Review();
+            c.Observe("state", visit.state);
+            c.Step(visit.state != JudgeVisitState.Done && !late[2].story.traits.HasTrait(MakersMarkTraitDefOf.MakersMark_MasterCraftsman), "the stage is not done and the kidnapped candidate gets no trait");
+            c.Step(!PartOf<QuestPart_ChooseSpeciality>(q).Pending && q.State == QuestState.Ongoing, "no pick opens and the quest runs on");
+            part.Review();
+            c.Step(AskingForSuccessor(part), "the quest asks for a successor");
+            CloseDialog();
+            q.End(QuestEndOutcome.Fail, sendLetter: false);
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(SwitchVisit);
+            var q = Start(late[3]);
+            var part = PartOf<QuestPart_Successor>(q);
+            var goals = PartOf<QuestPart_CraftingGoals>(q);
+            var visit = PartOf<QuestPart_JudgeVisit>(q);
+            MeetGoals(q, late[3], 12);
+            if (!Kit.Require(ctx, SwitchVisit, (visit.state == JudgeVisitState.Visiting, "a judge is visiting"))) yield break;
+            var judge = visit.judge;
+            c.Step(part.QuestActionAvailable && !part.Pending, "the switch button is offered during the visit");
+            c.Step(part.Appoint(late[4]), "the player switches candidate");
+            c.Step(visit.state == JudgeVisitState.Idle && visit.retryAtTick <= Find.TickManager.TicksGame, "the visit ended with no cooldown");
+            c.Step(goals.candidate == late[4] && goals.items == 13 && !goals.masterpiece && !goals.Signalled, "the count stays and the personal goals are the new candidate's");
+            judge.ExitMap(false, Rot4.North);
+            MeetGoals(q, late[4], 0);
+            c.Step(visit.state == JudgeVisitState.Visiting && visit.judge != judge, "the new candidate's goals bring a judge at once");
+            visit.judge.ExitMap(false, Rot4.North);
+            q.End(QuestEndOutcome.Fail, sendLetter: false);
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(AfterGrant);
+            var q = Start(late[5]);
+            var part = PartOf<QuestPart_Successor>(q);
+            var visit = PartOf<QuestPart_JudgeVisit>(q);
+            var choose = PartOf<QuestPart_ChooseSpeciality>(q);
+            MeetGoals(q, late[5], 12);
+            if (!Kit.Require(ctx, AfterGrant, (visit.state == JudgeVisitState.Visiting, "a judge is visiting"))) yield break;
+            visit.visitStartTick = Find.TickManager.TicksGame - QuestPart_JudgeVisit.VisitTicks;
+            visit.judge.ExitMap(false, Rot4.North);
+            visit.Review();
+            Find.WindowStack.TryRemove(typeof(Dialog_ChooseSpeciality));
+            if (!Kit.Require(ctx, AfterGrant, (ColonyTraditions.IsColonyMaster(late[5]) && choose.Pending, "the candidate is a master and the pick is pending"))) yield break;
+            c.Step(choose.CanChoose, "the living master can make the choice");
+            late[5].Kill(null);
+            part.Review();
+            c.Step(!part.Pending && !part.QuestActionAvailable && !Find.WindowStack.IsOpen<Dialog_NameSuccessor>(), "a master lost after the grant asks for no successor");
+            c.Step(!choose.CanChoose && choose.Choose(SpecialtyRoller.BonusesFor(category).First()) == null && choose.Pending, "with no living master made by the quest the pick cannot be made");
+            c.Step(ColonyTraditions.Current.Speciality == null, "no speciality was founded");
+            choose.Decline();
+            c.Step(q.State == QuestState.EndedFailed, "declining still ends the quest");
+            foreach (var letter in Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_FoundingOffer>().ToList()) Find.LetterStack.RemoveLetter(letter);
+            c.Conclude();
+        }
+
         {
             // Leave a quest asking for a successor, with 5 items, to carry across the reload.
             var c = ctx.Begin(Before);
-            sw.End(QuestEndOutcome.Fail, sendLetter: false);
             var holder = fresh[0];
             var q = Prepare(holder);
             var part = PartOf<QuestPart_Successor>(q);

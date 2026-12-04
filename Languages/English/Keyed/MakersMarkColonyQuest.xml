@@ -35,6 +35,8 @@
   <!-- The pending founding. {0} gear category. -->
   <MakersMark_QuestChoosePending>All goals are met. Choose the colony's {0} trait with the button below.</MakersMark_QuestChoosePending>
   <MakersMark_QuestChooseTrait>Choose the trait</MakersMark_QuestChooseTrait>
+  <!-- The pending founding when the master it made is dead or gone. {0} that master, {1} gear category. -->
+  <MakersMark_QuestChooseNoMaster>{0}, the master this quest made, is gone, so no one can choose the colony's {1} trait. You can still decline the category and start again.</MakersMark_QuestChooseNoMaster>
   <!-- The trait picker. {0} gear category. -->
   <MakersMark_ChooseDialogTitle>The colony's {0} speciality</MakersMark_ChooseDialogTitle>
   <MakersMark_ChooseDialogText>Pick the trait. Its size is rolled once within the range shown and never grows.</MakersMark_ChooseDialogText>
