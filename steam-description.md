@@ -8,7 +8,7 @@ In vanilla, a rifle from a pirate band and a rifle from an outlander town are th
 
 [h2]Faction specialities[/h2]
 
-[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/speciality.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/speciality.png[/img]
 
 At world generation about 60% of factions take a speciality in one kind of gear, with a trait of 10-15% to one stat, such as +12% damage on blades or +15% sharp armour on armour. The faction's info card shows both.
 
@@ -16,7 +16,7 @@ Weapons sort into Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy, and appar
 
 [h2]Traits on gear[/h2]
 
-[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/traits.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/traits.png[/img]
 
 Gear a specialist makes in its speciality carries the trait, and the item names the master who made it. Quality sets how many traits an item holds, from one at Normal and below to four at Legendary. Traits on different stats apply in full; a second or third trait on the same stat counts for a half and then a quarter.
 
@@ -24,13 +24,13 @@ The info card lists an item's traits on one line. Click it to see which faction 
 
 [h2]Master craftsmen[/h2]
 
-[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/masters.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/masters.png[/img]
 
 Each specialist keeps one to three named masters. They are real pawns who show up in the faction's raids and trade caravans. When one dies, joins another faction or is captured, the faction trains a replacement about a year later.
 
 [h2]Learning a speciality[/h2]
 
-[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/license.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/license.png[/img]
 
 Any of these teaches your colony a faction's speciality:
 
@@ -44,11 +44,11 @@ Once the colony knows a speciality, any master in your colony crafts with it.
 
 [h2]Reforging and seals[/h2]
 
-[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/reforge.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/reforge.png[/img]
 
 Select a weapon or piece of apparel and press Reforge to have a colony master rework it at a bench that can craft it, such as a machining table for a rifle. Reforging adds the trait of a speciality your colony knows to a free slot, or replaces one you choose. It costs materials, work and one seal of that faction.
 
-[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/reforge-window.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/reforge-window.png[/img]
 
 Seals come from a friendly faction's traders, its quest rewards, gifts from allies, and from hostile masters, raid leaders and attacked settlements. A faction that is always hostile can only be reached through the last of these.
 
@@ -69,6 +69,6 @@ Released under the GNU General Public License v3.0. Commercial use is allowed. D
 
 [url=https://ko-fi.com/I7L525WMJ6][img]https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white[/img][/url]
 [url=https://discord.gg/jSdyTbSYWQ][img]https://img.shields.io/badge/Discord-Join_the_server-5865F2?style=for-the-badge&logo=discord&logoColor=white[/img][/url]
-[url=https://github.com/KyleMHB/Makers-Mark][img]https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white[/img][/url]
+[url=https://github.com/kylosu/Makers-Mark][img]https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white[/img][/url]
 
 To report a problem, post in the comments with your Player.log file and your mod list.
