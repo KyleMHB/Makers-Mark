@@ -43,6 +43,28 @@ public sealed class ColonyTraditions : WorldComponent
         return true;
     }
 
+    /// <summary>
+    /// The colony's current speciality of its own, or null before it has founded one. It is the latest version: earlier ones stay
+    /// known, so masters still craft and reforge with them.
+    /// </summary>
+    public Tradition Speciality => known.Where(t => t.IsColony).OrderByDescending(t => t.version).FirstOrDefault();
+
+    /// <summary>
+    /// Founds the colony's own speciality in the category with the trait, its size rolled within the trait's range. It becomes
+    /// the current speciality, one version after any the colony founded before, and a known tradition. Returns it.
+    /// </summary>
+    public Tradition Found(GearCategory category, CraftBonusDef bonus)
+    {
+        if (bonus == null || !bonus.categories.Contains(category)) return null;
+        int version = known.Where(t => t.IsColony).Select(t => t.version).DefaultIfEmpty(0).Max() + 1;
+        var tradition = Tradition.ForColony(category, bonus, Rand.RangeInclusive(bonus.minPercent, bonus.maxPercent), version);
+        known.Add(tradition);
+        if (Verse.Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null)
+            Messages.Message("MakersMark_SpecialityFounded".Translate(tradition.category.Label(), tradition.Describe()),
+                MessageTypeDefOf.PositiveEvent, historical: false);
+        return tradition;
+    }
+
     /// <summary>The known traditions that may go on an item of this def: right category, at or below the faction's tech level, strongest first.</summary>
     public List<Tradition> KnownFor(ThingDef def) =>
         known.Where(t => t.AppliesTo(def)).OrderByDescending(t => t.percent).ToList();

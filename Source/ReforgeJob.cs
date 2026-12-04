@@ -27,16 +27,19 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         if (order == null) return null;
         var map = pawn.Map;
 
-        // One pick per job: the first that can go on now and has a seal in reach. A pick still waiting for its seal does not hold up the rest.
+        // One pick per job: the first that can go on now and has a seal in reach, or needs none (the colony's own tradition).
+        // A pick still waiting for its seal does not hold up the rest.
         Thing seal = null;
+        bool found = false;
         foreach (var pick in order.picks)
         {
             if (!Reforging.Check(t, pick.tradition, pick.slot).Accepted) continue;
+            if (!pick.tradition.NeedsSeal) { found = true; break; }
             seal = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(MakersMarkSealDefOf.MakersMark_Seal), PathEndMode.Touch,
                 TraverseParms.For(pawn), 9999f, s => FactionSeals.IsSealOf(s, pick.tradition.factionLoadId) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
-            if (seal != null) break;
+            if (seal != null) { found = true; break; }
         }
-        if (seal == null) return null;
+        if (!found) return null;
 
         var cost = Reforging.Cost(t);
         var stacks = new List<Thing>();
@@ -55,8 +58,13 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         if (bench == null || !pawn.CanReach(t, PathEndMode.Touch, Danger.Deadly)) return null;
 
         var job = JobMaker.MakeJob(MakersMarkSealDefOf.MakersMark_Reforge_Job, t, null, bench);
-        job.targetQueueB = new List<LocalTargetInfo> { seal };
-        job.countQueue = new List<int> { 1 };
+        job.targetQueueB = new List<LocalTargetInfo>();
+        job.countQueue = new List<int>();
+        if (seal != null)
+        {
+            job.targetQueueB.Add(seal);
+            job.countQueue.Add(1);
+        }
         int left = cost.count;
         foreach (var stack in stacks)
         {

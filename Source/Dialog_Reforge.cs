@@ -415,10 +415,11 @@ public class Dialog_Reforge : Window
             else
             {
                 report = Reforging.Check(item, tradition, OrderSlot(slot));
-                if (report.Accepted && seals < 1) report = "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
+                bool noSeal = !Reforging.HasSeal(map, tradition);
+                if (report.Accepted && noSeal) report = "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
                 else if (report.Accepted && materialsShort) report = "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, need);
                 if (!report.Accepted)
-                    shortReason = seals < 1 ? "MakersMark_ReforgeShortNoSeal".Translate()
+                    shortReason = noSeal ? "MakersMark_ReforgeShortNoSeal".Translate()
                         : materialsShort ? "MakersMark_ReforgeShortNoMaterials".Translate(cost.thingDef.label)
                         : "MakersMark_ReforgeShortUnavailable".Translate();
             }
@@ -563,12 +564,18 @@ public class Dialog_Reforge : Window
         StrengthBar(new Rect(x, row.y + row.height - 8f, traitWidth - 20f, 4f), c.tradition, c.bonus, ready);
         x += traitWidth + 8f;
 
-        var sealIcon = new Rect(x, row.y + (row.height - 20f) / 2f, 20f, 20f);
-        GUI.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.45f);
-        Widgets.DefIcon(sealIcon, MakersMarkSealDefOf.MakersMark_Seal);
-        GUI.color = c.seals > 0 ? Color.white : Muted;
+        // The colony's own tradition needs no seal, so its row leaves the seal column empty.
+        bool needsSeal = c.tradition.NeedsSeal;
+        if (needsSeal)
+        {
+            var sealIcon = new Rect(x, row.y + (row.height - 20f) / 2f, 20f, 20f);
+            GUI.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+            Widgets.DefIcon(sealIcon, MakersMarkSealDefOf.MakersMark_Seal);
+            GUI.color = c.seals > 0 ? Color.white : Muted;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(new Rect(sealIcon.xMax + 4f, row.y, sealWidth - 24f, row.height), c.seals.ToString());
+        }
         Text.Anchor = TextAnchor.MiddleLeft;
-        Widgets.Label(new Rect(sealIcon.xMax + 4f, row.y, sealWidth - 24f, row.height), c.seals.ToString());
         x += sealWidth + 8f;
 
         GUI.color = ready ? Good : Bad;
@@ -578,7 +585,7 @@ public class Dialog_Reforge : Window
         Text.Anchor = TextAnchor.UpperLeft;
         GUI.color = Color.white;
         // Most rows wait on a seal, so the tooltip says where this faction's seals come from.
-        if (!ready) TooltipHandler.TipRegion(row, c.seals < 1 ? c.report.Reason + "\n\n" + SealSources.HowToGet(c.tradition) : c.report.Reason);
+        if (!ready) TooltipHandler.TipRegion(row, needsSeal && c.seals < 1 ? c.report.Reason + "\n\n" + SealSources.HowToGet(c.tradition) : c.report.Reason);
         // Clicking the selected slot's pick again clears it; a row that cannot go in this slot now is not picked.
         if (Widgets.ButtonInvisible(row))
         {
@@ -723,22 +730,24 @@ public class Dialog_Reforge : Window
         // Full cost for every trait: each pick is its own job.
         var chosen = plan.Where(p => p != null).ToList();
         int times = Math.Max(1, chosen.Count);
+        // Only faction traditions cost a seal; the colony's own needs none, so a plan of only those has no seal line.
+        var withSeal = chosen.Where(t => t.NeedsSeal).ToList();
         var cost = Reforging.Cost(item);
         int have = Reforging.MaterialsOn(map, cost.thingDef);
         Requirement(new Rect(x2, row1, w2 - Gap, 24f), cost.thingDef,
             "MakersMark_ReforgeCostMaterial".Translate(cost.thingDef.LabelCap, cost.count * times, have), have >= cost.count * times);
-        if (chosen.Count == 1)
+        if (withSeal.Count == 1)
         {
-            int seals = FactionSeals.Count(map, chosen[0].factionLoadId);
+            int seals = FactionSeals.Count(map, withSeal[0].factionLoadId);
             Requirement(new Rect(x2, row2, w2 - Gap, 24f), MakersMarkSealDefOf.MakersMark_Seal,
-                "MakersMark_ReforgeCostSeal".Translate(chosen[0].factionName, seals), seals > 0);
+                "MakersMark_ReforgeCostSeal".Translate(withSeal[0].factionName, seals), seals > 0);
         }
-        else if (chosen.Count > 1)
+        else if (withSeal.Count > 1)
         {
-            var counts = chosen.Select(t => (t, n: FactionSeals.Count(map, t.factionLoadId))).ToList();
+            var counts = withSeal.Select(t => (t, n: FactionSeals.Count(map, t.factionLoadId))).ToList();
             string tip = string.Join("\n", counts.Select(c => "MakersMark_ReforgeCostSeal".Translate(c.t.factionName, c.n).Resolve()));
             Requirement(new Rect(x2, row2, w2 - Gap, 24f), MakersMarkSealDefOf.MakersMark_Seal,
-                "MakersMark_ReforgeCostSeals".Translate(chosen.Count), counts.All(c => c.n > 0), tip);
+                "MakersMark_ReforgeCostSeals".Translate(withSeal.Count), counts.All(c => c.n > 0), tip);
         }
 
         // Work is time, not something the colony can lack, so it has no tick.

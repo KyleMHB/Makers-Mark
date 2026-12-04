@@ -2,6 +2,8 @@
 <LanguageData>
   <!-- Learned specialities. {0} faction name, {1} gear category, {2} the trait such as +12% damage. -->
   <MakersMark_TraditionLearned>The colony has learned the {1} speciality of {0}: {2}.</MakersMark_TraditionLearned>
+  <!-- The colony founded a speciality of its own. {0} gear category, {1} the trait such as +12% damage. -->
+  <MakersMark_SpecialityFounded>The colony has founded its own {0} speciality: {1}.</MakersMark_SpecialityFounded>
   <!-- The Factions tab button; {0} is how many the colony knows. -->
   <MakersMark_KnownButton>Known specialities ({0})</MakersMark_KnownButton>
   <MakersMark_KnownTitle>Known specialities</MakersMark_KnownTitle>

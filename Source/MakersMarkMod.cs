@@ -32,10 +32,13 @@ public static class Patch_Faction_GetReportText
 
 public static class FactionText
 {
-    /// <summary>The info card text for a specialist faction ("Specialty: Blade" and its trait), or null for any other.</summary>
+    /// <summary>
+    /// The info card text for a specialist faction ("Specialty: Blade" and its trait), or for the player's colony once it has
+    /// founded a speciality of its own; null for any other.
+    /// </summary>
     public static string SpecialtyBlock(Faction faction)
     {
-        var tradition = MakersMarkWorld.Current?.SpecialtyOf(faction);
+        var tradition = faction != null && faction.IsPlayer ? ColonyTraditions.Current?.Speciality : MakersMarkWorld.Current?.SpecialtyOf(faction);
         var bonus = tradition?.Bonus;
         if (bonus == null) return null;
         return "MakersMark_FactionSpecialty".Translate(tradition.category.Label()).Resolve() + "\n"

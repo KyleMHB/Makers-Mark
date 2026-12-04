@@ -132,7 +132,7 @@ public class ReforgeBenchExtension : DefModExtension { }
 
 /// <summary>
 /// Reforging: a colony master adds a known tradition's tag to a piece of gear at a smithy. It costs materials scaled by the
-/// gear's market value, work time and one seal of the tradition's faction. It takes a free slot or overwrites a filled one, and
+/// gear's market value, work time and one seal of the tradition's faction (none for the colony's own). It takes a free slot or overwrites a filled one, and
 /// the gear's quality is untouched. Orders are placed from the gear's Reforge button and carried out by
 /// <see cref="JobDriver_Reforge"/>.
 /// </summary>
@@ -230,10 +230,13 @@ public static class Reforging
         return CheckSupplies(item, tradition, map);
     }
 
+    /// <summary>True when a reforge with this tradition has its seal on the map, or needs none (the colony's own tradition).</summary>
+    public static bool HasSeal(Map map, Tradition tradition) => !tradition.NeedsSeal || FactionSeals.Count(map, tradition.factionLoadId) >= 1;
+
     /// <summary>The seal and the materials a reforge of this gear with this tradition needs, on the map.</summary>
     public static AcceptanceReport CheckSupplies(Thing item, Tradition tradition, Map map)
     {
-        if (FactionSeals.Count(map, tradition.factionLoadId) < 1) return "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
+        if (!HasSeal(map, tradition)) return "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
         var cost = Cost(item);
         if (map != null && MaterialsOn(map, cost.thingDef) < cost.count)
             return "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, cost.count);
@@ -251,15 +254,17 @@ public static class Reforging
         if (order == null || tags == null) return false;
         var cost = Cost(item);
         var pack = pawn.inventory.innerContainer;
-        // The job fetched one faction's seal: the pick it was for is the first that can go on now and whose seal is in the pack.
-        var pick = order.picks.FirstOrDefault(p => Check(item, p.tradition, p.slot).Accepted && pack.Any(t => FactionSeals.IsSealOf(t, p.tradition.factionLoadId)));
+        // The job fetched one faction's seal, or none for the colony's own tradition: the pick it was for is the first that can go
+        // on now and whose seal, if it needs one, is in the pack.
+        var pick = order.picks.FirstOrDefault(p => Check(item, p.tradition, p.slot).Accepted
+            && (!p.tradition.NeedsSeal || pack.Any(t => FactionSeals.IsSealOf(t, p.tradition.factionLoadId))));
         if (pick == null) return false;
-        var seal = pack.First(t => FactionSeals.IsSealOf(t, pick.tradition.factionLoadId));
+        var seal = pick.tradition.NeedsSeal ? pack.First(t => FactionSeals.IsSealOf(t, pick.tradition.factionLoadId)) : null;
         if (pack.Where(t => t.def == cost.thingDef).Sum(t => t.stackCount) < cost.count) return false;
 
         bool applied = pick.slot < 0 ? tags.Add(pick.tradition) : tags.Overwrite(pick.slot, pick.tradition);
         if (!applied) return false;
-        Spend(pack, seal, 1);
+        if (seal != null) Spend(pack, seal, 1);
         int left = cost.count;
         foreach (var stack in pack.Where(t => t.def == cost.thingDef).ToList())
         {
@@ -325,7 +330,8 @@ public static class Reforging
 
     /// <summary>
     /// Everything a whole order needs to be placed now: each pick fits its slot, no faction twice, a master, a seal of each
-    /// faction and the materials for every pick on the map.
+    /// faction and the materials for every pick on the map. Two versions of the colony's own tradition count as different
+    /// traditions, and neither needs a seal.
     /// </summary>
     public static AcceptanceReport CheckOrder(Thing item, List<ReforgePick> picks, Map map)
     {
@@ -334,12 +340,12 @@ public static class Reforging
         {
             var report = Check(item, pick.tradition, pick.slot);
             if (!report.Accepted) return report;
-            if (picks.Count(p => p.tradition.factionLoadId == pick.tradition.factionLoadId) > 1)
+            if (picks.Count(p => p.tradition.factionLoadId == pick.tradition.factionLoadId && p.tradition.version == pick.tradition.version) > 1)
                 return "MakersMark_ReforgeHasTag".Translate();
         }
         if (!HasMaster()) return "MakersMark_ReforgeNoMaster".Translate();
         foreach (var pick in picks)
-            if (FactionSeals.Count(map, pick.tradition.factionLoadId) < 1) return "MakersMark_ReforgeNoSeal".Translate(pick.tradition.factionName);
+            if (!HasSeal(map, pick.tradition)) return "MakersMark_ReforgeNoSeal".Translate(pick.tradition.factionName);
         var cost = Cost(item);
         if (map != null && MaterialsOn(map, cost.thingDef) < cost.count * picks.Count)
             return "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, cost.count * picks.Count);

@@ -26,6 +26,12 @@ public sealed class Tradition : IExposable
     /// <summary>The faction's tech level when the tradition was created. Tags only go on items at or below it.</summary>
     public TechLevel techLevel;
 
+    /// <summary>
+    /// Tells the colony's own traditions apart when it changes speciality within one category: each founding is the next version.
+    /// Faction traditions, and every tradition in a save from before versions, are version 0.
+    /// </summary>
+    public int version;
+
     public Tradition() { }
 
     public Tradition(Faction faction, GearCategory category, CraftBonusDef bonus, int percent)
@@ -42,8 +48,24 @@ public sealed class Tradition : IExposable
     public Tradition Copy() => new Tradition
     {
         factionLoadId = factionLoadId, factionName = factionName, category = category,
-        bonusDefName = bonusDefName, percent = percent, techLevel = techLevel,
+        bonusDefName = bonusDefName, percent = percent, techLevel = techLevel, version = version,
     };
+
+    /// <summary>
+    /// The colony's own speciality: the player faction's tradition at the given version. It has no tech cap, since the colony
+    /// only makes what it has researched.
+    /// </summary>
+    public static Tradition ForColony(GearCategory category, CraftBonusDef bonus, int percent, int version) => new Tradition
+    {
+        factionLoadId = Faction.OfPlayer.loadID, factionName = Faction.OfPlayer.Name, category = category,
+        bonusDefName = bonus.defName, percent = percent, techLevel = TechLevel.Archotech, version = version,
+    };
+
+    /// <summary>True for the colony's own tradition, which its masters work in without a seal.</summary>
+    public bool IsColony => Faction.OfPlayerSilentFail?.loadID == factionLoadId;
+
+    /// <summary>True when reforging with the tradition spends one of its faction's seals: every tradition but the colony's own.</summary>
+    public bool NeedsSeal => !IsColony;
 
     /// <summary>The trait's def, or null when the def is gone (the mod that added it was removed).</summary>
     public CraftBonusDef Bonus => DefDatabase<CraftBonusDef>.GetNamedSilentFail(bonusDefName);
@@ -51,8 +73,8 @@ public sealed class Tradition : IExposable
     /// <summary>The faction the tradition belongs to, or null when it no longer exists.</summary>
     public Faction Faction => Find.FactionManager?.AllFactionsListForReading.Find(f => f.loadID == factionLoadId);
 
-    /// <summary>True when the tradition is the same faction's craft in the same category. The trait is not compared.</summary>
-    public bool SameAs(Tradition other) => other != null && other.factionLoadId == factionLoadId && other.category == category;
+    /// <summary>True when the tradition is the same faction's craft in the same category and version. The trait is not compared.</summary>
+    public bool SameAs(Tradition other) => other != null && other.factionLoadId == factionLoadId && other.category == category && other.version == version;
 
     /// <summary>
     /// True when a tag from this tradition may go on the item: it takes tags, is in the tradition's category and sits at or
@@ -72,5 +94,7 @@ public sealed class Tradition : IExposable
         Scribe_Values.Look(ref bonusDefName, "makersMarkBonus");
         Scribe_Values.Look(ref percent, "makersMarkPercent");
         Scribe_Values.Look(ref techLevel, "makersMarkTechLevel");
+        // Defaults to 0, so faction traditions save as before and older saves load as version 0.
+        Scribe_Values.Look(ref version, "makersMarkVersion", 0);
     }
 }
