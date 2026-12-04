@@ -56,6 +56,12 @@ public sealed class ProvingRitualBatch : Batch
 
     private static void ClosePicker() => Find.WindowStack.TryRemove(typeof(Dialog_ChooseSpeciality));
 
+    // A judge left on the map by a failed ritual is gone long before the 15-day cooldown ends; no new judge comes while they stay.
+    private static void SeeOffJudge(QuestPart_JudgeVisit visit)
+    {
+        if (visit.departingJudge != null && visit.departingJudge.Spawned) visit.departingJudge.ExitMap(false, Rot4.North);
+    }
+
     private static void FinishGoals(Quest quest, Pawn candidate, ThingDef item)
     {
         Produce(candidate, item, QualityCategory.Excellent, 12);
@@ -103,6 +109,7 @@ public sealed class ProvingRitualBatch : Batch
             c.Step(!visit.RitualOpen, "the ritual is not open during the cooldown");
             c.Step(ProvingRitual.ColonyHoldsLoved() && RitualOf(ideo) != null && RitualOf(ideo).behavior != null, "the colony still holds Loved and the ritual precept is still filled");
             c.Step(ProvingRitual.CantHoldReason() != null, "the ritual cannot be held during the cooldown");
+            SeeOffJudge(visit);
             visit.retryAtTick = Find.TickManager.TicksGame;
             visit.ritualBlockedUntilTick = Find.TickManager.TicksGame;
             visit.Review();
@@ -270,10 +277,11 @@ public sealed class ProvingRitualBatch : Batch
             c.Step(!visit.RitualOpen && ProvingRitual.StageFor(workers[2]) == null, "the ritual cannot be held again during the cooldown");
             visit.Review();
             c.Step(visit.state == JudgeVisitState.Waiting, "the stage keeps waiting");
+            SeeOffJudge(visit);
             visit.retryAtTick = now;
             visit.ritualBlockedUntilTick = now;
             visit.Review();
-            c.Step(visit.state == JudgeVisitState.Visiting && visit.judge != judge && visit.RitualOpen, "after the cooldown a new judge comes and the ritual is open again");
+            c.Step(visit.state == JudgeVisitState.Visiting && visit.judge != null && visit.judge.Spawned && visit.RitualOpen, "after the cooldown a new judge comes and the ritual is open again");
             visit.ResolveRitual(false);
             ctx.Remember("failed", workers[2].thingIDNumber.ToString());
             c.Conclude();
