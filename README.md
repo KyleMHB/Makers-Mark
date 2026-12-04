@@ -14,7 +14,7 @@ Learned specialities, traits and item records stay when a faction is destroyed o
 
 ## Installation
 
-Copy the mod folder into `RimWorld/Mods`. Requires Harmony and [Maker Record](https://github.com/KyleMHB/Maker-Record). Supports RimWorld 1.6 and 1.7.
+Copy the mod folder into `RimWorld/Mods`. Requires Harmony and [Maker Record](https://github.com/kylosu/Maker-Record). Supports RimWorld 1.6 and 1.7.
 
 ## For modders
 

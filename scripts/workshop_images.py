@@ -555,8 +555,8 @@ def lost():
 
 
 def lost_reach():
-    """A follow-up to lost(): the recovered tradition is knowledge, not one item. Masters put it on every piece they
-    craft in its category, of any era, and reforge it onto gear the colony already owns."""
+    """A follow-up to lost(): the recovered tradition is knowledge, not one item. Masters reforge it onto any piece in
+    its category, of any era, for one ancient relic part each; crafting never adds it on its own."""
     h, cy = 640, 250
     gear = [("Medieval", "Plate armour", "PlateArmor"), ("Industrial", "Flak jacket", "FlakJacket"),
             ("Spacer", "Marine armour", "PowerArmor")]
@@ -576,8 +576,8 @@ def lost_reach():
         centred(d, x, cy + 138, name, font(26, "semibold"), TEXT)
         centred(d, x, cy + 174, "+22% sharp armour", font(24, "bold"), GOOD)
     y = 500
-    for line in ["Every master in your colony adds it to all the armour they craft, of any era.",
-                 "Armour you already own takes it by reforging, for one ancient relic part each."]:
+    for line in ["Your masters reforge it onto armour of any era, for one ancient relic part each.",
+                 "You choose every piece that carries it."]:
         centred(d, W // 2, y, line, font(28), TEXT)
         y += 44
     save(im, "lost-tradition-reach.png")
