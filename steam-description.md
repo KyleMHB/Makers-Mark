@@ -24,6 +24,8 @@ The info card lists an item's traits on one line. Click it to see which faction 
 
 [h2]Master craftsmen[/h2]
 
+[img]https://raw.githubusercontent.com/KyleMHB/Makers-Mark/refs/heads/main/docs/images/workshop/masters.png[/img]
+
 Each specialist keeps one to three named masters. They are real pawns who show up in the faction's raids and trade caravans. When one dies, joins another faction or is captured, the faction trains a replacement about a year later.
 
 [h2]Learning a speciality[/h2]
