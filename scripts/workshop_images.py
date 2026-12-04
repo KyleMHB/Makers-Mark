@@ -28,7 +28,8 @@ ITEM_TEX = ROOT / "Textures" / "Things" / "Item"
 #     World/WorldObjects/Expanding/Empire UI/Icons/PassionMajor UI/Icons/Prisoner UI/Commands/Trade \
 #     UI/Letters/LetterUnopened Things/Building/Misc/AncientTerminal/AncientTerminal_south \
 #     World/WorldObjects/Expanding/Sites/AncientComplex World/WorldObjects/Expanding/Sites/AncientRelic \
-#     Things/Item/Special/TechprintUltratech \
+#     Things/Item/Special/TechprintUltratech Things/Pawn/Humanlike/Apparel/FlakJacket/FlakJacket \
+#     Things/Pawn/Humanlike/Apparel/PowerArmor/PowerArmor \
 #     World/Biomes/TemperateForest World/Biomes/TemperateSwamp World/Biomes/AridShrubland World/Biomes/Desert \
 #     World/Biomes/BorealForest World/Biomes/Tundra World/Biomes/Ocean \
 #     World/Hills/SmallHills World/Hills/LargeHills World/Hills/Mountains --out work/art
@@ -553,6 +554,35 @@ def lost():
     save(im, "lost-tradition.png")
 
 
+def lost_reach():
+    """A follow-up to lost(): the recovered tradition is knowledge, not one item. Masters put it on every piece they
+    craft in its category, of any era, and reforge it onto gear the colony already owns."""
+    h, cy = 640, 250
+    gear = [("Medieval", "Plate armour", "PlateArmor"), ("Industrial", "Flak jacket", "FlakJacket"),
+            ("Spacer", "Marine armour", "PowerArmor")]
+    xs = [600, 850, 1100]
+    im = card_map(W, h, [(190, cy + 40, ANCIENT)] + [(x, cy + 40, ANCIENT) for x in xs])
+    d = ImageDraw.Draw(im)
+    title(d, W // 2, 36, "A TRADITION, NOT A SINGLE ITEM", 46, anchor="ma")
+    medallion(im, 190, cy, 104, ANCIENT[3], sprite("TechprintUltratech"), badge=("AncientRelic", ANCIENT[2]))
+    for x, (_, _, art) in zip(xs, gear):
+        medallion(im, x, cy, 84, ANCIENT[3], sprite(art), badge=("AncientRelic", ANCIENT[2]))
+    d = ImageDraw.Draw(im)
+    centred(d, 190, cy + 128, "The Ironclad Protocol", font(26, "semibold"), TEXT)
+    centred(d, 190, cy + 164, "KNOWN BY YOUR COLONY", font(20, "semibold"), ANCIENT[2])
+    d.polygon([(372, cy - 20), (412, cy), (372, cy + 20)], fill=MUTED)
+    for x, (era, name, _) in zip(xs, gear):
+        centred(d, x, cy + 108, era.upper(), font(20, "semibold"), ANCIENT[2])
+        centred(d, x, cy + 138, name, font(26, "semibold"), TEXT)
+        centred(d, x, cy + 174, "+22% sharp armour", font(24, "bold"), GOOD)
+    y = 500
+    for line in ["Every master in your colony adds it to all the armour they craft, of any era.",
+                 "Armour you already own takes it by reforging, for one ancient relic part each."]:
+        centred(d, W // 2, y, line, font(28), TEXT)
+        y += 44
+    save(im, "lost-tradition-reach.png")
+
+
 def preview():
     """About/Preview.png: the title over three factions and their crafts, at RimWorld's 16:9 preview size."""
     pw, ph, cy = 1280, 720, 385
@@ -579,4 +609,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["preview"]:
         preview()
     else:
-        speciality(); traits(); masters(); license(); reforge(); founding(); lost()
+        speciality(); traits(); masters(); license(); reforge(); founding(); lost(); lost_reach()
