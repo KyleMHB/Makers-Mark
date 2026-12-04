@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using RimWorldDevTests;
 using Verse;
 
@@ -111,7 +112,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             }
             var item = Make(sword, "MakersMark_Lost_PortersFrame");
             string breakdown = StatDefOf.Mass.Worker.GetExplanationFull(StatRequest.For(item), StatDefOf.Mass.toStringNumberSense, MassOf(item));
-            c.Step(breakdown.Contains("Lost tradition: x0.8"), "the Mass breakdown lists the lost tradition's factor");
+            c.Step(breakdown.Contains("Lost tradition: X0.8"), "the Mass breakdown lists the lost tradition's factor");
             c.Conclude();
         }
 
@@ -229,7 +230,6 @@ public sealed class LostTraditionEffectsBatch : Batch
             double sweep = PerfTiming.MsPerCall(OneSweep, 5);
             c.Observe("sweepMs", sweep).Observe("situation", $"one sweep: {ItemsAtScale} damaged items and 30 colonists' gear, every 250 ticks");
             c.Expect("sweepMs", $"< {SweepBudgetMs}");
-            c.Check(sweep < SweepBudgetMs, $"a self-repair sweep takes {sweep:F3} ms, over the {SweepBudgetMs} ms budget");
 
             // The hit patches, on their common path: gear with no effect, and a hit on a person.
             var target = (Apparel)Make(vest);
@@ -244,7 +244,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("gearHitAddedMs", wear.AddedMsPerCall).Observe("personHitAddedMs", mech.AddedMsPerCall).Observe("hitsAddedMsAtScale", hits)
                 .Observe("hitsAtScale", HitsAtScale);
             c.Expect("hitsAddedMsAtScale", $"< {HitBudgetMs}");
-            c.Check(hits < HitBudgetMs, $"the hit patches add {hits:F3} ms to {HitsAtScale} hits, over the {HitBudgetMs} ms budget");
+            c.Check(sweep < SweepBudgetMs && hits < HitBudgetMs,
+                $"a self-repair sweep takes {sweep:F3} ms (budget {SweepBudgetMs}) and the hit patches add {hits:F3} ms to {HitsAtScale} hits (budget {HitBudgetMs})");
         }
         finally
         {
@@ -285,5 +286,5 @@ public sealed class LostTraditionEffectsBatch : Batch
         return d.Amount;
     }
 
-    private static float MassOf(Thing item) => StatDefOf.Mass.Worker.GetValueUnfinalized(StatRequest.For(item), false);
+    private static float MassOf(Thing item) => StatDefOf.Mass.Worker.GetValue(StatRequest.For(item));
 }

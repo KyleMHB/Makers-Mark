@@ -177,12 +177,15 @@ public class CompLostEffects : ThingComp
     }
 }
 
-/// <summary>Puts the effects comp on every item that can take a tag, at startup, like the tag comp.</summary>
+/// <summary>Puts the effects comp on every item that can take a tag, and the mass part on the Mass stat, at startup.</summary>
 [StaticConstructorOnStartup]
 public static class LostEffectComps
 {
     static LostEffectComps()
     {
+        var mass = StatDefOf.Mass;
+        mass.parts ??= new List<StatPart>();
+        if (!mass.parts.Any(p => p is StatPart_LostMass)) mass.parts.Add(new StatPart_LostMass { parentStat = mass });
         foreach (var def in DefDatabase<ThingDef>.AllDefsListForReading)
         {
             if (!typeof(ThingWithComps).IsAssignableFrom(def.thingClass) || !GearClassifier.TakesTags(def)) continue;
@@ -193,7 +196,10 @@ public static class LostEffectComps
     }
 }
 
-/// <summary>Less mass for gear with <see cref="LostEffect.LessMass"/>. Added to the Mass stat by <c>1.7/Patches/LostTraditionEffects.xml</c>.</summary>
+/// <summary>
+/// Less mass for gear with <see cref="LostEffect.LessMass"/>. Added to the Mass stat at startup by <see cref="LostEffectComps"/>:
+/// the stat already has parts, so it is not cached for good the way a partless stat is.
+/// </summary>
 public class StatPart_LostMass : StatPart
 {
     public override void TransformValue(StatRequest req, ref float val)
