@@ -11,6 +11,7 @@
   "modSets": {
     "default": ["brrainz.harmony", "ludeon.rimworld", "kylemhb.makerrecord", "kylemhb.makersmark"],
     "dlcs": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "ludeon.rimworld.anomaly", "ludeon.rimworld.odyssey", "kylemhb.makerrecord", "kylemhb.makersmark"],
+    "takers": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "ludeon.rimworld.anomaly", "ludeon.rimworld.odyssey", "kylemhb.makersandtakers", "kylemhb.makerrecord", "kylemhb.makersmark"],
     "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "kylemhb.makerrecord", "kylemhb.makersmark"]
   },
   "batchModSets": {
@@ -21,6 +22,7 @@
     "makersmark-reforging": "dlcs",
     "makersmark-colonyspeciality": "dlcs",
     "makersmark-colonyquest": "dlcs",
+    "makersmark-selfmade": "takers",
     "makersmark-licenses": "dlcs",
     "makersmark-sealsources": "dlcs",
     "makersmark-offers": "dlcs",
