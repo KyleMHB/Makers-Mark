@@ -5,7 +5,7 @@
 	<MakersMark_TagSlotsDesc>Занято ячеек для черт: {0} из {1}. Чем выше качество, тем больше черт.</MakersMark_TagSlotsDesc>
 	<MakersMark_TagStatPart>Черты: x{0}</MakersMark_TagStatPart>
 	<MakersMark_TagsLabel>Черты</MakersMark_TagsLabel>
-	<MakersMark_TagsDesc>Каждая черта происходит из специализации фракции. Показатели на этой карточке уже учитывают их.</MakersMark_TagsDesc>
+	<MakersMark_TagsDesc>Каждая черта происходит из специализации фракции, специализации самой колонии или утерянной традиции. Показатели на этой карточке уже учитывают их.</MakersMark_TagsDesc>
 	<MakersMark_TagsDescLine>- {0}</MakersMark_TagsDescLine>
 	<MakersMark_TagsShareDesc>Черта с пометкой «засчитывается» делит показатель с более сильной чертой, поэтому действует лишь частично. Черты для разных показателей действуют полностью; вторая черта для одного показателя засчитывается наполовину, третья — на четверть.</MakersMark_TagsShareDesc>
 	<MakersMark_TagTip>{0}: {1}</MakersMark_TagTip>

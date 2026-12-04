@@ -5,7 +5,7 @@
   <!-- The info card's one line for an item's traits: the label, then each trait's effect, joined by commas. -->
   <MakersMark_TagsLabel>Traits</MakersMark_TagsLabel>
   <!-- Shown when the line is clicked, followed by one MakersMark_TagsDescLine per trait. -->
-  <MakersMark_TagsDesc>Each trait comes from a faction's speciality. The stats on this card already include them.</MakersMark_TagsDesc>
+  <MakersMark_TagsDesc>Each trait comes from a faction's speciality, the colony's own, or a lost tradition. The stats on this card already include them.</MakersMark_TagsDesc>
   <!-- {0} is the trait, such as "Free Town (Blade): +12% damage (counts 50%)". -->
   <MakersMark_TagsDescLine>- {0}</MakersMark_TagsDescLine>
   <!-- Repeats of one stat shrink. {0} is the share that counts, such as 50%. -->

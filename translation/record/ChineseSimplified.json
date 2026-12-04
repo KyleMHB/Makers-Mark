@@ -229,7 +229,7 @@
  "Keyed:MakersMark_TagStatPart": "Traits: x{0}",
  "Keyed:MakersMark_TagTip": "{0}: {1}",
  "Keyed:MakersMark_TagValue": "{0} ({1}): {2}",
- "Keyed:MakersMark_TagsDesc": "Each trait comes from a faction's speciality. The stats on this card already include them.",
+ "Keyed:MakersMark_TagsDesc": "Each trait comes from a faction's speciality, the colony's own, or a lost tradition. The stats on this card already include them.",
  "Keyed:MakersMark_TagsDescLine": "- {0}",
  "Keyed:MakersMark_TagsLabel": "Traits",
  "Keyed:MakersMark_TagsShareDesc": "A trait marked \"counts\" shares its stat with a stronger trait, so only part of it applies. Traits on different stats apply in full; the second trait on a stat counts for half, the third for a quarter.",

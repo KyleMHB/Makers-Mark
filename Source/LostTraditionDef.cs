@@ -24,6 +24,9 @@ public class LostTraditionDef : Def
     public int minPercent = 20;
     public int maxPercent = 25;
 
+    /// <summary>The bespoke effect it gives its item, which no faction can roll. Required.</summary>
+    public LostEffect effect = LostEffect.None;
+
     /// <summary>The lost tradition with its trait size rolled within the def's range.</summary>
     public Tradition Roll() => Tradition.ForLost(this, Rand.RangeInclusive(minPercent, maxPercent));
 
@@ -33,6 +36,7 @@ public class LostTraditionDef : Def
         if (category == GearCategory.None) yield return "no category"; // not translated
         if (bonus == null) yield return "no bonus"; // not translated
         else if (!bonus.categories.Contains(category)) yield return "a bonus that is not rolled in its category"; // not translated
+        if (effect == LostEffect.None) yield return "no effect"; // not translated
         if (minPercent <= 0 || maxPercent < minPercent) yield return "an invalid percent range"; // not translated
     }
 }
