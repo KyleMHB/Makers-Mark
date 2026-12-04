@@ -35,6 +35,8 @@ Rows under "From vanilla" copy the game's own ChineseSimplified and Russian text
 | prisoner | 囚犯 | заключённый | |
 | smithy | 铁匠台 | кузница | |
 | slot (a trait slot) | 槽位 | ячейка | |
+| order (a reforge order) | 订单 | заказ | What the Reforge window places; Cancel order 取消订单 / Отменить заказ. |
+| available (can be reforged now) | 可用 | доступно | Row and group state in the Reforge window. |
 
 ## Style
 

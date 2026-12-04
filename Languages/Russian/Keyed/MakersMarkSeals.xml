@@ -5,7 +5,7 @@
 	<MakersMark_SealStatLabel>Фракция</MakersMark_SealStatLabel>
 	<MakersMark_SealStatDesc>Мастер колонии тратит одну такую печать, чтобы перековать предмет снаряжения по специализации фракции «{0}».</MakersMark_SealStatDesc>
 	<MakersMark_ReforgeGizmo>Перековать</MakersMark_ReforgeGizmo>
-	<MakersMark_ReforgeGizmoDesc>Поручить мастеру колонии перековать это снаряжение в кузнице, придав ему черту известной колонии специализации. Требуются материалы, время и одна печать этой фракции.</MakersMark_ReforgeGizmoDesc>
+	<MakersMark_ReforgeGizmoDesc>Выберите известные колонии специализации для одной или нескольких ячеек черт, и мастер колонии перекуёт это снаряжение с этими чертами в кузнице, за станочным верстаком или швейным столом, по одной черте за раз. Каждая черта стоит ресурсов, работы и одной печати своей фракции.</MakersMark_ReforgeGizmoDesc>
 	<MakersMark_ReforgeCancel>Отменить перековку</MakersMark_ReforgeCancel>
 	<MakersMark_ReforgeCancelDesc>Больше не ждать, пока мастер перекует это снаряжение.</MakersMark_ReforgeCancelDesc>
 	<MakersMark_ReforgeNone>Колония не знает ни одной специализации, подходящей для этого снаряжения.</MakersMark_ReforgeNone>
@@ -23,4 +23,50 @@
 	<MakersMark_ReforgeNoMaster>В колонии нет мастера-ремесленника.</MakersMark_ReforgeNoMaster>
 	<MakersMark_ReforgeNoSeal>У колонии нет печати фракции «{0}».</MakersMark_ReforgeNoSeal>
 	<MakersMark_ReforgeNoMaterials>Не хватает материала «{0}» (нужно: {1}).</MakersMark_ReforgeNoMaterials>
+	<MakersMark_ReforgeGizmoCount>Перековать ({0} черты)</MakersMark_ReforgeGizmoCount>
+	<MakersMark_ReforgeOrderedMany>{0}: перековка с {1} чертами, по одной за раз.</MakersMark_ReforgeOrderedMany>
+	<MakersMark_ReforgeTitle>Перековка: {0}</MakersMark_ReforgeTitle>
+	<MakersMark_ReforgeSubtitle>{0} · ячеек черт: {1}</MakersMark_ReforgeSubtitle>
+	<MakersMark_ReforgeSlots>Занято ячеек черт: {0} из {1}</MakersMark_ReforgeSlots>
+	<MakersMark_ReforgeSlotFree>Свободная ячейка</MakersMark_ReforgeSlotFree>
+	<MakersMark_ReforgeSlotEmpty>Выберите специализацию</MakersMark_ReforgeSlotEmpty>
+	<MakersMark_ReforgeClearPick>Оставить ячейку как есть</MakersMark_ReforgeClearPick>
+	<MakersMark_ReforgeCurrentEffects>Текущие значения</MakersMark_ReforgeCurrentEffects>
+	<MakersMark_ReforgeOnlyReady>Можно перековать сейчас</MakersMark_ReforgeOnlyReady>
+	<MakersMark_ReforgeSortStat>Сортировка — по показателю</MakersMark_ReforgeSortStat>
+	<MakersMark_ReforgeSortStrength>Сортировка — по силе</MakersMark_ReforgeSortStrength>
+	<MakersMark_ReforgeNoneMatch>Подходящих специализаций нет.</MakersMark_ReforgeNoneMatch>
+	<MakersMark_ReforgeGroupBest>лучшее {0}</MakersMark_ReforgeGroupBest>
+	<MakersMark_ReforgeGroupReady>доступно {0} из {1}</MakersMark_ReforgeGroupReady>
+	<MakersMark_ReforgeBest>лучшее</MakersMark_ReforgeBest>
+	<MakersMark_ReforgeShortReady>Доступно</MakersMark_ReforgeShortReady>
+	<MakersMark_ReforgeShortNoSeal>Нет печати</MakersMark_ReforgeShortNoSeal>
+	<MakersMark_ReforgeShortNoMaterials>Не хватает: {0}</MakersMark_ReforgeShortNoMaterials>
+	<MakersMark_ReforgeShortUnavailable>Недоступно</MakersMark_ReforgeShortUnavailable>
+	<MakersMark_ReforgeShortPicked>В ячейке {0}</MakersMark_ReforgeShortPicked>
+	<MakersMark_ReforgePickedElsewhere>Эта специализация уже выбрана для ячейки {0}. Снаряжение получает не больше одной черты от каждой фракции.</MakersMark_ReforgePickedElsewhere>
+	<MakersMark_ReforgeRepeatTip>У снаряжения уже есть {0}, поэтому эта черта действует слабее. Повторы одного показателя считаются полностью, затем наполовину, затем на четверть.</MakersMark_ReforgeRepeatTip>
+	<MakersMark_ReforgeChoose>Выберите специализацию для одной или нескольких ячеек слева.</MakersMark_ReforgeChoose>
+	<MakersMark_ReforgeEffectNone>нет</MakersMark_ReforgeEffectNone>
+	<MakersMark_ReforgeResult>Итог</MakersMark_ReforgeResult>
+	<MakersMark_ReforgeRequirements>Требования</MakersMark_ReforgeRequirements>
+	<MakersMark_ReforgeCostMaterial>{0} {1} (есть {2})</MakersMark_ReforgeCostMaterial>
+	<MakersMark_ReforgeCostSeal>1 печать фракции {0} (есть {1})</MakersMark_ReforgeCostSeal>
+	<MakersMark_ReforgeCostSeals>Печатей: {0}, по одной от каждой фракции</MakersMark_ReforgeCostSeals>
+	<MakersMark_ReforgeCostWork>Работа займёт около {0}</MakersMark_ReforgeCostWork>
+	<MakersMark_ReforgeStatusMaster>Мастер-ремесленник</MakersMark_ReforgeStatusMaster>
+	<MakersMark_ReforgeStatusBench>Кузница, станочный верстак или швейный стол</MakersMark_ReforgeStatusBench>
+	<MakersMark_ReforgeOrderBanner>Заказано — {0}. Ожидает мастера-ремесленника.</MakersMark_ReforgeOrderBanner>
+	<MakersMark_ReforgeOrderPick>{0} {1} {2}</MakersMark_ReforgeOrderPick>
+	<MakersMark_ReforgeOrderFree>в свободную ячейку</MakersMark_ReforgeOrderFree>
+	<MakersMark_ReforgeOrderSlot>вместо ячейки {0}</MakersMark_ReforgeOrderSlot>
+	<MakersMark_ReforgeCancelOrder>Отменить заказ</MakersMark_ReforgeCancelOrder>
+	<MakersMark_ReforgeChangeOrder>Изменить заказ</MakersMark_ReforgeChangeOrder>
+	<MakersMark_ReforgeSameOrder>Этот заказ уже размещён.</MakersMark_ReforgeSameOrder>
+	<MakersMark_ReforgeGizmoOrderedDesc>Это снаряжение ожидает перековки мастером колонии. Откройте окно, чтобы посмотреть заказ, изменить его или отменить.</MakersMark_ReforgeGizmoOrderedDesc>
+	<MakersMark_ReforgeNoneLearn>Ни одна другая известная колонии специализация не подходит этому снаряжению. Новые специализации дают лицензии на ремесло, пленные мастера, с которыми беседует надзиратель, и мастера, присоединившиеся к колонии.</MakersMark_ReforgeNoneLearn>
+	<MakersMark_SealHintFriendly>Печати фракции {0} можно получить у её торговцев и в наградах за её задания.</MakersMark_SealHintFriendly>
+	<MakersMark_SealHintAlly>Пока фракция в союзе, её гости иногда оставляют печати в подарок.</MakersMark_SealHintAlly>
+	<MakersMark_SealHintHostile>Фракция {0} враждебна. Её мастера и главари набегов иногда носят печати и роняют их, когда падают, а в её поселениях печати можно найти при нападении.</MakersMark_SealHintHostile>
+	<MakersMark_SealHintGone>Фракции {0} больше нет, и её печатей уже не найти.</MakersMark_SealHintGone>
 </LanguageData>

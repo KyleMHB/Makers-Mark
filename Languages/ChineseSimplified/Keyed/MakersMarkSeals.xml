@@ -5,7 +5,7 @@
 	<MakersMark_SealStatLabel>派系</MakersMark_SealStatLabel>
 	<MakersMark_SealStatDesc>殖民地的工艺大师消耗一枚此印章，即可用{0}的专长重铸一件装备。</MakersMark_SealStatDesc>
 	<MakersMark_ReforgeGizmo>重铸</MakersMark_ReforgeGizmo>
-	<MakersMark_ReforgeGizmoDesc>让殖民地的工艺大师在铁匠台上重铸这件装备，赋予它殖民地已掌握专长的特质。需要消耗材料、工时和一枚该派系的印章。</MakersMark_ReforgeGizmoDesc>
+	<MakersMark_ReforgeGizmoDesc>为一个或多个特质槽位选择殖民地已掌握的专长，殖民地的工艺大师会在铁匠台、机械加工台或裁缝台上逐个为这件装备重铸这些特质。每个特质消耗材料、工时和一枚对应派系的印章。</MakersMark_ReforgeGizmoDesc>
 	<MakersMark_ReforgeCancel>取消重铸</MakersMark_ReforgeCancel>
 	<MakersMark_ReforgeCancelDesc>不再等待工艺大师重铸这件装备。</MakersMark_ReforgeCancelDesc>
 	<MakersMark_ReforgeNone>殖民地没有掌握适用于这件装备的专长。</MakersMark_ReforgeNone>
@@ -23,4 +23,50 @@
 	<MakersMark_ReforgeNoMaster>殖民地没有工艺大师。</MakersMark_ReforgeNoMaster>
 	<MakersMark_ReforgeNoSeal>殖民地没有{0}的印章。</MakersMark_ReforgeNoSeal>
 	<MakersMark_ReforgeNoMaterials>{0}不足（需要{1}）。</MakersMark_ReforgeNoMaterials>
+	<MakersMark_ReforgeGizmoCount>重铸（{0} 个特质）</MakersMark_ReforgeGizmoCount>
+	<MakersMark_ReforgeOrderedMany>{0} 将被重铸 {1} 个特质，逐个完成。</MakersMark_ReforgeOrderedMany>
+	<MakersMark_ReforgeTitle>重铸{0}</MakersMark_ReforgeTitle>
+	<MakersMark_ReforgeSubtitle>{0} · {1} 个特质槽位</MakersMark_ReforgeSubtitle>
+	<MakersMark_ReforgeSlots>特质槽位：已用 {0}/{1}</MakersMark_ReforgeSlots>
+	<MakersMark_ReforgeSlotFree>空槽位</MakersMark_ReforgeSlotFree>
+	<MakersMark_ReforgeSlotEmpty>选择一项专长</MakersMark_ReforgeSlotEmpty>
+	<MakersMark_ReforgeClearPick>保持此槽位不变</MakersMark_ReforgeClearPick>
+	<MakersMark_ReforgeCurrentEffects>当前数值</MakersMark_ReforgeCurrentEffects>
+	<MakersMark_ReforgeOnlyReady>现在可重铸</MakersMark_ReforgeOnlyReady>
+	<MakersMark_ReforgeSortStat>排序：按属性</MakersMark_ReforgeSortStat>
+	<MakersMark_ReforgeSortStrength>排序：按强度</MakersMark_ReforgeSortStrength>
+	<MakersMark_ReforgeNoneMatch>没有符合的专长。</MakersMark_ReforgeNoneMatch>
+	<MakersMark_ReforgeGroupBest>最佳 {0}</MakersMark_ReforgeGroupBest>
+	<MakersMark_ReforgeGroupReady>{1} 项中 {0} 项可用</MakersMark_ReforgeGroupReady>
+	<MakersMark_ReforgeBest>最佳</MakersMark_ReforgeBest>
+	<MakersMark_ReforgeShortReady>可用</MakersMark_ReforgeShortReady>
+	<MakersMark_ReforgeShortNoSeal>无印章</MakersMark_ReforgeShortNoSeal>
+	<MakersMark_ReforgeShortNoMaterials>{0}不足</MakersMark_ReforgeShortNoMaterials>
+	<MakersMark_ReforgeShortUnavailable>不可用</MakersMark_ReforgeShortUnavailable>
+	<MakersMark_ReforgeShortPicked>在槽位 {0}</MakersMark_ReforgeShortPicked>
+	<MakersMark_ReforgePickedElsewhere>这项专长已选用于槽位 {0}。一件装备每个派系只能有一个特质。</MakersMark_ReforgePickedElsewhere>
+	<MakersMark_ReforgeRepeatTip>这件装备已有{0}，所以这个特质效果减弱：同一属性的重复特质依次按全额、一半、四分之一计算。</MakersMark_ReforgeRepeatTip>
+	<MakersMark_ReforgeChoose>为左侧的一个或多个槽位选择专长。</MakersMark_ReforgeChoose>
+	<MakersMark_ReforgeEffectNone>无</MakersMark_ReforgeEffectNone>
+	<MakersMark_ReforgeResult>结果</MakersMark_ReforgeResult>
+	<MakersMark_ReforgeRequirements>需求</MakersMark_ReforgeRequirements>
+	<MakersMark_ReforgeCostMaterial>{0} {1}（现有 {2}）</MakersMark_ReforgeCostMaterial>
+	<MakersMark_ReforgeCostSeal>1 枚{0}印章（现有 {1}）</MakersMark_ReforgeCostSeal>
+	<MakersMark_ReforgeCostSeals>{0} 枚印章，每个派系各一枚</MakersMark_ReforgeCostSeals>
+	<MakersMark_ReforgeCostWork>工作约需 {0}</MakersMark_ReforgeCostWork>
+	<MakersMark_ReforgeStatusMaster>工艺大师</MakersMark_ReforgeStatusMaster>
+	<MakersMark_ReforgeStatusBench>铁匠台、机械加工台或裁缝台</MakersMark_ReforgeStatusBench>
+	<MakersMark_ReforgeOrderBanner>已下订单：{0}。等待工艺大师。</MakersMark_ReforgeOrderBanner>
+	<MakersMark_ReforgeOrderPick>{0} {1}，{2}</MakersMark_ReforgeOrderPick>
+	<MakersMark_ReforgeOrderFree>放入空槽位</MakersMark_ReforgeOrderFree>
+	<MakersMark_ReforgeOrderSlot>替换槽位 {0}</MakersMark_ReforgeOrderSlot>
+	<MakersMark_ReforgeCancelOrder>取消订单</MakersMark_ReforgeCancelOrder>
+	<MakersMark_ReforgeChangeOrder>修改订单</MakersMark_ReforgeChangeOrder>
+	<MakersMark_ReforgeSameOrder>这就是已下的订单。</MakersMark_ReforgeSameOrder>
+	<MakersMark_ReforgeGizmoOrderedDesc>这件装备正在等待殖民地的工艺大师重铸。打开窗口可查看、修改或取消订单。</MakersMark_ReforgeGizmoOrderedDesc>
+	<MakersMark_ReforgeNoneLearn>殖民地已掌握的其他专长都不适用于这件装备。殖民地可以通过工艺许可证、由监管员劝说被俘的工艺大师，以及加入的工艺大师学到更多专长。</MakersMark_ReforgeNoneLearn>
+	<MakersMark_SealHintFriendly>{0}的印章来自其商人和任务奖励。</MakersMark_SealHintFriendly>
+	<MakersMark_SealHintAlly>作为盟友，其访客有时会把印章作为礼物留下。</MakersMark_SealHintAlly>
+	<MakersMark_SealHintHostile>{0}与你敌对。其工艺大师和袭击首领有时携带印章，倒下时会掉落；攻打其据点时也能找到印章。</MakersMark_SealHintHostile>
+	<MakersMark_SealHintGone>{0}已不复存在，再也找不到其印章。</MakersMark_SealHintGone>
 </LanguageData>
