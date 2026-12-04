@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The journeyman offer letter. {0} masters the colony has, {1} the most it can have. -->
+  <MakersMark_JourneymanLetterLabel>Train another master</MakersMark_JourneymanLetterLabel>
+  <MakersMark_JourneymanLetterText>The colony has room for another master craftsman ({0} of {1}). Pick a category and name a crafter. If they build a body of work and craft a masterpiece, they become a master. The colony keeps its speciality.</MakersMark_JourneymanLetterText>
+  <MakersMark_JourneymanChoose>Choose a category and a crafter</MakersMark_JourneymanChoose>
+  <MakersMark_JourneymanDialogTitle>Train a master</MakersMark_JourneymanDialogTitle>
+  <!-- {0} gear category. -->
+  <MakersMark_JourneymanQuestName>Journeyman in {0}</MakersMark_JourneymanQuestName>
+  <!-- {0} gear category, {1} candidate. -->
+  <MakersMark_JourneymanQuestDescription>{1} must reach Crafting 14, build a body of work in {0} and craft a masterpiece. The goals can be met in any order. Then {1} becomes a master craftsman. The colony's speciality does not change.</MakersMark_JourneymanQuestDescription>
+</LanguageData>

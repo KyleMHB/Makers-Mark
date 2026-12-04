@@ -17,8 +17,11 @@ public class Dialog_FoundingOffer : Window
     private GearCategory? category;
     private Vector2 scrollCandidates, scrollCategories;
 
-    public Dialog_FoundingOffer(List<Pawn> candidates, List<GearCategory> categories, Action<Pawn, GearCategory> onConfirm)
+    private readonly string titleKey;
+
+    public Dialog_FoundingOffer(List<Pawn> candidates, List<GearCategory> categories, Action<Pawn, GearCategory> onConfirm, string titleKey = "MakersMark_FoundingDialogTitle")
     {
+        this.titleKey = titleKey;
         this.candidates = candidates;
         this.categories = categories;
         this.onConfirm = onConfirm;
@@ -32,7 +35,7 @@ public class Dialog_FoundingOffer : Window
     public override void DoWindowContents(Rect inRect)
     {
         Text.Font = GameFont.Medium;
-        Widgets.Label(new Rect(0f, 0f, inRect.width, 34f), "MakersMark_FoundingDialogTitle".Translate());
+        Widgets.Label(new Rect(0f, 0f, inRect.width, 34f), titleKey.Translate());
         Text.Font = GameFont.Small;
         float half = inRect.width / 2f - 6f, top = 44f, listHeight = inRect.height - top - 52f;
         Widgets.Label(new Rect(0f, top, half, 24f), "MakersMark_FoundingPickCategory".Translate());
