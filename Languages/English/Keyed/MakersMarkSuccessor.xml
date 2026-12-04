@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The letter when a candidate is lost. {0} the candidate. -->
+  <MakersMark_SuccessorLetterLabel>Candidate lost</MakersMark_SuccessorLetterLabel>
+  <MakersMark_SuccessorLetterText>{0} can no longer carry the quest. Name a successor in the Quests tab. The count of items made so far carries over; Crafting 14 and the masterpiece must be the successor's own.</MakersMark_SuccessorLetterText>
+  <!-- Quest description while a successor is needed. {0} the candidate. -->
+  <MakersMark_SuccessorPending>{0} is lost to the quest. Name a successor with the button below.</MakersMark_SuccessorPending>
+  <!-- Quest buttons. -->
+  <MakersMark_SuccessorButtonLost>Name a successor</MakersMark_SuccessorButtonLost>
+  <MakersMark_SuccessorButtonSwitch>Switch candidate</MakersMark_SuccessorButtonSwitch>
+  <!-- The dialog. {0} the candidate. -->
+  <MakersMark_SuccessorDialogLost>A successor for {0}</MakersMark_SuccessorDialogLost>
+  <MakersMark_SuccessorDialogSwitch>Replace {0} as candidate</MakersMark_SuccessorDialogSwitch>
+  <MakersMark_SuccessorDialogText>The items made so far carry over. The successor needs Crafting 14 and a masterpiece of their own, and does not have to meet them yet.</MakersMark_SuccessorDialogText>
+  <MakersMark_SuccessorNoCandidate>No colonist can be named right now. The quest waits until one can.</MakersMark_SuccessorNoCandidate>
+  <MakersMark_SuccessorConfirm>Name successor</MakersMark_SuccessorConfirm>
+</LanguageData>

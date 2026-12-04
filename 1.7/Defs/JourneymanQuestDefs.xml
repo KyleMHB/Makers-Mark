@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The letter that offers a journeyman quest while the colony has room for another master. -->
+  <LetterDef>
+    <defName>MakersMark_JourneymanOffer</defName>
+    <letterClass>MakersMark.ChoiceLetter_JourneymanOffer</letterClass>
+    <color>(95, 151, 191)</color>
+    <flashInterval>-1</flashInterval>
+  </LetterDef>
+
+  <!-- The journeyman quest: the founding quest's goals for a named candidate, with no visit and no new speciality. The name and
+       description are filled in from Keyed text when the quest is made (Source/JourneymanQuest.cs). -->
+  <QuestScriptDef>
+    <defName>MakersMark_Journeyman</defName>
+    <autoAccept>true</autoAccept>
+    <isRootSpecial>true</isRootSpecial>
+    <root Class="MakersMark.QuestNode_Root_Journeyman" />
+  </QuestScriptDef>
+</Defs>

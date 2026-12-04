@@ -25,10 +25,10 @@ public sealed class ModHarness : HarnessSettings
     public override string[] RuntimeFolders => new[] { "About", "1.6", "1.7", "Languages", "Defs", "Patches", "Textures" };
     public override string[] RuntimeFiles => new[] { "LoadFolders.xml", "LICENSE" };
 
-    public override IEnumerable<Batch> CreateBatches() => new Batch[] { new StartupBatch(), new SpecialtiesBatch(), new TagsBatch(), new RostersBatch(), new TraditionsBatch(), new StackingBatch(), new LicensesBatch(), new LifecycleBatch(), new ReforgingBatch(), new ColonySpecialityBatch(), new ColonyQuestBatch(), new SelfMadeBatch(), new JudgeVisitBatch(), new ProvingRitualBatch(), new SealSourcesBatch(), new MasterOffersBatch(), new RemovalBatch(), new PerfBatch() };
+    public override IEnumerable<Batch> CreateBatches() => new Batch[] { new StartupBatch(), new SpecialtiesBatch(), new TagsBatch(), new RostersBatch(), new TraditionsBatch(), new StackingBatch(), new LicensesBatch(), new LifecycleBatch(), new ReforgingBatch(), new ColonySpecialityBatch(), new ColonyQuestBatch(), new ColonySuccessorBatch(), new JourneymanBatch(), new SelfMadeBatch(), new JudgeVisitBatch(), new ProvingRitualBatch(), new SealSourcesBatch(), new MasterOffersBatch(), new RemovalBatch(), new PerfBatch() };
 
     // startup first: it reads startup from the game's log, which keeps only the newest 1000 messages.
-    public override IEnumerable<string> RunAll => new[] { "makersmark-startup", "makersmark-specialties", "makersmark-tags", "makersmark-rosters", "makersmark-traditions", "makersmark-stacking", "makersmark-licenses", "makersmark-lifecycle", "makersmark-reforging", "makersmark-colonyspeciality", "makersmark-colonyquest", "makersmark-selfmade", "makersmark-judgevisit", "makersmark-proving", "makersmark-sealsources", "makersmark-offers", "makersmark-removal", "makersmark-perf" };
+    public override IEnumerable<string> RunAll => new[] { "makersmark-startup", "makersmark-specialties", "makersmark-tags", "makersmark-rosters", "makersmark-traditions", "makersmark-stacking", "makersmark-licenses", "makersmark-lifecycle", "makersmark-reforging", "makersmark-colonyspeciality", "makersmark-colonyquest", "makersmark-colonysuccessor", "makersmark-journeyman", "makersmark-selfmade", "makersmark-judgevisit", "makersmark-proving", "makersmark-sealsources", "makersmark-offers", "makersmark-removal", "makersmark-perf" };
 }
 
 
