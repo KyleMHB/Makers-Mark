@@ -1,10 +1,10 @@
-"""Builds the Workshop preview and description panels in the style of Makers and Takers' panels: lit dark panels in
-each faction's colour, icon medallions, RimWorld's title face and coloured values.
+"""Builds the Workshop preview and description panels: icon medallions and RimWorld's title face over a RimWorld-style
+world map, where each faction holds a territory in its own colour.
 
   python scripts/workshop_images.py            # the description panels
   python scripts/workshop_images.py preview    # About/Preview.png
 
-Writes docs/images/workshop/*.png, or the Workshop preview. Needs Pillow and Windows' Segoe UI.
+Writes docs/images/workshop/*.png, or the Workshop preview. Needs Pillow, NumPy and Windows' Segoe UI.
 
 The world shown is one example: faction names are from the in-game captures in work/showcase, their specialities are
 picked to show medieval gear, and every trait is one Defs/CraftBonusDefs.xml can roll for that category. The master
@@ -13,18 +13,22 @@ Languages/English/Keyed. Re-render when those change.
 """
 import sys
 from pathlib import Path
+
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "images" / "workshop"
 ITEM_TEX = ROOT / "Textures" / "Things" / "Item"
-# Vanilla sprites and faction icons, extracted from the game (never committed). Names are case sensitive:
+# Vanilla sprites, faction icons and world-map textures, extracted from the game (never committed). Names are case
+# sensitive:
 #   python E:/Coding/Templates/tools/rimworld-textures/extract.py Things/Item/Equipment/WeaponMelee/Longsword \
-#     Things/Item/Equipment/WeaponMelee/Mace Things/Item/Equipment/WeaponRanged/BowRecurve \
-#     Things/Pawn/Humanlike/Apparel/PlateArmor/PlateArmor World/WorldObjects/Expanding/Village \
-#     World/WorldObjects/Expanding/Town World/WorldObjects/Expanding/TownRough World/WorldObjects/Expanding/Empire \
-#     UI/Icons/PassionMajor UI/Icons/Prisoner UI/Commands/Trade Things/Building/Production/TableSmithingFueled_south \
-#     --out work/art
+#     Things/Item/Equipment/WeaponRanged/BowRecurve Things/Pawn/Humanlike/Apparel/PlateArmor/PlateArmor \
+#     World/WorldObjects/Expanding/Village World/WorldObjects/Expanding/Town World/WorldObjects/Expanding/TownRough \
+#     World/WorldObjects/Expanding/Empire UI/Icons/PassionMajor UI/Icons/Prisoner UI/Commands/Trade \
+#     World/Biomes/TemperateForest World/Biomes/TemperateSwamp World/Biomes/AridShrubland World/Biomes/Desert \
+#     World/Biomes/BorealForest World/Biomes/Tundra World/Biomes/Ocean \
+#     World/Hills/SmallHills World/Hills/LargeHills World/Hills/Mountains --out work/art
 ART = ROOT / "work" / "art"
 TITLE_FONT = "E:/Coding/Rimworld/Configurable Quality/artifacts/steam-page-mockup/RimWordFont.ttf"
 FONTS = "C:/Windows/Fonts/"
@@ -36,7 +40,7 @@ MUTED = (200, 196, 190)
 GOOD = (150, 226, 132)
 STEEL = (196, 200, 206)  # vanilla draws stuff-made gear white and tints it by material
 
-# Each faction's colours, as in Makers and Takers: light corner, dark corner, accent for labels, frame.
+# Each faction's colours: territory, dark, accent for labels, border and ring.
 TRIBE = ((96, 116, 58), (26, 32, 16), (196, 222, 140), (138, 158, 96))
 SHOIN = ((64, 98, 140), (20, 28, 48), (150, 196, 236), (104, 132, 168))
 TONA = ((140, 66, 50), (44, 20, 18), (240, 170, 130), (170, 110, 92))
@@ -76,29 +80,206 @@ def fit(im, box):
     return im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
 
 
-def lit(w, h, lights):
-    """A dark panel lit from behind each (x, y, colours) light; neighbouring lights blend into each other."""
-    sw, sh = w // 8, h // 8
-    small = Image.new("RGB", (sw, sh))
-    for y in range(sh):
-        for x in range(sw):
-            px, py = x * 8, y * 8
-            weights, cols = [], []
-            for lx, ly, (light, dark, *_ ) in lights:
-                dist = ((px - lx) ** 2 + ((py - ly) * 1.4) ** 2) ** 0.5
-                t = min(1.0, dist / (w * 0.55 if len(lights) == 1 else w / len(lights) * 1.1)) ** 0.8
-                cols.append([a + (b - a) * t for a, b in zip(light, dark)])
-                weights.append(1 / (dist + 40) ** 3)
-            total = sum(weights)
-            small.putpixel((x, y), tuple(round(sum(c[i] * wt for c, wt in zip(cols, weights)) / total) for i in range(3)))
-    return small.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(6)).convert("RGBA")
+# --------------------------------------------------------------------------------------------------------------------
+# The world map behind every image
 
 
-def frame(im, colour, outer=4, gap=8):
+BIOME_TEX = ["TemperateForest", "TemperateSwamp", "AridShrubland", "Desert", "BorealForest", "Tundra"]
+BIOME_AT = [0.0, 0.34, 0.46, 0.60, 0.72, 0.86]
+
+
+def noise(w, h, scale, seed, octaves=4):
+    """Smooth value noise in 0..1."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((h, w))
+    amp, total = 1.0, 0.0
+    for o in range(octaves):
+        cells = max(2, int(scale * 2 ** o))
+        grid = rng.random((cells + 1, cells + 1))
+        out += np.asarray(Image.fromarray((grid * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), float) / 255 * amp
+        total += amp
+        amp *= 0.5
+    return out / total
+
+
+def hexes(w, h, size):
+    """For a pointy-top hex grid like RimWorld's world map: how close each pixel is to its tile's edge (1 on the
+    line), and the centre of the tile it falls in."""
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    cx, cz = (np.sqrt(3) / 3 * x - y / 3) / size, (2 / 3 * y) / size
+    cy = -cx - cz
+    rx, ry, rz = np.round(cx), np.round(cy), np.round(cz)
+    dx, dy, dz = abs(rx - cx), abs(ry - cy), abs(rz - cz)
+    fx = np.where((dx > dy) & (dx > dz), -ry - rz, rx)
+    fz = np.where(~((dx > dy) & (dx > dz)) & ~(dy > dz), -rx - ry, rz)
+    tx, ty = size * np.sqrt(3) * (fx + fz / 2), size * 1.5 * fz
+    px, py = np.abs(x - tx), np.abs(y - ty)
+    inner = size * np.sqrt(3) / 2
+    edge = np.maximum(px / inner, (px * 0.5 + py * np.sqrt(3) / 2) / inner)
+    return (np.clip((edge - 0.9) / 0.1, 0, 1), np.clip(tx, 0, w - 1).astype(int), np.clip(ty, 0, h - 1).astype(int))
+
+
+def texture(name, w, h, scale=0.7):
+    a = np.asarray(Image.open(ART / f"{name}.png").convert("RGB"), float)
+    y, x = np.mgrid[0:h, 0:w]
+    return a[(y * scale).astype(int) % a.shape[0], (x * scale).astype(int) % a.shape[1]]
+
+
+def world(w, h, lights, size=15, seed=3):
+    """A hex world in RimWorld's own biome textures, hills and rivers, with one territory per light, bordered in its
+    colour. Returns the image and which light owns each pixel (-1 for sea)."""
+    edges, tcx, tcy = hexes(w, h, size)
+    y, x = np.mgrid[0:h, 0:w]
+    coast = np.minimum.reduce([x / w, (w - x) / w, y / h * 1.6, (h - y) / h * 1.6])
+    elev = noise(w, h, 3, 101 + seed, octaves=5) * 0.75 + np.clip(coast * 3.2, 0, 1) * 0.45
+    e = elev[tcy, tcx]
+    m = noise(w, h, 2.5, 202 + seed)[tcy, tcx]
+    r = noise(w, h, 7, 303 + seed, octaves=3)[tcy, tcx]
+    sea = e < 0.55
+
+    base = np.zeros((h, w, 3))
+    for at, name in zip(BIOME_AT, BIOME_TEX):
+        base[m >= at] = texture(name, w, h)[m >= at]
+    base[sea] = texture("Ocean", w, h)[sea] * (0.8 + 0.35 * (e[sea] / 0.55))[:, None]
+
+    # Each territory grows from its light, nudged up or down so the borders don't run straight, with ragged edges.
+    rng = np.random.default_rng(5 + seed)
+    seeds = [(lx, ly + rng.uniform(-0.25, 0.25) * h) for lx, ly, _ in lights]
+    jag = noise(w, h, 4, 404 + seed, octaves=3)[tcy, tcx] - 0.5
+    dist = np.stack([np.hypot(tcx - sx, tcy - sy) + jag * 260 * (i % 2 * 2 - 1) for i, (sx, sy) in enumerate(seeds)])
+    owner = np.where(sea, -1, dist.argmin(0))
+    for i, (_, _, colours) in enumerate(lights):
+        base[owner == i] = base[owner == i] * 0.72 + np.array(colours[0]) * 0.42
+    im = Image.fromarray(np.clip(base * (1 - 0.22 * edges[..., None]), 0, 255).astype(np.uint8)).convert("RGBA")
+
+    # The game's hill and mountain sprites on rough land.
+    atlases = {n: Image.open(ART / f"{n}.png").convert("RGBA") for n in ("SmallHills", "LargeHills", "Mountains")}
+    seen = set()
+    for tx, ty, rough, wet in zip(tcx.ravel()[::7], tcy.ravel()[::7], r.ravel()[::7], sea.ravel()[::7]):
+        if wet or rough < 0.56 or (tx, ty) in seen:
+            continue
+        seen.add((tx, ty))
+        atlas = atlases["SmallHills" if rough < 0.62 else "LargeHills" if rough < 0.68 else "Mountains"]
+        q = int((tx * 7 + ty * 13) % 4)
+        cell = atlas.crop(((q % 2) * 64, (q // 2) * 64, (q % 2) * 64 + 64, (q // 2) * 64 + 64))
+        cell = cell.resize((int(size * 2.2), int(size * 2.2)), Image.LANCZOS)
+        im.alpha_composite(cell, (int(tx - cell.width / 2), int(ty - cell.height / 2)))
+
     d = ImageDraw.Draw(im)
+    for _ in range(3):  # rivers meandering out to the sea
+        px, py = rng.uniform(0.2, 0.8) * w, rng.uniform(0.35, 0.75) * h
+        ang = rng.uniform(0, 2 * np.pi)
+        pts = [(px, py)]
+        for _ in range(80):
+            ang += rng.normal(0, 0.35)
+            px, py = px + np.cos(ang) * 9, py + np.sin(ang) * 9
+            if not (0 <= px < w and 0 <= py < h):
+                break
+            pts.append((px, py))
+            if sea[int(py), int(px)]:
+                break
+        d.line(pts, fill=(70, 104, 150), width=4, joint="curve")
+
+    border = np.zeros((h, w), bool)
+    border[:, 1:] |= owner[:, 1:] != owner[:, :-1]
+    border[1:, :] |= owner[1:, :] != owner[:-1, :]
+    line = np.asarray(Image.fromarray(border.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3)))
+    for i, (_, _, colours) in enumerate(lights):
+        layer = Image.new("RGBA", (w, h), colours[3] + (255,))
+        layer.putalpha(Image.fromarray(np.where(owner == i, line, 0).astype(np.uint8)))
+        im.alpha_composite(layer)
+    return im, owner
+
+
+def map_background(w, h, lights, darken=0.74):
+    """The world map lit like a lamp over a table, darkened so the medallions and text sit in front of it."""
+    im, owner = world(w, h, lights)
+    y, x = np.mgrid[0:h, 0:w]
+    lamp = np.clip(1.3 - np.hypot((x - w / 2) / w, (y - h * 0.4) / h) * 1.2, 0.45, 1.2)
+    a = np.asarray(im, float)
+    a[..., :3] *= lamp[..., None] * np.array([1.0, 0.94, 0.84]) * darken
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), owner
+
+
+def scrim(im, lights, alpha=105):
+    """Darkens softly behind each column's medallion and text."""
     w, h = im.size
-    d.rectangle((0, 0, w - 1, h - 1), outline=(12, 12, 14), width=outer)
-    d.rectangle((gap, gap, w - 1 - gap, h - 1 - gap), outline=colour, width=2)
+    layer = Image.new("L", (w, h), 0)
+    colw = w / len(lights)
+    for lx, ly, _ in lights:
+        ImageDraw.Draw(layer).rounded_rectangle((lx - colw * 0.44, ly - 0.30 * h, lx + colw * 0.44, ly + 0.33 * h),
+                                                radius=60, fill=alpha)
+    shade = Image.new("RGBA", (w, h), (6, 6, 10, 255))
+    shade.putalpha(layer.filter(ImageFilter.GaussianBlur(40)))
+    im.alpha_composite(shade)
+
+
+def on_content(px, py, lights, w, h, pad=20):
+    """Whether a point falls on the title, a column's medallion or its label band."""
+    if py < min(ly for _, ly, _ in lights) - 0.27 * h and w * 0.08 < px < w * 0.92:
+        return True
+    colw, r = w / len(lights), 0.165 * h
+    for lx, ly, _ in lights:
+        cy = ly - 0.06 * h
+        if (px - lx) ** 2 + (py - cy) ** 2 < (r + 24 + pad) ** 2:
+            return True
+        if abs(px - lx) < colw * 0.47 and cy + r < py < cy + r + 0.17 * h + pad:
+            return True
+    return False
+
+
+def settlements(im, owner, lights, per=3, size=30):
+    """Each faction's own world-map icon in its land, a few per faction, in the gaps around the content."""
+    w, h = im.size
+    rng = np.random.default_rng(81)
+    placed = []
+    for i, (lx, ly, colours) in enumerate(lights):
+        f = next(f for f in FACTIONS.values() if f[3] is colours)
+        icon = fit(sprite(f[1], f[2]), size)
+        count = 0
+        for _ in range(4000):
+            if count == per:
+                break
+            px, py = int(rng.uniform(50, w - 50)), int(rng.uniform(50, h - 50))
+            if owner[py, px] != i or any(on_content(px + ox, py + oy, lights, w, h)
+                                         for ox in (-size // 2, size // 2) for oy in (-size // 2, size // 2)):
+                continue
+            if any((px - qx) ** 2 + (py - qy) ** 2 < 110 ** 2 for qx, qy in placed):
+                continue
+            placed.append((px, py))
+            count += 1
+            shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(shadow).ellipse((px - size * 0.5, py - size * 0.42, px + size * 0.5, py + size * 0.55),
+                                           fill=(0, 0, 0, 85))
+            im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3)))
+            im.alpha_composite(icon, (px - icon.width // 2, py - icon.height // 2))
+
+
+def faction_map(w, h, lights):
+    """For the faction columns: the map with a soft shade behind each column and settlements in the gaps."""
+    im, owner = map_background(w, h, lights)
+    scrim(im, lights)
+    settlements(im, owner, lights)
+    return im
+
+
+def card_map(w, h, lights):
+    """For cards with longer text: the same map, darker, without settlements."""
+    return map_background(w, h, lights, darken=0.5)[0]
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Drawing
+
+
+def smooth_circle(im, cx, cy, r, fill, outline, width):
+    """A circle drawn at four times the size and scaled down, since ImageDraw's own circles have jagged edges."""
+    k, pad = 4, width + 2
+    side = (r + pad) * 2
+    big = Image.new("RGBA", (side * k, side * k), (0, 0, 0, 0))
+    c = side * k / 2
+    ImageDraw.Draw(big).ellipse((c - r * k, c - r * k, c + r * k, c + r * k), fill=fill, outline=outline, width=width * k)
+    im.alpha_composite(big.resize((side, side), Image.LANCZOS), (round(cx - side / 2), round(cy - side / 2)))
 
 
 def medallion(im, cx, cy, r, ring, art, badge=None, size=None):
@@ -108,9 +289,7 @@ def medallion(im, cx, cy, r, ring, art, badge=None, size=None):
     shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).ellipse((cx - r - 6, cy - r + 10, cx + r + 6, cy + r + 26), fill=(0, 0, 0, 120))
     im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(max(6, r // 8))))
-    disc = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(disc).ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0, 0, 0, 90), outline=ring + (210,), width=3)
-    im.alpha_composite(disc)
+    smooth_circle(im, cx, cy, r, (0, 0, 0, 90), ring + (210,), 3)
     if art.width > art.height * 2.5:
         # A long, thin sprite such as a sword reads larger across the disc's diagonal.
         art = art.rotate(40, expand=True, resample=Image.BICUBIC)
@@ -120,10 +299,7 @@ def medallion(im, cx, cy, r, ring, art, badge=None, size=None):
         icon, tint = badge
         br = round(r * 0.36)
         bx, by = round(cx + r * 0.68), round(cy + r * 0.68)
-        layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).ellipse((bx - br, by - br, bx + br, by + br), fill=(16, 16, 20, 235),
-                                      outline=ring + (255,), width=3)
-        im.alpha_composite(layer)
+        smooth_circle(im, bx, by, br, (16, 16, 20, 235), ring + (255,), 3)
         mark = fit(sprite(icon, tint), round(br * 1.25))
         im.alpha_composite(mark, (bx - mark.width // 2, by - mark.height // 2))
 
@@ -145,18 +321,20 @@ def centred(d, cx, y, text, f, fill):
     d.text((cx, y), text, font=f, fill=fill, anchor="ma")
 
 
-def faction_column(im, key, cx, cy, r, name_size=30, gap=1.0):
-    """A faction's medallion, its name, speciality and trait, centred on cx."""
+def faction_column(im, key, cx, cy, r, name_size):
+    """A faction's medallion with its name and effect under it, centred on cx."""
     name, icon, tint, colours, category, gear, trait = FACTIONS[key]
-    accent, ring = colours[2], colours[3]
-    medallion(im, cx, cy, r, ring, sprite(gear), badge=(icon, tint))
+    medallion(im, cx, cy, r, colours[3], sprite(gear), badge=(icon, tint))
     d = ImageDraw.Draw(im)
-    y = cy + r + round(26 * gap)
+    y = cy + r + 22
     centred(d, cx, y, name, font(name_size, "semibold"), TEXT)
-    y += name_size + round(14 * gap)
-    centred(d, cx, y, category.upper(), font(name_size - 4, "semibold"), accent)
-    y += name_size + round(4 * gap)
-    centred(d, cx, y, trait, font(name_size, "bold"), GOOD)
+    centred(d, cx, y + name_size + 12, trait, font(name_size + 2, "bold"), GOOD)
+
+
+def columns(w, h, keys, cy):
+    """Column centres, and the lights for the map: each faction's territory centred a little below its medallion."""
+    xs = [w * (2 * i + 1) // (2 * len(keys)) for i in range(len(keys))]
+    return xs, [(x, cy + 0.06 * h, FACTIONS[k][3]) for x, k in zip(xs, keys)]
 
 
 def save(im, name):
@@ -165,25 +343,26 @@ def save(im, name):
     print(OUT / name)
 
 
+# --------------------------------------------------------------------------------------------------------------------
+# The images
+
+
 def speciality():
     """The world: four factions, each known for one craft."""
-    h = 600
+    h, cy = 600, 268
     keys = ["tribe", "shoin", "tona", "empire"]
-    xs = [W * (2 * i + 1) // 8 for i in range(4)]
-    im = lit(W, h, [(x, 300, FACTIONS[k][3]) for x, k in zip(xs, keys)])
-    frame(im, (150, 146, 140))
-    d = ImageDraw.Draw(im)
-    title(d, W // 2, 40, "A WORLD OF CRAFTS", 46, anchor="ma")
+    xs, lights = columns(W, h, keys, cy)
+    im = faction_map(W, h, lights)
+    title(ImageDraw.Draw(im), W // 2, 40, "A WORLD OF CRAFTS", 46, anchor="ma")
     for x, k in zip(xs, keys):
-        faction_column(im, k, x, 250, 104, name_size=26)
+        faction_column(im, k, x, cy, 108, name_size=26)
     save(im, "speciality.png")
 
 
 def traits():
     """A longsword from an Empire master, with a second Blade trait reforged on from the Tona Coalition."""
     h = 560
-    im = lit(W, h, [(170, 280, EMPIRE)])
-    frame(im, EMPIRE[3])
+    im = card_map(W, h, [(170, 280, EMPIRE)])
     accent = EMPIRE[2]
     medallion(im, 170, 280, 120, EMPIRE[3], sprite("Longsword"), badge=("Empire", FACTIONS["empire"][2]))
     d = ImageDraw.Draw(im)
@@ -207,8 +386,7 @@ def traits():
 def masters():
     """A master craftsman: the trait as the game shows it, and where masters turn up."""
     h = 540
-    im = lit(W, h, [(170, 270, EMPIRE)])
-    frame(im, EMPIRE[3])
+    im = card_map(W, h, [(170, 270, EMPIRE)])
     accent = EMPIRE[2]
     medallion(im, 170, 250, 120, EMPIRE[3], sprite("PassionMajor"), size=112, badge=("Empire", FACTIONS["empire"][2]))
     d = ImageDraw.Draw(im)
@@ -236,8 +414,7 @@ def license():
             ("Trade", sprite(ITEM_TEX / "MakersMark_License.png"), SHOIN, ["Buy a craft license, or", "win one in a quest"]),
             ("Hire", sprite("Trade"), TRIBE, ["Hire a master, or take in", "a wandering one"])]
     xs = [W // 6, W // 2, W * 5 // 6]
-    im = lit(W, h, [(x, 300, c[2]) for x, c in zip(xs, cols)])
-    frame(im, (150, 146, 140))
+    im = card_map(W, h, [(x, 300, c[2]) for x, c in zip(xs, cols)])
     d = ImageDraw.Draw(im)
     title(d, W // 2, 40, "LEARN THEIR CRAFT", 46, anchor="ma")
     for x, (name, art, colours, lines) in zip(xs, cols):
@@ -254,8 +431,7 @@ def license():
 def reforge():
     """Reforging: a Tona Coalition seal adds their Blade trait to a longsword at the smithy."""
     h = 550
-    im = lit(W, h, [(230, 260, EMPIRE), (W - 230, 260, TONA)])
-    frame(im, (150, 146, 140))
+    im = card_map(W, h, [(230, 260, EMPIRE), (W - 230, 260, TONA)])
     d = ImageDraw.Draw(im)
     title(d, W // 2, 36, "REFORGE", 46, anchor="ma")
     medallion(im, 230, 250, 110, EMPIRE[3], sprite("Longsword"), badge=("Empire", FACTIONS["empire"][2]))
@@ -278,20 +454,21 @@ def reforge():
 
 def preview():
     """About/Preview.png: the title over three factions and their crafts, at RimWorld's 16:9 preview size."""
-    pw, ph = 1280, 720
+    pw, ph, cy = 1280, 720, 385
     keys = ["tribe", "shoin", "empire"]
+    xs, lights = columns(pw, ph, keys, cy)
     xs = [215, pw // 2, pw - 215]
-    im = lit(pw, ph, [(x, 400, FACTIONS[k][3]) for x, k in zip(xs, keys)])
-    frame(im, (150, 146, 140), outer=6, gap=12)
+    lights = [(x, ly, c) for x, (_, ly, c) in zip(xs, lights)]
+    im = faction_map(pw, ph, lights)
     d = ImageDraw.Draw(im)
     size = 124
     while d.textlength("MAKER'S MARK", font=ImageFont.truetype(TITLE_FONT, size)) > pw - 260:
         size -= 2
-    title(d, pw // 2, 36, "MAKER'S MARK", size, anchor="ma")
-    centred(d, pw // 2, 52 + size, "E V E R Y   F A C T I O N   H A S   I T S   C R A F T", font(28, "semibold"),
+    title(d, pw // 2, 40, "MAKER'S MARK", size, anchor="ma")
+    centred(d, pw // 2, 54 + size, "E V E R Y   F A C T I O N   H A S   I T S   C R A F T", font(28, "semibold"),
             (226, 220, 210))
     for x, k in zip(xs, keys):
-        faction_column(im, k, x, 360, 118, name_size=32, gap=0.6)
+        faction_column(im, k, x, cy, 126, name_size=34)
     path = ROOT / "About" / "Preview.png"
     im.convert("RGB").save(path, optimize=True)
     print(path)
