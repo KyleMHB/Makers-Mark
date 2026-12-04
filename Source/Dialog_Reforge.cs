@@ -330,10 +330,11 @@ public class Dialog_Reforge : Window
         }
         bool hasPick = picks[index] != null;
         float clearWidth = hasPick ? 22f : 0f;
-        var text = new Rect(icon.xMax + 8f, card.y + 6f, card.xMax - icon.xMax - 16f - clearWidth, card.height - 8f);
+        // The clear cross sits on the title line, so the trait line below has the card's full width.
+        var text = new Rect(icon.xMax + 8f, card.y + 6f, card.xMax - icon.xMax - 16f, card.height - 8f);
         string title = pick?.factionName ?? old?.factionName ?? "MakersMark_ReforgeSlotFree".Translate().Resolve();
         GUI.color = pick != null ? Warn : Color.white;
-        Widgets.Label(new Rect(text.x, text.y, text.width, 22f), title.Truncate(text.width));
+        Widgets.Label(new Rect(text.x, text.y, text.width - clearWidth, 22f), title.Truncate(text.width - clearWidth));
 
         var detailRect = new Rect(text.x, text.y + 20f, text.width, 22f);
         float x = detailRect.x;
@@ -341,11 +342,17 @@ public class Dialog_Reforge : Window
         {
             string oldText = old.Describe() + ShareNote(planned, old, pick == null);
             GUI.color = pick != null ? Bad : Muted;
+            // A trait being replaced goes in small type, so it and its replacement both fit on the line.
+            if (pick != null) Text.Font = GameFont.Tiny;
             string shownOld = oldText.Truncate(pick != null ? detailRect.width * 0.45f : detailRect.width);
             float w = Text.CalcSize(shownOld).x;
-            Widgets.Label(new Rect(x, detailRect.y, w + 2f, 22f), shownOld);
-            if (pick != null) Widgets.DrawLineHorizontal(x, detailRect.y + 11f, w);
+            var oldRect = pick != null ? new Rect(x, detailRect.y + 3f, w + 2f, 18f) : new Rect(x, detailRect.y, w + 2f, 22f);
+            Widgets.Label(oldRect, shownOld);
+            if (pick != null) Widgets.DrawLineHorizontal(x, oldRect.y + 8f, w);
+            Text.Font = GameFont.Small;
             x += w + 6f;
+            if (pick != null)
+                TooltipHandler.TipRegion(card, old.factionName + " " + old.Describe() + " → " + pick.factionName + " " + pick.Describe());
         }
         if (pick != null)
         {
@@ -362,7 +369,7 @@ public class Dialog_Reforge : Window
 
         if (hasPick)
         {
-            var clear = new Rect(card.xMax - 24f, card.y + (card.height - 16f) / 2f, 16f, 16f);
+            var clear = new Rect(card.xMax - 22f, card.y + 8f, 14f, 14f);
             TooltipHandler.TipRegion(clear, "MakersMark_ReforgeClearPick".Translate());
             if (Widgets.ButtonImage(clear, TexButton.CloseXSmall))
             {
@@ -767,8 +774,13 @@ public class Dialog_Reforge : Window
 
     // ---- Values. ----
 
-    /// <summary>True when the trait changes a stat of the item itself, so its real value can be shown (range in tiles, aim time in seconds).</summary>
-    private static bool HasItemValue(CraftBonusDef bonus) => bonus.kind == BonusKind.Stat && !bonus.wearer && bonus.stat != null;
+    /// <summary>
+    /// True when the trait changes a stat of the item itself, so its real value can be shown (range in tiles, aim time in
+    /// seconds). Not when the stat runs the other way to the trait's name: attack speed lowers the melee cooldown multiplier,
+    /// and "100% → 88%" would read as slower, so it is shown as the change, "+12%".
+    /// </summary>
+    private static bool HasItemValue(CraftBonusDef bonus) =>
+        bonus.kind == BonusKind.Stat && !bonus.wearer && bonus.stat != null && !(bonus.reducesStat && !bonus.shownAsReduction);
 
     /// <summary>The stat as the player reads it with this total factor from the traits: the item's real value where it has one, else the change as a percent.</summary>
     private string Value(CraftBonusDef bonus, float factor)
