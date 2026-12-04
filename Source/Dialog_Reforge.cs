@@ -221,7 +221,7 @@ public class Dialog_Reforge : Window
     private void DrawOrderBanner(Rect rect, ReforgeOrder order)
     {
         Widgets.DrawBoxSolid(rect, new Color(Warn.r, Warn.g, Warn.b, 0.15f));
-        string what = string.Join(", ", order.picks.Select(p => "MakersMark_ReforgeOrderPick".Translate(p.tradition.factionName, p.tradition.Describe(),
+        string what = string.Join(", ", order.picks.Select(p => "MakersMark_ReforgeOrderPick".Translate(p.tradition.DisplayName, p.tradition.Describe(),
             p.slot < 0 ? "MakersMark_ReforgeOrderFree".Translate().Resolve() : "MakersMark_ReforgeOrderSlot".Translate(p.slot + 1).Resolve()).Resolve()));
         string full = "MakersMark_ReforgeOrderBanner".Translate(what).Resolve();
         Text.Anchor = TextAnchor.MiddleLeft;
@@ -301,7 +301,7 @@ public class Dialog_Reforge : Window
             var faction = tag.Faction;
             Widgets.DrawBoxSolid(new Rect(x, bar.y, Mathf.Max(0f, w - 1f), bar.height), isNew ? Warn : faction != null ? faction.Color : BarFill);
             x += w;
-            tip.Add(tag.factionName + ": " + tag.Describe() + (share < 1f ? " " + "MakersMark_TagShare".Translate(Percent(share)) : ""));
+            tip.Add(tag.DisplayName + ": " + tag.Describe() + (share < 1f ? " " + "MakersMark_TagShare".Translate(Percent(share)) : ""));
         }
         if (preview)
         {
@@ -352,7 +352,7 @@ public class Dialog_Reforge : Window
             Text.Font = GameFont.Small;
             x += w + 6f;
             if (pick != null)
-                TooltipHandler.TipRegion(card, old.factionName + " " + old.Describe() + " → " + pick.factionName + " " + pick.Describe());
+                TooltipHandler.TipRegion(card, old.DisplayName + " " + old.Describe() + " → " + pick.DisplayName + " " + pick.Describe());
         }
         if (pick != null)
         {
@@ -401,7 +401,7 @@ public class Dialog_Reforge : Window
         {
             var bonus = tradition.Bonus;
             if (bonus == null || tags.Has(tradition)) continue;
-            if (search.filter.Active && !search.filter.Matches(tradition.factionName) && !search.filter.Matches(bonus.label)) continue;
+            if (search.filter.Active && !search.filter.Matches(tradition.DisplayName) && !search.filter.Matches(bonus.label)) continue;
             int seals = FactionSeals.Count(map, tradition.factionLoadId);
             // One trait per faction: a speciality picked for another slot is shown there, not offered again.
             int elsewhere = Array.FindIndex(picks, p => p != null && p.SameAs(tradition));
@@ -416,7 +416,7 @@ public class Dialog_Reforge : Window
             {
                 report = Reforging.Check(item, tradition, OrderSlot(slot));
                 bool noSeal = !Reforging.HasSeal(map, tradition);
-                if (report.Accepted && noSeal) report = "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
+                if (report.Accepted && noSeal) report = "MakersMark_ReforgeNoSeal".Translate(tradition.DisplayName);
                 else if (report.Accepted && materialsShort) report = "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, need);
                 if (!report.Accepted)
                     shortReason = noSeal ? "MakersMark_ReforgeShortNoSeal".Translate()
@@ -527,7 +527,7 @@ public class Dialog_Reforge : Window
         GUI.color = ready ? Color.white : Muted;
         Text.Anchor = TextAnchor.MiddleLeft;
         var nameRect = new Rect(x, row.y, nameWidth, row.height);
-        string name = c.tradition.factionName;
+        string name = c.tradition.DisplayName;
         float bestWidth = isBest ? Text.CalcSize("MakersMark_ReforgeBest".Translate()).x + 12f : 0f;
         Widgets.Label(nameRect, name.Truncate(nameWidth - bestWidth));
         if (isBest)
@@ -740,12 +740,12 @@ public class Dialog_Reforge : Window
         {
             int seals = FactionSeals.Count(map, withSeal[0].factionLoadId);
             Requirement(new Rect(x2, row2, w2 - Gap, 24f), MakersMarkSealDefOf.MakersMark_Seal,
-                "MakersMark_ReforgeCostSeal".Translate(withSeal[0].factionName, seals), seals > 0);
+                "MakersMark_ReforgeCostSeal".Translate(withSeal[0].DisplayName, seals), seals > 0);
         }
         else if (withSeal.Count > 1)
         {
             var counts = withSeal.Select(t => (t, n: FactionSeals.Count(map, t.factionLoadId))).ToList();
-            string tip = string.Join("\n", counts.Select(c => "MakersMark_ReforgeCostSeal".Translate(c.t.factionName, c.n).Resolve()));
+            string tip = string.Join("\n", counts.Select(c => "MakersMark_ReforgeCostSeal".Translate(c.t.DisplayName, c.n).Resolve()));
             Requirement(new Rect(x2, row2, w2 - Gap, 24f), MakersMarkSealDefOf.MakersMark_Seal,
                 "MakersMark_ReforgeCostSeals".Translate(withSeal.Count), counts.All(c => c.n > 0), tip);
         }

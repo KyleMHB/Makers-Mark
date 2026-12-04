@@ -127,6 +127,7 @@ public class Dialog_KnownTraditions : Window
         Text.Font = GameFont.Medium;
         Widgets.Label(title, "MakersMark_KnownTitle".Translate());
         Text.Font = GameFont.Small;
+        ColonyChange.DoButton(new Rect(inRect.width - 230f, 2f, 190f, 30f));
         var outRect = new Rect(0f, 40f, inRect.width, inRect.height - 40f - Window.CloseButSize.y - 8f);
         var known = ColonyTraditions.Current?.Known;
         if (known == null || known.Count == 0)
@@ -141,7 +142,7 @@ public class Dialog_KnownTraditions : Window
             var t = known[i];
             var row = new Rect(0f, i * 52f, view.width, 50f);
             if (i % 2 == 1) Widgets.DrawLightHighlight(row);
-            Widgets.Label(row.TopHalf(), t.factionName + ": " + t.category.Label());
+            Widgets.Label(row.TopHalf(), t.DisplayName + ": " + t.category.Label());
             GUI.color = Color.gray;
             Widgets.Label(row.BottomHalf(), t.Describe());
             GUI.color = Color.white;

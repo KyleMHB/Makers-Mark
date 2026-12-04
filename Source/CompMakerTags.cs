@@ -253,7 +253,7 @@ public class CompMakerTags : ThingComp
     private string TagValue(int slot)
     {
         var tag = tags[slot];
-        string value = "MakersMark_TagValue".Translate(tag.factionName, tag.category.Label(), tag.Describe()).Resolve();
+        string value = "MakersMark_TagValue".Translate(tag.DisplayName, tag.category.Label(), tag.Describe()).Resolve();
         float share = ShareOf(slot);
         if (share < 1f) value += " " + "MakersMark_TagShare".Translate(SharePercent(share)).Resolve();
         return value;

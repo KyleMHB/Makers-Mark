@@ -236,7 +236,7 @@ public static class Reforging
     /// <summary>The seal and the materials a reforge of this gear with this tradition needs, on the map.</summary>
     public static AcceptanceReport CheckSupplies(Thing item, Tradition tradition, Map map)
     {
-        if (!HasSeal(map, tradition)) return "MakersMark_ReforgeNoSeal".Translate(tradition.factionName);
+        if (!HasSeal(map, tradition)) return "MakersMark_ReforgeNoSeal".Translate(tradition.DisplayName);
         var cost = Cost(item);
         if (map != null && MaterialsOn(map, cost.thingDef) < cost.count)
             return "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, cost.count);
@@ -274,7 +274,7 @@ public static class Reforging
             left -= take;
         }
         ReforgeOrders.Current.Done(item, pick);
-        Messages.Message("MakersMark_ReforgeDone".Translate(item.LabelCap, pick.tradition.factionName, pick.tradition.category.Label(), pick.tradition.Describe()),
+        Messages.Message("MakersMark_ReforgeDone".Translate(item.LabelCap, pick.tradition.DisplayName, pick.tradition.category.Label(), pick.tradition.Describe()),
             item, MessageTypeDefOf.PositiveEvent, historical: false);
         return true;
     }
@@ -323,7 +323,7 @@ public static class Reforging
         ReforgeOrders.Current.Place(item, picks);
         var first = picks[0].tradition;
         string text = picks.Count == 1
-            ? "MakersMark_ReforgeOrdered".Translate(item.LabelCap, first.factionName, first.category.Label())
+            ? "MakersMark_ReforgeOrdered".Translate(item.LabelCap, first.DisplayName, first.category.Label())
             : "MakersMark_ReforgeOrderedMany".Translate(item.LabelCap, picks.Count);
         Messages.Message(text, item, MessageTypeDefOf.TaskCompletion, historical: false);
     }
@@ -345,7 +345,7 @@ public static class Reforging
         }
         if (!HasMaster()) return "MakersMark_ReforgeNoMaster".Translate();
         foreach (var pick in picks)
-            if (!HasSeal(map, pick.tradition)) return "MakersMark_ReforgeNoSeal".Translate(pick.tradition.factionName);
+            if (!HasSeal(map, pick.tradition)) return "MakersMark_ReforgeNoSeal".Translate(pick.tradition.DisplayName);
         var cost = Cost(item);
         if (map != null && MaterialsOn(map, cost.thingDef) < cost.count * picks.Count)
             return "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, cost.count * picks.Count);
@@ -361,12 +361,12 @@ public static class Reforging
         {
             if (tags.Has(tradition)) continue;
             // A free slot is offered as well as every filled one, since a filled slot can always be overwritten.
-            if (tags.HasFreeSlot) options.Add(Option(item, tradition, -1, "MakersMark_ReforgeAdd".Translate(item.LabelNoCount, tradition.factionName, tradition.category.Label(), tradition.Describe(), "")));
+            if (tags.HasFreeSlot) options.Add(Option(item, tradition, -1, "MakersMark_ReforgeAdd".Translate(item.LabelNoCount, tradition.DisplayName, tradition.category.Label(), tradition.Describe(), "")));
             for (int i = 0; i < Math.Min(tags.Tags.Count, tags.SlotCapacity); i++)
             {
                 var old = tags.Tags[i];
-                string oldText = old.factionName + " " + old.category.Label() + " (" + old.Describe() + ")";
-                options.Add(Option(item, tradition, i, "MakersMark_ReforgeReplace".Translate(item.LabelNoCount, tradition.factionName, tradition.category.Label(), tradition.Describe(), oldText)));
+                string oldText = old.DisplayName + " " + old.category.Label() + " (" + old.Describe() + ")";
+                options.Add(Option(item, tradition, i, "MakersMark_ReforgeReplace".Translate(item.LabelNoCount, tradition.DisplayName, tradition.category.Label(), tradition.Describe(), oldText)));
             }
         }
         if (options.Count == 0) options.Add(new FloatMenuOption("MakersMark_ReforgeNone".Translate(), null));
