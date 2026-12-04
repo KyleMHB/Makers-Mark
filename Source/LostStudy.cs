@@ -17,7 +17,9 @@ public class LostStudyBench : DefModExtension
     /// Hours of work by a researcher with a research speed of 1 that finish the study at this bench. A shorter time is a faster
     /// bench. Work done at one bench counts at another as the share of the whole study.
     /// </summary>
-    public float studyHours = 60f;
+    public float studyHours = DefaultHours;
+
+    public const float DefaultHours = 60f;
 }
 
 /// <summary>
@@ -26,9 +28,6 @@ public class LostStudyBench : DefModExtension
 /// </summary>
 public sealed class LostStudies : WorldComponent
 {
-    /// <summary>One game hour in ticks.</summary>
-    public const float TicksPerHour = 2500f;
-
     private Dictionary<string, float> progress = new Dictionary<string, float>();
 
     public LostStudies(World world) : base(world) { }
@@ -110,7 +109,7 @@ public class WorkGiver_StudyFragments : WorkGiver_Scanner
     public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false) =>
         JobMaker.MakeJob(LostFragmentDefOf.MakersMark_StudyFragments_Job, t);
 
-    public override float GetPriority(Pawn pawn, TargetInfo t) => 1f / (t.Thing.def.GetModExtension<LostStudyBench>()?.studyHours ?? 60f);
+    public override float GetPriority(Pawn pawn, TargetInfo t) => 1f / (t.Thing.def.GetModExtension<LostStudyBench>()?.studyHours ?? LostStudyBench.DefaultHours);
 }
 
 /// <summary>
@@ -154,7 +153,7 @@ public class JobDriver_StudyFragments : JobDriver
             float speed = pawn.GetStatValue(StatDefOf.ResearchSpeed);
             pawn.skills?.Learn(SkillDefOf.Intellectual, 0.1f * delta);
             pawn.GainComfortFromCellIfPossible(delta, chairsOnly: true);
-            if (LostStudies.Current.Advance(tradition, speed * delta / (ext.studyHours * LostStudies.TicksPerHour))) ReadyForNextToil();
+            if (LostStudies.Current.Advance(tradition, speed * delta / (ext.studyHours * GenDate.TicksPerHour))) ReadyForNextToil();
         };
         study.FailOn(() => !LostStudies.CanStudy(Bench.Map, Studying));
         study.FailOn(() => Bench.GetComp<CompPowerTrader>() is { PowerOn: false });
