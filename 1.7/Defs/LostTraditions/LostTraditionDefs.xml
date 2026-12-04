@@ -11,7 +11,7 @@
     <description>A standard for hardened body armour, written for the last orbital garrisons. Its plates were laid in angled layers that turned a blade or a slug aside. The garrisons fell, and the standard with them.</description>
     <category>Armour</category>
     <bonus>MakersMark_Armour_Sharp</bonus>
-    <effect>SlowerWear</effect>
+    <lostEffect>SlowerWear</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -22,7 +22,7 @@
     <description>The blade-folding method of a foundry that kept working through the collapse, long after the cities around it went dark. Its smiths drew the edge thin and hard, and the steel mended its own nicks. The foundry is gone, and only pieces of the method are left.</description>
     <category>Blade</category>
     <bonus>MakersMark_Blade_Damage</bonus>
-    <effect>SelfRepair</effect>
+    <lostEffect>SelfRepair</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -33,7 +33,7 @@
     <description>A way of swinging a heavy head that the machine-wars taught the old shock companies. The weight and the timing were set to crack the plating of a walking war machine, not a man.</description>
     <category>Blunt</category>
     <bonus>MakersMark_Blunt_Damage</bonus>
-    <effect>MechanoidDamage</effect>
+    <lostEffect>MechanoidDamage</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -44,7 +44,7 @@
     <description>A bow-making craft from a mountain guild of hunters who carried everything on foot. Limbs of laminated fibre gave a long, flat flight at almost no weight. The guild's pass was lost to a rockfall, and so were its makers.</description>
     <category>Bow</category>
     <bonus>MakersMark_Bow_Range</bonus>
-    <effect>LessMass</effect>
+    <lostEffect>LessMass</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -55,7 +55,7 @@
     <description>The pattern for a courier's pistol, made to be carried for years and never serviced. Its parts were cut from a self-healing alloy, so a scratched slide smoothed itself over. The alloy's recipe did not survive.</description>
     <category>Pistol</category>
     <bonus>MakersMark_Pistol_Accuracy</bonus>
-    <effect>SelfRepair</effect>
+    <lostEffect>SelfRepair</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -66,7 +66,7 @@
     <description>A rifle doctrine drilled into the survivors of the machine-wars: where to hold the barrel, and where to place the shot on a hull. Squads that kept to it brought down walkers a whole company could not.</description>
     <category>Rifle</category>
     <bonus>MakersMark_Rifle_Accuracy</bonus>
-    <effect>MechanoidDamage</effect>
+    <lostEffect>MechanoidDamage</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -77,7 +77,7 @@
     <description>The loading of a shotgun made for clearing sealed corridors. Its shells were packed to blow a hatch from its frame, and the gun was built heavy enough to take the kick for a lifetime.</description>
     <category>Shotgun</category>
     <bonus>MakersMark_Gun_Damage</bonus>
-    <effect>SlowerWear</effect>
+    <lostEffect>SlowerWear</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -88,7 +88,7 @@
     <description>A frame of braced tubes that let one gunner carry what once needed a crew. The old fortress armouries built their heavy weapons on it, to bring down the machines that came for the walls.</description>
     <category>Heavy</category>
     <bonus>MakersMark_Heavy_Penetration</bonus>
-    <effect>MechanoidDamage</effect>
+    <lostEffect>MechanoidDamage</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -99,7 +99,7 @@
     <description>A cloth made through the cold years after the cities failed, spun from a hollow fibre that held warmth like a stove. A coat of it weighed little more than a shirt. The looms that wove it have rotted away.</description>
     <category>Clothing</category>
     <bonus>MakersMark_Clothing_ColdInsulation</bonus>
-    <effect>LessMass</effect>
+    <lostEffect>LessMass</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -110,7 +110,7 @@
     <description>The helm of the wall-watch, worn through a whole life of duty and handed down. Its shell was grown rather than forged, and it closed over a dent as a hand closes over a cut.</description>
     <category>Headgear</category>
     <bonus>MakersMark_Armour_Blunt</bonus>
-    <effect>SelfRepair</effect>
+    <lostEffect>SelfRepair</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -121,7 +121,7 @@
     <description>The harness standard of the long-haul porters, who walked loads across a ruined continent. A frame built to it moved the weight onto the hips and weighed almost nothing itself.</description>
     <category>Utility</category>
     <bonus>MakersMark_Utility_CarryingCapacity</bonus>
-    <effect>LessMass</effect>
+    <lostEffect>LessMass</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -132,7 +132,7 @@
     <description>A ceramic plate fired in the heat of a foundry sun, made for crews who worked beside furnaces and fire-weapons. It shrugged off flame and took knocks without cracking. The kilns went cold generations ago.</description>
     <category>Armour</category>
     <bonus>MakersMark_Armour_Heat</bonus>
-    <effect>SlowerWear</effect>
+    <lostEffect>SlowerWear</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>

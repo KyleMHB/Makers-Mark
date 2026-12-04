@@ -59,7 +59,7 @@ public static class LostEffects
     public static bool Has(Thing thing, LostEffect effect)
     {
         foreach (var tag in LostTags(thing))
-            if (tag.Lost.effect == effect) return true;
+            if (tag.Lost.lostEffect == effect) return true;
         return false;
     }
 
@@ -69,7 +69,7 @@ public static class LostEffects
         var result = new List<LostEffect>();
         foreach (var tag in LostTags(thing))
         {
-            var effect = tag.Lost.effect;
+            var effect = tag.Lost.lostEffect;
             if (effect != LostEffect.None && !result.Contains(effect)) result.Add(effect);
         }
         return result;
@@ -77,7 +77,7 @@ public static class LostEffects
 
     /// <summary>The names of the item's lost traditions that give the effect, for the info card.</summary>
     public static string Sources(Thing thing, LostEffect effect) =>
-        string.Join(", ", LostTags(thing).Where(t => t.Lost.effect == effect).Select(t => t.DisplayName));
+        string.Join(", ", LostTags(thing).Where(t => t.Lost.lostEffect == effect).Select(t => t.DisplayName));
 
     public static string Label(LostEffect effect) => ("MakersMark_LostEffect_" + effect + "_Label").Translate();
 
