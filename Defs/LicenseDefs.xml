@@ -7,7 +7,7 @@
   <ThingDef>
     <defName>MakersMark_License</defName>
     <label>craft license</label>
-    <description>A sealed document in a faction's name that teaches its craft speciality to whoever reads it. Using it teaches the colony the speciality; a colony master can then give its trait to the gear they make. It is used up on reading.</description>
+    <description>A sealed document in a faction's name that teaches its craft speciality to whoever reads it. Using it teaches the colony the speciality; a colony master can then reforge gear with its trait. It is used up on reading.</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <graphicData>

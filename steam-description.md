@@ -40,7 +40,7 @@ Any of these teaches your colony a faction's speciality:
 [*]Hire or buy a master from their faction's caravan, or accept a rare wandering master who asks to join. They teach their speciality the moment they join.
 [/list]
 
-Once the colony knows a speciality, any master in your colony crafts with it.
+Once the colony knows a speciality, any master in your colony can reforge gear with it.
 
 [h2]Reforging and seals[/h2]
 

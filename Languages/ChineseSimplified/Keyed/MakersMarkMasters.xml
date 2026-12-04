@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<MakersMark_MasterJoinerLabel>工艺大师{0}请求加入</MakersMark_MasterJoinerLabel>
-	<MakersMark_MasterJoinerText>{1}的工艺大师{0}远道而来，请求加入你的殖民地。\n\n他掌握{1}的{2}专长：{3}。如果你接纳他，殖民地将立即学会这项专长，他也可以把它的特质赋予自己制作的装备。</MakersMark_MasterJoinerText>
+	<MakersMark_MasterJoinerText>{1}的工艺大师{0}远道而来，请求加入你的殖民地。\n\n他掌握{1}的{2}专长：{3}。如果你接纳他，殖民地将立即学会这项专长，他也可以用它的特质重铸装备。</MakersMark_MasterJoinerText>
 	<MakersMark_MasterJoinerTextPlain>{1}的工艺大师{0}远道而来，请求加入你的殖民地。</MakersMark_MasterJoinerTextPlain>
 </LanguageData>

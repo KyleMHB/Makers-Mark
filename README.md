@@ -8,7 +8,7 @@ Gear a specialist makes carries its speciality's trait, and every weapon and pie
 
 Each specialist keeps one to three named master craftsmen as real pawns. They appear in its raids and caravans, and a faction trains a replacement about a year after losing one. A colony learns a faction's speciality by capturing a master and talking with them over a few days, by using a license from the faction's trader, or by a rare quest reward. A master who joins the colony teaches theirs at once. Masters turn up through a rare wandering master quest and as caravan hires.
 
-Only colony masters craft with the specialities the colony knows. They also reforge existing gear at a bench or spot that can craft it, adding the trait of a known speciality to a free slot or overwriting a filled one. A reforge costs materials, work time and one seal of that faction. Seals come from friendly traders, quest rewards, gifts from allies, and hostile masters, raid leaders and attacked settlements.
+Only colony masters reforge gear with the specialities the colony knows. They do it at a bench or spot that can craft the gear, adding the trait of a known speciality to a free slot or overwriting a filled one. A reforge costs materials, work time and one seal of that faction. Seals come from friendly traders, quest rewards, gifts from allies, and hostile masters, raid leaders and attacked settlements.
 
 Learned specialities, traits and item records stay when a faction is destroyed or a master dies. Removing the mod from a save is not supported, but the save still loads and plays: traits and seals stop working and the missing comps log errors.
 
