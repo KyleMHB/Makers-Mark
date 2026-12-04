@@ -45,17 +45,21 @@ public static class LostEffects
     /// </summary>
     public static float RepairPerHour = 0.01f;
 
-    public static bool Has(Thing thing, LostEffect effect)
+    /// <summary>The item's lost tradition tags that fit its slots, in the order it holds them.</summary>
+    private static IEnumerable<Tradition> LostTags(Thing thing)
     {
         var comp = CompMakerTags.Of(thing);
-        if (comp == null) return false;
+        if (comp == null) yield break;
         var tags = comp.Tags;
         int count = Math.Min(tags.Count, comp.SlotCapacity);
         for (int i = 0; i < count; i++)
-        {
-            var tag = tags[i];
-            if (tag.lostDefName != null && tag.Lost?.effect == effect) return true;
-        }
+            if (tags[i].lostDefName != null && tags[i].Lost != null) yield return tags[i];
+    }
+
+    public static bool Has(Thing thing, LostEffect effect)
+    {
+        foreach (var tag in LostTags(thing))
+            if (tag.Lost.effect == effect) return true;
         return false;
     }
 
@@ -63,29 +67,17 @@ public static class LostEffects
     public static List<LostEffect> Of(Thing thing)
     {
         var result = new List<LostEffect>();
-        var comp = CompMakerTags.Of(thing);
-        if (comp == null) return result;
-        var tags = comp.Tags;
-        int count = Math.Min(tags.Count, comp.SlotCapacity);
-        for (int i = 0; i < count; i++)
+        foreach (var tag in LostTags(thing))
         {
-            var effect = tags[i].lostDefName == null ? LostEffect.None : tags[i].Lost?.effect ?? LostEffect.None;
+            var effect = tag.Lost.effect;
             if (effect != LostEffect.None && !result.Contains(effect)) result.Add(effect);
         }
         return result;
     }
 
     /// <summary>The names of the item's lost traditions that give the effect, for the info card.</summary>
-    public static string Sources(Thing thing, LostEffect effect)
-    {
-        var comp = CompMakerTags.Of(thing);
-        if (comp == null) return "";
-        var names = new List<string>();
-        int count = Math.Min(comp.Tags.Count, comp.SlotCapacity);
-        for (int i = 0; i < count; i++)
-            if (comp.Tags[i].lostDefName != null && comp.Tags[i].Lost?.effect == effect) names.Add(comp.Tags[i].DisplayName);
-        return string.Join(", ", names);
-    }
+    public static string Sources(Thing thing, LostEffect effect) =>
+        string.Join(", ", LostTags(thing).Where(t => t.Lost.effect == effect).Select(t => t.DisplayName));
 
     public static string Label(LostEffect effect) => ("MakersMark_LostEffect_" + effect + "_Label").Translate();
 
