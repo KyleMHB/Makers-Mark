@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_QuestRitualOpen>С принципом «самодельщики: обожание» {0} может провести ритуал испытания вместо ожидания судьи. Удачный ритуал, скорее всего, завершит этап; неудачный стоит того же ожидания, что и сорванный визит.</MakersMark_QuestRitualOpen>
+	<MakersMark_RitualNeedsLoved>Нужно, чтобы основная идеолигия колонии содержала принцип «самодельщики: обожание».</MakersMark_RitualNeedsLoved>
+	<MakersMark_RitualNoStage>Ни одно задание не ждёт вердикта судьи. Сначала кандидат должен выполнить цели задания.</MakersMark_RitualNoStage>
+	<MakersMark_RitualNotCandidate>{0} не является кандидатом задания, ожидающего вердикта.</MakersMark_RitualNotCandidate>
+	<MakersMark_RitualBeginsLabel>Ритуал испытания</MakersMark_RitualBeginsLabel>
+	<MakersMark_RitualBeginsText>{CANDIDATE_labelShort} создаёт вещь на глазах у колонии. Если колония признает работу достойной, это засчитывается как визит судьи.</MakersMark_RitualBeginsText>
+	<MakersMark_RitualVerdictSuccess>Работа {0} признана достойной. Этап завершён, как если бы судья уехал довольным.</MakersMark_RitualVerdictSuccess>
+	<MakersMark_RitualVerdictFailure>Работа {0} не признана достойной. Этап откроется снова через {1}, цели задания сохраняются.</MakersMark_RitualVerdictFailure>
+	<MakersMark_RitualSatisfied>Колония признала работу {0} достойной.</MakersMark_RitualSatisfied>
+	<MakersMark_RitualFailed>Ритуал испытания провалился. Этап откроется снова через {0}. Цели задания сохраняются.</MakersMark_RitualFailed>
+</LanguageData>

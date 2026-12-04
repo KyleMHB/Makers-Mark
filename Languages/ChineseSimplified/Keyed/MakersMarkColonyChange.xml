@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ChangeLetterLabel>更改殖民地的专长</MakersMark_ChangeLetterLabel>
+	<MakersMark_ChangeLetterText>殖民地持有专长已满一年。一位大师可以在同一类别或其他类别中建立新的作品集，届时会有一位评审来访。若成功，你将选择一项新特质，旧专长仍可使用，但强度降为原来的三分之二。</MakersMark_ChangeLetterText>
+	<MakersMark_ChangeChoose>选择类别和大师</MakersMark_ChangeChoose>
+	<MakersMark_ChangeButton>更改专长</MakersMark_ChangeButton>
+	<MakersMark_ChangeNoSpeciality>殖民地还没有可以更改的专长。</MakersMark_ChangeNoSpeciality>
+	<MakersMark_ChangeRunning>已有一个更改专长的任务正在进行。</MakersMark_ChangeRunning>
+	<MakersMark_ChangeTooSoon>殖民地创立专长满一年后才能更改。还剩{0}。</MakersMark_ChangeTooSoon>
+	<MakersMark_ChangeNoMaster>殖民地没有能接受此任务的工艺大师。</MakersMark_ChangeNoMaster>
+	<MakersMark_ChangeDialogTitle>更改专长</MakersMark_ChangeDialogTitle>
+	<MakersMark_ChangeNoCandidate>无人可选。候选人必须是殖民地的成年工艺大师。</MakersMark_ChangeNoCandidate>
+	<MakersMark_ChooseDeclineChangeConfirm>放弃{0}？任务将失败，殖民地保留现有专长。</MakersMark_ChooseDeclineChangeConfirm>
+	<MakersMark_FormerSpeciality>{0}（旧）</MakersMark_FormerSpeciality>
+	<MakersMark_SuccessorPaused>{0}已无法继续此任务，也没有殖民者能接替。任务暂停，直到有人可以接替。</MakersMark_SuccessorPaused>
+	<MakersMark_SuccessorPausedLetterText>{0}已无法继续此任务，目前也没有殖民者能接替。任务暂停，一旦有人可以接替，就会再次请你指定继任者。</MakersMark_SuccessorPausedLetterText>
+</LanguageData>

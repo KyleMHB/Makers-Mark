@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_FoundingLetterLabel>为你的手艺扬名</MakersMark_FoundingLetterLabel>
+	<MakersMark_FoundingLetterText>每个殖民地都可以因某一类装备而闻名。选择一个类别并指定一名工匠。若此人建立起作品集并制作出杰作，便会成为工艺大师，殖民地也将创立属于自己的专长。</MakersMark_FoundingLetterText>
+	<MakersMark_FoundingChoose>选择类别和工匠</MakersMark_FoundingChoose>
+	<MakersMark_FoundingDialogTitle>创立专长</MakersMark_FoundingDialogTitle>
+	<MakersMark_FoundingPickCategory>装备类别</MakersMark_FoundingPickCategory>
+	<MakersMark_FoundingPickCandidate>候选人（手工）</MakersMark_FoundingPickCandidate>
+	<MakersMark_FoundingNoCandidate>无人可选。候选人必须是能从事制作、尚未成为大师的成年殖民者。</MakersMark_FoundingNoCandidate>
+	<MakersMark_FoundingConfirm>开始任务</MakersMark_FoundingConfirm>
+	<MakersMark_QuestGoalItems>{0}：{1}/{2}件极佳或更好的物品</MakersMark_QuestGoalItems>
+	<MakersMark_QuestGoalSkill>{0}的手工：{1}/{2}</MakersMark_QuestGoalSkill>
+	<MakersMark_QuestGoalMasterpiece>一件{0}类的大师级或传奇级物品</MakersMark_QuestGoalMasterpiece>
+	<MakersMark_QuestDone>已完成</MakersMark_QuestDone>
+	<MakersMark_QuestNotYet>未完成</MakersMark_QuestNotYet>
+	<MakersMark_QuestJudgeVisiting>{0}正在来访，以评审殖民地的{1}作品。请招待他们，并保护其安全直到离开。</MakersMark_QuestJudgeVisiting>
+	<MakersMark_QuestJudgeWaiting>这次来访未能完成。新的评审将在{0}后到来。你的目标进度保持不变。</MakersMark_QuestJudgeWaiting>
+	<MakersMark_JudgeArrivesLabel>评审到来</MakersMark_JudgeArrivesLabel>
+	<MakersMark_JudgeArrivesMaster>{1}的工艺大师{0}前来评审殖民地的{2}作品。他们会停留几天。请招待他们并保护其安全。</MakersMark_JudgeArrivesMaster>
+	<MakersMark_JudgeArrivesElder>{1}的长老{0}前来评审殖民地的{2}作品。他们会停留几天。请招待他们并保护其安全。</MakersMark_JudgeArrivesElder>
+	<MakersMark_JudgeArrivesWanderer>游历四方的工艺评审{0}前来评审殖民地的{1}作品。他们会停留几天。请招待他们并保护其安全。</MakersMark_JudgeArrivesWanderer>
+	<MakersMark_JudgeSatisfied>{0}对殖民地的作品很满意，已经离开。</MakersMark_JudgeSatisfied>
+	<MakersMark_JudgeVisitFailed>评审来访失败。新的评审将在{0}后到来。任务目标进度保持不变。</MakersMark_JudgeVisitFailed>
+	<MakersMark_QuestChoosePending>所有目标均已达成。请用下方按钮选择殖民地的{0}特质。</MakersMark_QuestChoosePending>
+	<MakersMark_QuestChooseTrait>选择特质</MakersMark_QuestChooseTrait>
+	<MakersMark_QuestChooseNoMaster>此任务造就的大师{0}已不在，因此无人能选择殖民地的{1}特质。你仍可放弃此类别并重新开始。</MakersMark_QuestChooseNoMaster>
+	<MakersMark_ChooseDialogTitle>殖民地的{0}专长</MakersMark_ChooseDialogTitle>
+	<MakersMark_ChooseDialogText>选择特质。其强度会在显示的范围内随机一次，之后不再增长。</MakersMark_ChooseDialogText>
+	<MakersMark_ChooseOption>{0}（{1}至{2}%）</MakersMark_ChooseOption>
+	<MakersMark_ChoosePick>选择</MakersMark_ChoosePick>
+	<MakersMark_ChooseDecline>放弃此类别</MakersMark_ChooseDecline>
+	<MakersMark_ChooseDeclineConfirm>放弃{0}？任务将失败，收回工艺大师特质，并开始新的创立任务：所有目标重置，需要重新选择类别。</MakersMark_ChooseDeclineConfirm>
+</LanguageData>

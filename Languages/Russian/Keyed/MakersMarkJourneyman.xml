@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_JourneymanLetterLabel>Обучить ещё одного мастера</MakersMark_JourneymanLetterLabel>
+	<MakersMark_JourneymanLetterText>В колонии есть место ещё для одного мастера-ремесленника ({0} из {1}). Выберите категорию и назначьте ремесленника. Если он создаст собрание работ и изготовит шедевр, то станет мастером. Специализация колонии не меняется.</MakersMark_JourneymanLetterText>
+	<MakersMark_JourneymanChoose>Выберите категорию и ремесленника</MakersMark_JourneymanChoose>
+	<MakersMark_JourneymanDialogTitle>Обучить мастера</MakersMark_JourneymanDialogTitle>
+	<MakersMark_JourneymanQuestName>Подмастерье: {0}</MakersMark_JourneymanQuestName>
+	<MakersMark_JourneymanQuestDescription>{1} должен достичь ремесла 14, создать собрание работ в категории «{0}» и изготовить шедевр. Цели можно выполнять в любом порядке. После этого {1} станет мастером-ремесленником. Специализация колонии не меняется.</MakersMark_JourneymanQuestDescription>
+</LanguageData>

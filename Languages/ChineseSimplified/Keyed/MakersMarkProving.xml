@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_QuestRitualOpen>持有自力更生：热爱时，{0}可以举行考验仪式，无需等待评审。仪式举办得好，很可能就此通过这一阶段；仪式失败的等待时间与来访失败相同。</MakersMark_QuestRitualOpen>
+	<MakersMark_RitualNeedsLoved>需要殖民地的主要文化持有自力更生：热爱。</MakersMark_RitualNeedsLoved>
+	<MakersMark_RitualNoStage>没有正在等待评审结论的任务。候选人须先达成任务目标。</MakersMark_RitualNoStage>
+	<MakersMark_RitualNotCandidate>{0}不是正在等待结论的任务的候选人。</MakersMark_RitualNotCandidate>
+	<MakersMark_RitualBeginsLabel>考验仪式</MakersMark_RitualBeginsLabel>
+	<MakersMark_RitualBeginsText>{CANDIDATE_labelShort}当着殖民地众人的面进行制作。若殖民地认为作品够格，就视同评审来访。</MakersMark_RitualBeginsText>
+	<MakersMark_RitualVerdictSuccess>{0}的作品被认为够格。此阶段完成，如同评审满意离开。</MakersMark_RitualVerdictSuccess>
+	<MakersMark_RitualVerdictFailure>{0}的作品未被认为够格。此阶段将在{1}后重新开放，任务目标进度保持不变。</MakersMark_RitualVerdictFailure>
+	<MakersMark_RitualSatisfied>殖民地认为{0}的作品够格。</MakersMark_RitualSatisfied>
+	<MakersMark_RitualFailed>考验仪式失败。此阶段将在{0}后重新开放。任务目标进度保持不变。</MakersMark_RitualFailed>
+</LanguageData>

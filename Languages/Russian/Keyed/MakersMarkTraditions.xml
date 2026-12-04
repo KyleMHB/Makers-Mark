@@ -4,4 +4,5 @@
 	<MakersMark_KnownButton>Известные специализации ({0})</MakersMark_KnownButton>
 	<MakersMark_KnownTitle>Известные специализации</MakersMark_KnownTitle>
 	<MakersMark_KnownNone>Колония пока не освоила ни одной специализации. Примите в колонию мастера или поручите надзирателю перенять специализацию у пленного мастера.</MakersMark_KnownNone>
+	<MakersMark_SpecialityFounded>Колония основала собственную специализацию в категории «{0}»: {1}.</MakersMark_SpecialityFounded>
 </LanguageData>

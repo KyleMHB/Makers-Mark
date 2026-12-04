@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_SuccessorLetterLabel>候选人失去</MakersMark_SuccessorLetterLabel>
+	<MakersMark_SuccessorLetterText>{0}已无法继续此任务。请在任务标签页中指定继任者。已制作的物品数量会保留；手工14级和杰作必须由继任者本人达成。</MakersMark_SuccessorLetterText>
+	<MakersMark_SuccessorPending>{0}已无法继续此任务。请用下方按钮指定继任者。</MakersMark_SuccessorPending>
+	<MakersMark_SuccessorButtonLost>指定继任者</MakersMark_SuccessorButtonLost>
+	<MakersMark_SuccessorButtonSwitch>更换候选人</MakersMark_SuccessorButtonSwitch>
+	<MakersMark_SuccessorDialogLost>{0}的继任者</MakersMark_SuccessorDialogLost>
+	<MakersMark_SuccessorDialogSwitch>替换候选人{0}</MakersMark_SuccessorDialogSwitch>
+	<MakersMark_SuccessorDialogText>已制作的物品会保留。继任者需要自己达到手工14级并制作杰作，现在还不必满足。</MakersMark_SuccessorDialogText>
+	<MakersMark_SuccessorNoCandidate>目前无人可选。任务会等到有人可以接替。</MakersMark_SuccessorNoCandidate>
+	<MakersMark_SuccessorConfirm>指定继任者</MakersMark_SuccessorConfirm>
+</LanguageData>

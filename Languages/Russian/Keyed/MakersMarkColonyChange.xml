@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ChangeLetterLabel>Сменить специализацию колонии</MakersMark_ChangeLetterLabel>
+	<MakersMark_ChangeLetterText>Колония держит свою специализацию уже год. Мастер может создать новое собрание работ в той же категории или в другой, и колонию посетит судья. В случае успеха вы выберете новую черту, а прежняя специализация останется доступной с силой в две трети от прежней.</MakersMark_ChangeLetterText>
+	<MakersMark_ChangeChoose>Выберите категорию и мастера</MakersMark_ChangeChoose>
+	<MakersMark_ChangeButton>Сменить специализацию</MakersMark_ChangeButton>
+	<MakersMark_ChangeNoSpeciality>У колонии пока нет специализации, которую можно сменить.</MakersMark_ChangeNoSpeciality>
+	<MakersMark_ChangeRunning>Задание на смену специализации уже идёт.</MakersMark_ChangeRunning>
+	<MakersMark_ChangeTooSoon>Сменить специализацию можно не раньше чем через год после её основания. Осталось: {0}.</MakersMark_ChangeTooSoon>
+	<MakersMark_ChangeNoMaster>В колонии нет мастера-ремесленника, который мог бы взяться за задание.</MakersMark_ChangeNoMaster>
+	<MakersMark_ChangeDialogTitle>Сменить специализацию</MakersMark_ChangeDialogTitle>
+	<MakersMark_ChangeNoCandidate>Назначить некого. Кандидатом может быть только взрослый мастер-ремесленник колонии.</MakersMark_ChangeNoCandidate>
+	<MakersMark_ChooseDeclineChangeConfirm>Отказаться от категории «{0}»? Задание будет провалено, колония сохранит текущую специализацию.</MakersMark_ChooseDeclineChangeConfirm>
+	<MakersMark_FormerSpeciality>{0} (прежняя)</MakersMark_FormerSpeciality>
+	<MakersMark_SuccessorPaused>{0} больше не может выполнять задание, а заменить некому. Задание приостановлено, пока замена не появится.</MakersMark_SuccessorPaused>
+	<MakersMark_SuccessorPausedLetterText>{0} больше не может выполнять задание, а заменить пока некому. Задание приостановлено и снова попросит назначить преемника, как только это станет возможно.</MakersMark_SuccessorPausedLetterText>
+</LanguageData>

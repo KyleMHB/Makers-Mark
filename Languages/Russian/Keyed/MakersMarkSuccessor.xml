@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_SuccessorLetterLabel>Кандидат потерян</MakersMark_SuccessorLetterLabel>
+	<MakersMark_SuccessorLetterText>{0} больше не может выполнять задание. Назначьте преемника на вкладке заданий. Число уже изготовленных предметов сохраняется; ремесло 14 и шедевр преемник должен получить сам.</MakersMark_SuccessorLetterText>
+	<MakersMark_SuccessorPending>{0} больше не может выполнять задание. Назначьте преемника кнопкой ниже.</MakersMark_SuccessorPending>
+	<MakersMark_SuccessorButtonLost>Назначить преемника</MakersMark_SuccessorButtonLost>
+	<MakersMark_SuccessorButtonSwitch>Сменить кандидата</MakersMark_SuccessorButtonSwitch>
+	<MakersMark_SuccessorDialogLost>Преемник для: {0}</MakersMark_SuccessorDialogLost>
+	<MakersMark_SuccessorDialogSwitch>Заменить кандидата: {0}</MakersMark_SuccessorDialogSwitch>
+	<MakersMark_SuccessorDialogText>Уже изготовленные предметы сохраняются. Преемнику нужны собственные ремесло 14 и шедевр, но выполнять эти условия заранее не обязательно.</MakersMark_SuccessorDialogText>
+	<MakersMark_SuccessorNoCandidate>Сейчас назначить некого. Задание подождёт, пока это станет возможно.</MakersMark_SuccessorNoCandidate>
+	<MakersMark_SuccessorConfirm>Назначить преемника</MakersMark_SuccessorConfirm>
+</LanguageData>

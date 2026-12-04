@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ProvingOutcome.description>Кандидат представляет свою работу колонии. Чем лучше ритуал, тем вероятнее, что он засчитается как визит судьи: около 30% при низшем качестве, 60% при качестве 40% и 80% при высшем.</MakersMark_ProvingOutcome.description>
+	<MakersMark_ProvingOutcome.comps.0.label>начат у алтаря</MakersMark_ProvingOutcome.comps.0.label>
+	<MakersMark_ProvingOutcome.comps.1.label>число участников</MakersMark_ProvingOutcome.comps.1.label>
+	<MakersMark_ProvingOutcome.outcomeChances.0.label>Провал</MakersMark_ProvingOutcome.outcomeChances.0.label>
+	<MakersMark_ProvingOutcome.outcomeChances.0.description>{0}: колония не убеждена. Работа пока не признана достойной.</MakersMark_ProvingOutcome.outcomeChances.0.description>
+	<MakersMark_ProvingOutcome.outcomeChances.1.label>Успех</MakersMark_ProvingOutcome.outcomeChances.1.label>
+	<MakersMark_ProvingOutcome.outcomeChances.1.description>{0}: успех. Колония увидела работу и согласилась, что она заслуживает своего имени.</MakersMark_ProvingOutcome.outcomeChances.1.description>
+</LanguageData>

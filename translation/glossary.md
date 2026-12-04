@@ -37,6 +37,22 @@ Rows under "From vanilla" copy the game's own ChineseSimplified and Russian text
 | slot (a trait slot) | 槽位 | ячейка | |
 | order (a reforge order) | 订单 | заказ | What the Reforge window places; Cancel order 取消订单 / Отменить заказ. |
 | available (can be reforged now) | 可用 | доступно | Row and group state in the Reforge window. |
+| quest | 任务 | задание | As in vanilla's Quests tab. |
+| candidate | 候选人 | кандидат | The crafter a colony quest names. |
+| successor | 继任者 | преемник | A candidate named after the last was lost or switched. |
+| judge | 评审 | судья | The visitor who inspects the colony's work. |
+| elder | 长老 | старейшина | A faction elder sent as judge. |
+| journeyman | 学徒工匠 | подмастерье | The quest that trains a further master. |
+| body of work | 作品集 | собрание работ | The count of Excellent-or-better items. |
+| masterpiece | 杰作 | шедевр | A Masterwork or Legendary item. |
+| Excellent / Masterwork / Legendary | 极佳 / 大师级 / 传奇级 | отлично / шедевр / легенда | Vanilla `QualityCategory_*` keys. |
+| Crafting (skill) | 手工 | Ремесло | Vanilla SkillDef `Crafting.label`. |
+| category (gear category) | 类别 | категория | |
+| former speciality | 旧专长 | прежняя специализация | "(former)" is （旧） / (прежняя). |
+| found (a speciality) | 创立 | основать | |
+| proving ritual | 考验仪式 | ритуал испытания | |
+| Self-made: loved | 自力更生：热爱 | самодельщики: обожание | Makers and Takers' own precept label (`GearOrigin_SelfMade_Loved`). |
+| ideoligion | 文化 | идеолигия | Vanilla Keyed `Ideo`. |
 
 ## Style
 

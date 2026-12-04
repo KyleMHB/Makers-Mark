@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_JourneymanLetterLabel>培养另一位大师</MakersMark_JourneymanLetterLabel>
+	<MakersMark_JourneymanLetterText>殖民地还可以再容纳一位工艺大师（{0}/{1}）。选择一个类别并指定一名工匠。若此人建立起作品集并制作出杰作，便会成为大师。殖民地的专长保持不变。</MakersMark_JourneymanLetterText>
+	<MakersMark_JourneymanChoose>选择类别和工匠</MakersMark_JourneymanChoose>
+	<MakersMark_JourneymanDialogTitle>培养大师</MakersMark_JourneymanDialogTitle>
+	<MakersMark_JourneymanQuestName>{0}学徒工匠</MakersMark_JourneymanQuestName>
+	<MakersMark_JourneymanQuestDescription>{1}必须达到手工14级，在{0}类别中建立作品集，并制作一件杰作。目标可按任意顺序达成。之后{1}将成为工艺大师。殖民地的专长不会改变。</MakersMark_JourneymanQuestDescription>
+</LanguageData>

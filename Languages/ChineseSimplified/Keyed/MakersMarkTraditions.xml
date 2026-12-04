@@ -4,4 +4,5 @@
 	<MakersMark_KnownButton>已掌握的专长（{0}）</MakersMark_KnownButton>
 	<MakersMark_KnownTitle>已掌握的专长</MakersMark_KnownTitle>
 	<MakersMark_KnownNone>殖民地尚未学会任何专长。请招募一位工艺大师，或让监管员向被俘的大师学习。</MakersMark_KnownNone>
+	<MakersMark_SpecialityFounded>殖民地创立了自己的{0}专长：{1}。</MakersMark_SpecialityFounded>
 </LanguageData>

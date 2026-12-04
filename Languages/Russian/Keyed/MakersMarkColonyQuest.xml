@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_FoundingLetterLabel>Прославьте своё ремесло</MakersMark_FoundingLetterLabel>
+	<MakersMark_FoundingLetterText>Любая колония может прославиться одним видом снаряжения. Выберите категорию и назначьте ремесленника. Если он создаст собрание работ и изготовит шедевр, то станет мастером-ремесленником, а колония обретёт собственную специализацию.</MakersMark_FoundingLetterText>
+	<MakersMark_FoundingChoose>Выберите категорию и ремесленника</MakersMark_FoundingChoose>
+	<MakersMark_FoundingDialogTitle>Основать специализацию</MakersMark_FoundingDialogTitle>
+	<MakersMark_FoundingPickCategory>Категория снаряжения</MakersMark_FoundingPickCategory>
+	<MakersMark_FoundingPickCandidate>Кандидат (ремесло)</MakersMark_FoundingPickCandidate>
+	<MakersMark_FoundingNoCandidate>Назначить некого. Кандидатом может быть взрослый колонист, который умеет изготавливать вещи и ещё не стал мастером.</MakersMark_FoundingNoCandidate>
+	<MakersMark_FoundingConfirm>Начать задание</MakersMark_FoundingConfirm>
+	<MakersMark_QuestGoalItems>{0}: {1}/{2} предметов качества «отлично» или выше</MakersMark_QuestGoalItems>
+	<MakersMark_QuestGoalSkill>Ремесло ({0}): {1}/{2}</MakersMark_QuestGoalSkill>
+	<MakersMark_QuestGoalMasterpiece>Шедевр или легенда в категории «{0}»</MakersMark_QuestGoalMasterpiece>
+	<MakersMark_QuestDone>выполнено</MakersMark_QuestDone>
+	<MakersMark_QuestNotYet>ещё нет</MakersMark_QuestNotYet>
+	<MakersMark_QuestJudgeVisiting>{0} прибывает, чтобы оценить работы колонии в категории «{1}». Примите гостя и обеспечьте его безопасность до отъезда.</MakersMark_QuestJudgeVisiting>
+	<MakersMark_QuestJudgeWaiting>Визит не состоялся. Новый судья прибудет через {0}. Выполненные цели сохраняются.</MakersMark_QuestJudgeWaiting>
+	<MakersMark_JudgeArrivesLabel>Прибыл судья</MakersMark_JudgeArrivesLabel>
+	<MakersMark_JudgeArrivesMaster>{0}, мастер-ремесленник фракции «{1}», прибыл оценить работы колонии в категории «{2}». Гость пробудет несколько дней. Примите его и обеспечьте его безопасность.</MakersMark_JudgeArrivesMaster>
+	<MakersMark_JudgeArrivesElder>{0}, старейшина фракции «{1}», прибыл оценить работы колонии в категории «{2}». Гость пробудет несколько дней. Примите его и обеспечьте его безопасность.</MakersMark_JudgeArrivesElder>
+	<MakersMark_JudgeArrivesWanderer>{0}, странствующий судья ремесла, прибыл оценить работы колонии в категории «{1}». Гость пробудет несколько дней. Примите его и обеспечьте его безопасность.</MakersMark_JudgeArrivesWanderer>
+	<MakersMark_JudgeSatisfied>{0} уезжает, довольный работами колонии.</MakersMark_JudgeSatisfied>
+	<MakersMark_JudgeVisitFailed>Визит судьи сорвался. Новый судья прибудет через {0}. Цели задания сохраняются.</MakersMark_JudgeVisitFailed>
+	<MakersMark_QuestChoosePending>Все цели выполнены. Выберите черту колонии для категории «{0}» кнопкой ниже.</MakersMark_QuestChoosePending>
+	<MakersMark_QuestChooseTrait>Выбрать черту</MakersMark_QuestChooseTrait>
+	<MakersMark_QuestChooseNoMaster>{0}, мастер, созданный этим заданием, больше недоступен, поэтому выбрать черту колонии для категории «{1}» некому. Вы всё ещё можете отказаться от категории и начать заново.</MakersMark_QuestChooseNoMaster>
+	<MakersMark_ChooseDialogTitle>Специализация колонии: {0}</MakersMark_ChooseDialogTitle>
+	<MakersMark_ChooseDialogText>Выберите черту. Её сила определяется один раз в указанном диапазоне и больше не растёт.</MakersMark_ChooseDialogText>
+	<MakersMark_ChooseOption>{0} (от {1} до {2}%)</MakersMark_ChooseOption>
+	<MakersMark_ChoosePick>Выбрать</MakersMark_ChoosePick>
+	<MakersMark_ChooseDecline>Отказаться от категории</MakersMark_ChooseDecline>
+	<MakersMark_ChooseDeclineConfirm>Отказаться от категории «{0}»? Задание будет провалено, черта мастера-ремесленника отнята, и начнётся новое задание на основание: все цели сбрасываются, категорию нужно выбрать заново.</MakersMark_ChooseDeclineConfirm>
+</LanguageData>

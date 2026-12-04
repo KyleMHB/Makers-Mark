@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ProvingOutcome.description>候选人向殖民地展示自己的作品。仪式越好，越可能被视同评审来访：最低质量时约30%，质量40%时约60%，最高质量时约80%。</MakersMark_ProvingOutcome.description>
+	<MakersMark_ProvingOutcome.comps.0.label>在祭坛开始</MakersMark_ProvingOutcome.comps.0.label>
+	<MakersMark_ProvingOutcome.comps.1.label>参与人数</MakersMark_ProvingOutcome.comps.1.label>
+	<MakersMark_ProvingOutcome.outcomeChances.0.label>失败</MakersMark_ProvingOutcome.outcomeChances.0.label>
+	<MakersMark_ProvingOutcome.outcomeChances.0.description>{0}没能说服殖民地。作品还未被认为够格。</MakersMark_ProvingOutcome.outcomeChances.0.description>
+	<MakersMark_ProvingOutcome.outcomeChances.1.label>成功</MakersMark_ProvingOutcome.outcomeChances.1.label>
+	<MakersMark_ProvingOutcome.outcomeChances.1.description>{0}取得了成功。殖民地看到了作品，认可它配得上这个名声。</MakersMark_ProvingOutcome.outcomeChances.1.description>
+</LanguageData>
