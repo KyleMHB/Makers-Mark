@@ -257,9 +257,10 @@ public class QuestNode_Root_Founding : QuestNode
         var slate = QuestGen.slate;
         var candidate = slate.Get<Pawn>("candidate");
         var category = slate.Get<GearCategory>("category");
-        string goalsMet = QuestGen.GenerateNewSignal("GoalsMet"), mastered = QuestGen.GenerateNewSignal("Mastered");
+        string goalsMet = QuestGen.GenerateNewSignal("GoalsMet"), judged = QuestGen.GenerateNewSignal("Judged"), mastered = QuestGen.GenerateNewSignal("Mastered");
         quest.AddPart(new QuestPart_CraftingGoals { outSignal = goalsMet, candidate = candidate, category = category });
-        quest.AddPart(new QuestPart_GrantMastery { inSignal = goalsMet, outSignal = mastered, candidate = candidate });
+        quest.AddPart(new QuestPart_JudgeVisit { inSignal = goalsMet, outSignal = judged, category = category });
+        quest.AddPart(new QuestPart_GrantMastery { inSignal = judged, outSignal = mastered, candidate = candidate });
         quest.AddPart(new QuestPart_ChooseSpeciality { inSignal = mastered, candidate = candidate, category = category });
         // The def's rule text refers to these as [categoryLabel] and [candidateName].
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()) });
