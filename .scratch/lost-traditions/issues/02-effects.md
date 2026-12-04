@@ -1,6 +1,6 @@
 # 02: Lost tradition effects
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -16,7 +16,7 @@ Then write the Ancient flavour's defs: 8–12 lost traditions across the categor
 
 ## Acceptance criteria
 
-- [ ] Each effect works on an equipped weapon or worn apparel, and the info card shows it.
-- [ ] Self-repair works while the item is in use and while it lies on the map.
-- [ ] Two lost traditions with the same effect on one item give the effect once.
-- [ ] 8–12 Ancient defs load without config errors, and each effect is used by at least one def.
+- [x] Each effect works on an equipped weapon or worn apparel, and the info card shows it.
+- [x] Self-repair works while the item is in use and while it lies on the map.
+- [x] Two lost traditions with the same effect on one item give the effect once.
+- [x] 8–12 Ancient defs load without config errors, and each effect is used by at least one def.

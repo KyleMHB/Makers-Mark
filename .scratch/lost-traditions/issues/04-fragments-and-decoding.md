@@ -1,6 +1,6 @@
 # 04: Fragments and decoding
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -16,7 +16,7 @@ A dev action spawns a fragment of a chosen tradition and number, so this works b
 
 ## Acceptance criteria
 
-- [ ] A fragment can't be damaged, burned or sold.
-- [ ] Study is only possible with all three fragments of one tradition, at either bench; the hi-tech bench finishes sooner.
-- [ ] Finishing the study adds the tradition to the colony's known traditions, and colony masters can reforge with it.
-- [ ] A study in progress, and fragments on the map, survive a save and reload.
+- [x] A fragment can't be damaged, burned or sold.
+- [x] Study is only possible with all three fragments of one tradition, at either bench; the hi-tech bench finishes sooner.
+- [x] Finishing the study adds the tradition to the colony's known traditions, and colony masters can reforge with it.
+- [x] A study in progress, and fragments on the map, survive a save and reload.

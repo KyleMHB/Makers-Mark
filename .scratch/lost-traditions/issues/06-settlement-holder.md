@@ -1,6 +1,6 @@
 # 06: The settlement holding the third fragment
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 05
 
@@ -14,8 +14,8 @@ Each lost tradition exists once, so the third fragment must never be lost. If th
 
 ## Acceptance criteria
 
-- [ ] Picking up the second fragment reveals the holder settlement.
-- [ ] Attacking the settlement yields the third fragment; buying it from the settlement's trader works too.
-- [ ] Destroying the settlement or its faction before the fragment is taken moves the fragment to a new site, and the quest points to it.
-- [ ] With all three fragments, the study from ticket 04 can start.
-- [ ] The holder and a moved fragment survive a save and reload.
+- [x] Picking up the second fragment reveals the holder settlement.
+- [x] Attacking the settlement yields the third fragment; buying it from the settlement's trader works too.
+- [x] Destroying the settlement or its faction before the fragment is taken moves the fragment to a new site, and the quest points to it.
+- [x] With all three fragments, the study from ticket 04 can start.
+- [x] The holder and a moved fragment survive a save and reload.

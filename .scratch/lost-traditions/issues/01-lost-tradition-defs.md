@@ -1,6 +1,6 @@
 # 01: Lost tradition defs and the world draw
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 07
 
@@ -18,8 +18,8 @@ A dev action teaches the colony one of the drawn lost traditions, so this works 
 
 ## Acceptance criteria
 
-- [ ] A new world draws 2–4 lost traditions with no repeats, each with a bonus inside its def's range.
-- [ ] A save made before this change draws them on first load, and every existing tag, learned tradition and reforge order still matches as before.
-- [ ] After the dev action, the colony knows the lost tradition, and a colony master's craft in its category still doesn't carry it.
-- [ ] The tagging dev action puts it on an item of any tech level in its category, never on unique or persona weapons, and the info card shows its name and bonus.
-- [ ] Drawn and known lost traditions survive a save and reload.
+- [x] A new world draws 2–4 lost traditions with no repeats, each with a bonus inside its def's range.
+- [x] A save made before this change draws them on first load, and every existing tag, learned tradition and reforge order still matches as before.
+- [x] After the dev action, the colony knows the lost tradition, and a colony master's craft in its category still doesn't carry it.
+- [x] The tagging dev action puts it on an item of any tech level in its category, never on unique or persona weapons, and the info card shows its name and bonus.
+- [x] Drawn and known lost traditions survive a save and reload.

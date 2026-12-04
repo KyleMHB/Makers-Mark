@@ -1,6 +1,6 @@
 # 07: Foreign traditions go on only by reforging
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -17,9 +17,9 @@ Gear a faction makes still carries that faction's own tag; `GearTagger` is uncha
 
 ## Acceptance criteria
 
-- [ ] A colony master's craft in the colony speciality's category carries the colony tag; a craft in a learned faction tradition's category carries no faction tag.
-- [ ] A former colony speciality still goes on at craft.
-- [ ] Reforging a learned faction tradition onto colony gear still works and uses up a seal.
-- [ ] Faction-made gear (raiders, traders, settlements) still carries its faction's tag.
-- [ ] A save with tagged colony gear loads with every tag intact.
-- [ ] No in-game or public text still says masters apply learned specialities when crafting, in English, Chinese or Russian.
+- [x] A colony master's craft in the colony speciality's category carries the colony tag; a craft in a learned faction tradition's category carries no faction tag.
+- [x] A former colony speciality still goes on at craft.
+- [x] Reforging a learned faction tradition onto colony gear still works and uses up a seal.
+- [x] Faction-made gear (raiders, traders, settlements) still carries its faction's tag.
+- [x] A save with tagged colony gear loads with every tag intact.
+- [x] No in-game or public text still says masters apply learned specialities when crafting, in English, Chinese or Russian.

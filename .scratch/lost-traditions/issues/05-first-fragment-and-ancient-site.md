@@ -1,6 +1,6 @@
 # 05: First fragment and the ancient site
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 03, 04
 
@@ -14,8 +14,8 @@ Finding a first fragment sends a letter naming the lost tradition with a line of
 
 ## Acceptance criteria
 
-- [ ] An ancient danger can drop a first fragment, and so can a hacked ancient complex terminal when Ideology is loaded.
-- [ ] No first fragment drops for a tradition whose chain has started, or within the cooldown.
-- [ ] Finding it sends the letter and starts the quest, which reveals the ancient site with the second fragment inside.
-- [ ] Without Ideology, nothing errors and ancient dangers still drop first fragments.
-- [ ] The chain's progress and the cooldown survive a save and reload.
+- [x] An ancient danger can drop a first fragment, and so can a hacked ancient complex terminal when Ideology is loaded.
+- [x] No first fragment drops for a tradition whose chain has started, or within the cooldown.
+- [x] Finding it sends the letter and starts the quest, which reveals the ancient site with the second fragment inside.
+- [x] Without Ideology, nothing errors and ancient dangers still drop first fragments.
+- [x] The chain's progress and the cooldown survive a save and reload.

@@ -1,6 +1,6 @@
 # 03: Ancient relic parts and reforging
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -14,6 +14,6 @@ Relic parts drop in ancient dangers, at a rate set in XML. Tickets 05 and 06 add
 
 ## Acceptance criteria
 
-- [ ] Reforging with a lost tradition uses up one relic part and no seal; reforging with a faction tradition still uses a seal.
-- [ ] Without a relic part, the reforge order for a lost tradition can't be placed.
-- [ ] Ancient dangers can drop relic parts, at a rate set in XML.
+- [x] Reforging with a lost tradition uses up one relic part and no seal; reforging with a faction tradition still uses a seal.
+- [x] Without a relic part, the reforge order for a lost tradition can't be placed.
+- [x] Ancient dangers can drop relic parts, at a rate set in XML.
