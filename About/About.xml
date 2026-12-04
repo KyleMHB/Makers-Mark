@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Maker's Mark</name>
-  <author>KyleMHB</author>
+  <author>kylosu</author>
   <packageId>kylemhb.makersmark</packageId>
   <supportedVersions>
     <li>1.6</li>
@@ -18,7 +18,7 @@
       <packageId>kylemhb.makerrecord</packageId>
       <displayName>Maker Record</displayName>
       <steamWorkshopUrl>steam://url/CommunityFilePage/3850181130</steamWorkshopUrl>
-      <downloadUrl>https://github.com/KyleMHB/Maker-Record</downloadUrl>
+      <downloadUrl>https://github.com/kylosu/Maker-Record</downloadUrl>
     </li>
   </modDependencies>
   <loadAfter>
