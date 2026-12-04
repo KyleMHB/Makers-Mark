@@ -13,6 +13,7 @@ public static class LostChainDefOf
 {
     public static QuestScriptDef MakersMark_LostChain;
     public static LostChainDef MakersMark_LostChainSettings;
+    public static SitePartDef MakersMark_LostFragmentStash;
 
     static LostChainDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(LostChainDefOf)); }
 }
@@ -34,6 +35,15 @@ public class LostChainDef : Def
     public float siteRelicPartChance = 0.5f;
     public IntRange siteRelicPartCount = new IntRange(1, 2);
 
+    /// <summary>What the holder settlement's trader asks for the third fragment, in silver.</summary>
+    public float thirdFragmentPrice = 1500f;
+
+    /// <summary>How far from the colony, in world tiles, a settlement may be to hold the third fragment. Farther ones only when none is this near.</summary>
+    public float holderMaxDistance = 40f;
+
+    /// <summary>How much likelier a settlement of a hostile faction is to be the holder than one of a faction that is not.</summary>
+    public float holderHostileWeight = 3f;
+
     public int CooldownTicks => (int)(cooldownDays * GenDate.TicksPerDay);
 }
 
@@ -46,6 +56,10 @@ public enum ChainStep
     Found = 2,
     /// <summary>The colony has the second fragment, from the ancient site.</summary>
     SecondFound = 3,
+    /// <summary>The third fragment is out in the world: held by a settlement, or moved to its ruins or a new site.</summary>
+    ThirdRevealed = 4,
+    /// <summary>The colony has the third fragment.</summary>
+    ThirdFound = 5,
 }
 
 /// <summary>One lost tradition's chain: the step it is at, the first fragment while it waits to be found, and its quest.</summary>
@@ -55,6 +69,18 @@ public class LostChain : IExposable
     public ChainStep step = ChainStep.Placed;
     public Thing firstFragment;
     public int questId = -1;
+
+    /// <summary>The settlement holding the third fragment, while one does.</summary>
+    public Settlement holder;
+
+    /// <summary>
+    /// The fragment the colony is after, while it is out in the world: the second in its site, or the third in the holder's
+    /// stock or map, its ruins or a new site. Null when there is none (the holder has not made its copy yet).
+    /// </summary>
+    public LostFragment waiting;
+
+    /// <summary>Where a moved fragment lies when no settlement holds it: a site, or a settlement's ruins.</summary>
+    public WorldObject place;
 
     public LostTraditionDef TraditionDef => traditionDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(traditionDefName);
 
@@ -67,6 +93,16 @@ public class LostChain : IExposable
         Scribe_Values.Look(ref step, "step", ChainStep.Placed);
         Scribe_References.Look(ref firstFragment, "firstFragment");
         Scribe_Values.Look(ref questId, "questId", -1);
+        // A fragment discarded with its map, or a removed world object, is not saved anywhere, so its reference would not load.
+        if (Scribe.mode == LoadSaveMode.Saving)
+        {
+            if (waiting != null && waiting.Destroyed) waiting = null;
+            if (holder != null && holder.Destroyed) holder = null;
+            if (place != null && place.Destroyed) place = null;
+        }
+        Scribe_References.Look(ref holder, "holder");
+        Scribe_References.Look(ref waiting, "waiting");
+        Scribe_References.Look(ref place, "place");
     }
 }
 
@@ -80,7 +116,7 @@ public class LostChain : IExposable
 /// <see cref="IsWithColony"/>): then the letter is sent and the quest starts. A terminal's is found at once. An ancient danger
 /// that is never opened, or a fragment that is lost with its map before the colony gets it, frees the tradition to drop again.
 /// </summary>
-public sealed class LostChains : WorldComponent
+public sealed partial class LostChains : WorldComponent
 {
     /// <summary>How often, in ticks, the world looks for fragments the colony has just got.</summary>
     public const int PollInterval = 250;
@@ -184,11 +220,17 @@ public sealed class LostChains : WorldComponent
         }
     }
 
-    /// <summary>The chain's second fragment is with the colony. Sent by the quest's watch; later steps of the chain build on it.</summary>
+    /// <summary>
+    /// The chain's second fragment is with the colony. Sent by the quest's watch. Reveals the settlement that holds the third.
+    /// </summary>
     public void NoteSecondFound(LostTraditionDef def)
     {
         var chain = Of(def);
-        if (chain != null && chain.step < ChainStep.SecondFound) chain.step = ChainStep.SecondFound;
+        if (chain == null || chain.step >= ChainStep.SecondFound) return;
+        chain.step = ChainStep.SecondFound;
+        chain.waiting = null;
+        chain.place = null;
+        RevealHolder(chain);
     }
 
     /// <summary>
@@ -220,7 +262,10 @@ public sealed class LostChains : WorldComponent
         Poll();
     }
 
-    /// <summary>Looks for first fragments the colony has just got, for lost ones, and for the second fragment of a running quest.</summary>
+    /// <summary>
+    /// Looks for first fragments the colony has just got, for lost ones, and for the second fragment of a running quest; then
+    /// moves each chain on when the colony has its waiting fragment, and moves a fragment whose holder or place is gone.
+    /// </summary>
     public void Poll()
     {
         foreach (var chain in chains.ToList())
@@ -234,6 +279,7 @@ public sealed class LostChains : WorldComponent
                 MarkFound(chain);
         }
         QuestParts.ForEachOngoing<QuestPart_LostFragmentWatch>(watch => watch.Check());
+        foreach (var chain in chains.ToList()) Keep(chain);
     }
 
     public override void ExposeData()

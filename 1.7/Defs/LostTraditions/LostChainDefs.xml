@@ -3,13 +3,18 @@
   <!-- The numbers of the lost tradition chain. cooldownDays: after a first fragment drops, no other drops for this long.
        terminalChance: how often a hacked ancient complex terminal (Ideology) gives a first fragment, when one may drop. How often
        an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. siteRelicPartChance, siteRelicPartCount: whether
-       the second fragment's site also holds relic parts, and how many. -->
+       the second fragment's site also holds relic parts, and how many. thirdFragmentPrice: what the settlement holding the third
+       fragment asks for it, in silver. holderMaxDistance: how far from the colony, in world tiles, the holder may be (farther only
+       when no settlement is that near). holderHostileWeight: how much likelier a hostile faction's settlement is to be the holder. -->
   <MakersMark.LostChainDef>
     <defName>MakersMark_LostChainSettings</defName>
     <cooldownDays>30</cooldownDays>
     <terminalChance>0.5</terminalChance>
     <siteRelicPartChance>0.5</siteRelicPartChance>
     <siteRelicPartCount>1~2</siteRelicPartCount>
+    <thirdFragmentPrice>1500</thirdFragmentPrice>
+    <holderMaxDistance>40</holderMaxDistance>
+    <holderHostileWeight>3</holderHostileWeight>
   </MakersMark.LostChainDef>
 
   <!-- The second fragment's site: an ancient cache on the world map. Its stash is placed by the worker (Source/LostChainQuest.cs),
@@ -38,7 +43,7 @@
   </GenStepDef>
 
   <!-- The chain's quest, started when the colony gets a first fragment: it reveals the guarded ancient site and waits for the
-       second fragment. Built from vanilla's item stash quest nodes, as the Maker's Mark ADR on quests asks. The slate holds
+       second fragment; with it, a settlement holding the third is revealed (Source/LostHolder.cs). Built from vanilla's item stash quest nodes, as the Maker's Mark ADR on quests asks. The slate holds
        "lostTradition" and "points" (Source/LostChain.cs). The second fragment's signal is $secondFragmentFoundSignal. -->
   <QuestScriptDef>
     <defName>MakersMark_LostChain</defName>
@@ -108,6 +113,8 @@
         <li Class="QuestNode_SpawnWorldObjects">
           <worldObjects>$site</worldObjects>
         </li>
+
+        <li Class="MakersMark.QuestNode_LostChainTrackSite" />
       </nodes>
     </root>
   </QuestScriptDef>

@@ -232,7 +232,7 @@ public sealed class LostChainBatch : Batch
             colonist.inventory.innerContainer.TryAdd(second);
             chains.Poll();
             c.Step(watch.Fired, "a colonist carrying it fires the watch");
-            c.Step(chains.Of(foundDef).step == ChainStep.SecondFound, "the chain is at its second step");
+            c.Step(chains.Of(foundDef).step >= ChainStep.SecondFound, "the chain is past its second step");
             c.Step(quest.State == QuestState.Ongoing, "the quest goes on, for the steps that follow");
             c.Conclude();
             // Back in the site for the reload case, which looks the site up by its fragment.

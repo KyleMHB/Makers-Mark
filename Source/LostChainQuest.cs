@@ -10,8 +10,8 @@ namespace MakersMark;
 
 /// <summary>
 /// The first node of the lost chain quest (1.7/Defs/LostTraditions/LostChainDefs.xml). The rest are vanilla's site nodes. The
-/// slate holds "lostTradition". Names the tradition in the quest's text and adds the watch for the second fragment; its signal is
-/// kept in the slate as "secondFragmentFoundSignal" for the nodes that continue the chain.
+/// slate holds "lostTradition". Names the tradition in the quest's text, adds the watch for the second fragment (its signal is
+/// kept in the slate as "secondFragmentFoundSignal") and the line that says where the third fragment is.
 /// </summary>
 public class QuestNode_LostChainSetup : QuestNode
 {
@@ -25,6 +25,7 @@ public class QuestNode_LostChainSetup : QuestNode
         string found = QuestGen.GenerateNewSignal("SecondFragmentFound");
         quest.AddPart(new QuestPart_LostFragmentWatch { traditionDefName = def.defName, number = 2, outSignal = found });
         slate.Set("secondFragmentFoundSignal", found);
+        quest.AddPart(new QuestPart_LostHolder { traditionDefName = def.defName });
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("traditionLabel", def.LabelCap) });
         QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("traditionLabel", def.LabelCap), new Rule_String("traditionLore", def.LoreLine()) });
     }

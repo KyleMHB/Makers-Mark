@@ -29,12 +29,14 @@ public sealed class PerfBatch : Batch
         new PlannedCase(Raid, Levels.Mechanical, $"generating a raid of 60 pawns from a hostile specialist faction, with its gear tagged, a master redressed and a seal carried, adds under {PerfBudgetMs} ms"),
         new PlannedCase(StudySearch, Levels.Mechanical, $"{SearchersAtScale} pawns searching for work in one tick, each asking the lost tradition study work giver, with six fragments on the map, costs under {SearchBudgetMs} ms"),
         new PlannedCase(ChainPoll, Levels.Mechanical, $"the lost chain's poll, with three chains and a running quest watching for the second fragment, costs under {ChainPollBudgetMs} ms"),
+        new PlannedCase(HolderPoll, Levels.Mechanical, $"the lost chain's poll, with every drawn tradition's third fragment held by a settlement whose stock has it, costs under {ChainPollBudgetMs} ms"),
         new PlannedCase(VisitorsLeave, Levels.Mechanical, $"{VisitorsAtScale} visitors walking off the map while a founding quest is running: Maker's Mark's patches on Pawn.ExitMap (the judge walking off and a freed master going home) add under {ExitBudgetMs} ms"),
     };
 
     public const string VisitorsLeave = "perf.visitors-leave";
     public const string StudySearch = "perf.fragment-study-job-search";
     public const string ChainPoll = "perf.lost-chain-poll";
+    public const string HolderPoll = "perf.lost-holder-poll";
 
     // Polled once every 250 ticks, so one poll is spread over a few seconds of play; 1 ms is a small share of a frame.
     private const double ChainPollBudgetMs = 1;
@@ -128,6 +130,40 @@ public sealed class PerfBatch : Batch
         foreach (var wait in TimeVisitorsLeaving(ctx)) yield return wait;
         foreach (var wait in TimeStudySearch(ctx)) yield return wait;
         foreach (var wait in TimeChainPoll(ctx)) yield return wait;
+        foreach (var wait in TimeHolderPoll(ctx)) yield return wait;
+    }
+
+    // At the third fragment's step the poll checks each chain's holder is still standing and whether the colony has the fragment.
+    // Every drawn tradition (two to four) at that step, each holder's stock made with its copy: the most the poll does per chain.
+    private static IEnumerable<Wait> TimeHolderPoll(BatchContext ctx)
+    {
+        yield return Wait.Ticks(1);
+        var c = ctx.Begin(HolderPoll);
+        var lost = LostTraditions.Current;
+        var chains = LostChains.Current;
+        if (!Kit.Require(ctx, HolderPoll, (lost != null && lost.Drawn.Count >= 2 && chains != null && LostChains.HolderCandidates().Count > 0, "the world drew lost traditions and has settlements")))
+            yield break;
+        try
+        {
+            chains.Clear();
+            var list = (List<LostChain>)AccessTools.Field(typeof(LostChains), "chains").GetValue(chains);
+            foreach (var def in lost.Drawn.Select(t => t.Lost))
+            {
+                list.Add(new LostChain { traditionDefName = def.defName, step = ChainStep.Found });
+                chains.NoteSecondFound(def);
+                // Makes the holder's stock, with its copy, if the reveal found none made.
+                _ = chains.Of(def).holder?.trader.StockListForReading;
+            }
+            int held = chains.Chains.Count(x => x.holder != null && x.waiting != null);
+            double ms = PerfTiming.MsPerCall(chains.Poll, 50);
+            c.Observe("msPerPoll", ms).Observe("situation", $"{held} of {chains.Chains.Count} chains held by a settlement with the fragment in stock");
+            c.Expect("msPerPoll", $"< {ChainPollBudgetMs}");
+            c.Check(held == chains.Chains.Count && ms < ChainPollBudgetMs, $"a poll with {held} held chains costs {ms:F3} ms, over the {ChainPollBudgetMs} ms budget or not all held");
+        }
+        finally
+        {
+            chains.Clear();
+        }
     }
 
     // The chain's poll runs once every 250 ticks while a chain exists: it checks each placed first fragment and each running

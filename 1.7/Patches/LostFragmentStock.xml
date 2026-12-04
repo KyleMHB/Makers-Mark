@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Every trader kind can sell the third fragment of a lost tradition, but only at the settlement the chain picked to hold it,
+       and only while no copy is in the world (Source/LostHolder.cs). Its price is thirdFragmentPrice in
+       Defs/LostTraditions/LostChainDefs.xml. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/TraderKindDef/stockGenerators</xpath>
+    <value>
+      <li Class="MakersMark.StockGenerator_LostFragment" />
+    </value>
+  </Operation>
+</Patch>
