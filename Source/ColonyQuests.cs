@@ -50,7 +50,7 @@ public interface IQuestAction
 /// (<see cref="SetCandidate"/>); the skill and the masterpiece are personal. Set <see cref="requireSkill"/> false for a quest
 /// whose candidate is a master already.
 /// </summary>
-public class QuestPart_CraftingGoals : QuestPart
+public class QuestPart_CraftingGoals : QuestPart, ICandidateHolder
 {
     public string outSignal;
     public Pawn candidate;
@@ -60,6 +60,7 @@ public class QuestPart_CraftingGoals : QuestPart
     public bool masterpiece;
     private bool signalled;
 
+    public Pawn Candidate => candidate;
     public int ItemsNeeded => MasteryRules.ItemsNeeded(candidate);
     public bool SkillMet => !requireSkill || MasteryRules.HasCraftingSkill(candidate);
     public bool ItemsMet => items >= ItemsNeeded;
@@ -128,10 +129,13 @@ public class QuestPart_CraftingGoals : QuestPart
 }
 
 /// <summary>On its signal, gives the candidate the master craftsman trait, then sends its own signal.</summary>
-public class QuestPart_GrantMastery : QuestPart
+public class QuestPart_GrantMastery : QuestPart, ICandidateHolder
 {
     public string inSignal, outSignal;
     public Pawn candidate;
+
+    public Pawn Candidate => candidate;
+    public void SetCandidate(Pawn pawn) => candidate = pawn;
 
     public override void Notify_QuestSignalReceived(Signal signal)
     {
@@ -168,7 +172,7 @@ public class QuestPart_GrantMastery : QuestPart
 /// it pending, and the Quests tab button reopens it. Picking a trait founds the colony's speciality and completes the quest;
 /// declining fails it, takes back the master trait this quest gave and starts a new founding quest.
 /// </summary>
-public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction
+public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction, ICandidateHolder
 {
     public string inSignal;
     public Pawn candidate;
@@ -176,6 +180,8 @@ public class QuestPart_ChooseSpeciality : QuestPart, IQuestAction
     private bool pending;
 
     public bool Pending => pending;
+    public Pawn Candidate => candidate;
+    public void SetCandidate(Pawn pawn) => candidate = pawn;
 
     public bool QuestActionAvailable => pending && quest != null && quest.State == QuestState.Ongoing;
     public string QuestActionLabel => "MakersMark_QuestChooseTrait".Translate();
@@ -251,6 +257,7 @@ public class QuestNode_Root_Founding : QuestNode
         quest.AddPart(new QuestPart_CraftingGoals { outSignal = goalsMet, candidate = candidate, category = category });
         quest.AddPart(new QuestPart_GrantMastery { inSignal = goalsMet, outSignal = mastered, candidate = candidate });
         quest.AddPart(new QuestPart_ChooseSpeciality { inSignal = mastered, candidate = candidate, category = category });
+        quest.AddPart(new QuestPart_Successor { candidate = candidate, rule = SuccessorRule.Eligible });
         // The def's rule text refers to these as [categoryLabel] and [candidateName].
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()) });
         QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()), new Rule_String("candidateName", candidate.LabelShort) });
