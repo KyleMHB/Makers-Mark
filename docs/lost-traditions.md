@@ -173,7 +173,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 ## Planned traditions
 
 Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are ticketed in
-`.scratch/ancient-traditions/issues/`; the Void and Archotech additions in those flavours' own ticket folders. The changes to current traditions are not ticketed.
+`.scratch/ancient-traditions/issues/`; the Void and Archotech additions in those flavours' own ticket folders. The changes to current traditions are ticketed in `.scratch/ancient-rebalance/issues/`.
 
 ### Changes to current traditions
 
