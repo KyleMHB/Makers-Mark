@@ -145,7 +145,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             // A bigger target recovers sooner: a thrumbo (size 4) gets a quarter of the stagger.
             var thrumbo = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDef.Named("Thrumbo"), null));
             GenSpawn.Spawn(thrumbo, area.CenterCell + new IntVec3(-2, 0, 2), map);
-            thrumbo.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, staggering.def));
+            // Full penetration on the torso, so the thrumbo's hide cannot deflect the hit and leave nothing to stagger on.
+            thrumbo.TakeDamage(new DamageInfo(DamageDefOf.Cut, 6f, 999f, -1f, colonist, thrumbo.RaceProps.body.corePart, staggering.def));
             int bigTicks = thrumbo.stances.stagger.StaggerTicksLeft;
             int bigExpected = UnityEngine.Mathf.RoundToInt(LostEffects.StaggerTicks / thrumbo.BodySize * thrumbo.GetStatValue(StatDefOf.StaggerDurationFactor));
             c.Observe("thrumbo body size", thrumbo.BodySize).Observe("stagger ticks on a thrumbo", bigTicks).Observe("expected on a thrumbo", bigExpected);
@@ -169,7 +170,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 mark.boosted = false;
                 float unmarked = wound.BleedRate;
                 mark.boosted = true;
-                c.Observe("bleed rate", rate).Observe("same wound unmarked", unmarked);
+                c.Observe("bleed rate", rate).Observe("same wound unmarked", unmarked)
+                 .Observe("wound", $"{wound.def.defName} on {wound.Part?.def.defName}, severity {wound.Severity}, dead {wound.pawn.Dead}, can bleed {wound.pawn.health.CanBleed}, tended {wound.IsTended()}, permanent {wound.IsPermanent()}, pawn {wound.pawn.kindDef.defName} {wound.pawn.genes?.Xenotype?.defName}, injuries {wound.pawn.health.hediffSet.hediffs.Count}");
                 c.Step(unmarked > 0f && System.Math.Abs(rate / unmarked - LostEffects.BleedFactor) < 0.01f, "the marked wound bleeds 1.5 times as fast as unmarked");
             }
             wound?.pawn.Destroy();
@@ -389,7 +391,9 @@ public sealed class LostTraditionEffectsBatch : Batch
         attacker.equipment.AddEquipment((ThingWithComps)weapon);
         target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 6f, 999f, -1f, attacker, target.RaceProps.body.corePart, weapon.def));
         attacker.equipment.DestroyAllEquipment();
-        return target.health.hediffSet.hediffs.OfType<Hediff_Injury>().FirstOrDefault();
+        // The cut can spread into a bone under it, such as a crack on the ribcage, which never bleeds; take the torso wound itself.
+        var injuries = target.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList();
+        return injuries.FirstOrDefault(h => h.Part == target.RaceProps.body.corePart) ?? injuries.FirstOrDefault();
     }
 
     private static float MassOf(Thing item) => StatDefOf.Mass.Worker.GetValue(StatRequest.For(item));
