@@ -110,9 +110,9 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 | Agony | Unease | Pistol, Rifle | a psychic pain hediff | Ticketed |
 | Lifedrain | Otherworldly hunger | Blade, Blunt | | Ticketed |
 | Regrowth | Pull | Armour, Clothing | | Ticketed |
-| Unblinking | Unease | Headgear | the wearer reveals invisible entities nearby (check how Anomaly ends invisibility) | Agreed |
-| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes about 15% more damage from everyone for a few seconds, through a new hediff (check) | Agreed |
-| Shroud | Pull | Utility | darkness never lowers the wearer's mood or aim (check) | Agreed |
+| Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
+| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
+| Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
 
 ### Archotech
 
@@ -124,7 +124,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Psychic daze | weapons | a new mild consciousness hediff | Specced |
 | Psychic attunement | apparel | `PsychicSensitivity` | Specced |
 | Psychic ward | apparel | drone thoughts, daze and psychic shock | Specced |
-| Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids (check, as Ignores cover and Clear sight) | Agreed |
+| Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids, in the shot report postfix Ignores cover and Clear sight share | Ticketed |
 | Psychic panic | Rifle, Blade, Pistol | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Agreed |
 | Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Agreed |
 | Calm mind | Headgear | a higher mental break tolerance through `MentalBreakThreshold` (check) | Agreed; Archotech only, so no Ancient tradition repeats it |
@@ -173,7 +173,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 ## Planned traditions
 
 Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are ticketed in
-`.scratch/ancient-traditions/issues/`; the changes to current traditions and the other flavours' additions are not.
+`.scratch/ancient-traditions/issues/`; the Void and Archotech additions in those flavours' own ticket folders. The changes to current traditions are not ticketed.
 
 ### Changes to current traditions
 
@@ -209,8 +209,7 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Flavour | Category | Effect |
 |---|---|---|
 | Void | Headgear | Unblinking |
-| Void | Shotgun or Bow | Marked |
+| Void | Shotgun | Marked |
 | Void | Utility | Shroud |
 | Archotech | Pistol | Psychic panic |
-| Archotech | Utility | Soothe aura |
 | Archotech | Rifle | Mindsight |
