@@ -251,7 +251,7 @@ public class StatPart_LostMass : StatPart
 }
 
 /// <summary>
-/// Slower wear also slows deterioration: gear lying outside rots and weathers at <see cref="LostEffects.WearFactor"/> of the
+/// Slower wear also slows deterioration: gear left lying unroofed deteriorates at <see cref="LostEffects.WearFactor"/> of the
 /// usual rate. Added to the DeteriorationRate stat at startup by <see cref="LostEffectComps"/>.
 /// </summary>
 public class StatPart_LostDeterioration : StatPart
