@@ -18,6 +18,8 @@
 - **Check first** how drone immunity is best done in 1.7: through the psychic drone thought's worker, or another route that doesn't touch the wearer's sensitivity. Lowering sensitivity would also weaken soothes and psycasts, which the spec doesn't ask for.
 - Each has an info card line, as the other apparel effects do.
 
+**Shared helpers:** Attunement is a StatPart on `PsychicSensitivity` read through `LostEffects.Worn` (lost-effect-rules 01), not a stat offset on the item, so two attunement pieces on one pawn raise it once. Ward's checks read `Worn` too.
+
 ## Acceptance criteria
 
 - [ ] Wearing attunement apparel raises psychic sensitivity, and taking it off restores it.

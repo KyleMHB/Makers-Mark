@@ -15,7 +15,7 @@
 - **It doesn't last, by design.** A sightstealer hides again 1,200 ticks after it was last revealed, and a revenant when it next wanders or escapes. The sweep reveals them again while they stay in range.
 - **Don't spam.** `BecomeVisible` already does nothing for a visible pawn, and the sightstealer's own "revealed" message has a cooldown. Check in play that a sightstealer pack near the wearer gives one howl and message, not one every sweep.
 - **The sweep covers colonists' gear only.** That is fine: only the colony's wearer needs it.
-- **The toll.** Map Unblinking to Unease in 05's effect-to-toll table. 05 words Unease for a wielder; make it cover a wearer too, with the thought naming the item.
+- **The toll.** Map Unblinking to Unease in 05's effect-to-toll table. 05 words Unease for a wielder; make it cover a wearer too, with the thought naming the item. A pawn wearing this and wielding an Agony weapon still has one −3 thought, per 05's once-per-pawn rule.
 - Add the def to the Void draw, so a world draws its 1–2 from seven or more. Add the effect to `LostEffect`, let `Fits` accept it only on Headgear, give it info card text, and add a rated row to the doc's Current traditions table.
 - English keys only. Keep the label distinct from vanilla's wording, as 08 asks.
 

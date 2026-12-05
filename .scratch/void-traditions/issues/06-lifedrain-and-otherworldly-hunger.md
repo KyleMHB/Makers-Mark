@@ -14,6 +14,8 @@
 - **Otherworldly hunger.** The weapon must be fed a kill every 10 days. Any kill made with it counts, animals included. The timer belongs to the item's tag and is saved with it. When it runs out, Lifedrain stops (the stat bonus stays) and the wielder gets a flat −3 mood thought until the next kill with the weapon feeds it.
 - **State on the inspect line and card,** such as "Fed: 6 days left" or "Hungry". No letter or alert.
 - A newly reforged item starts fed.
+- **Saved on the tag.** `Tradition.Copy()` lists its fields by hand, and every current caller copies a known tradition onto an item, so a tag added that way starts fed. Keep the timer out of `SameAs`, so a hungry tag still matches its tradition. Reforging the tag off loses the timer. If runic-traditions 02 is done, save the timer the way it saves growth.
+- **One kill hook.** Runic 02 builds a prefix on `Pawn.Kill(DamageInfo? dinfo, Hediff exactCulprit)` that finds the killer's weapon as `LostEffects.WeaponWith` does and credits the kill only if the victim ends up dead. If it is done, feed the weapon from that prefix. If not, add the prefix as Runic 02 describes, so Runic 02 can join it. Unlike Runic growth, any victim counts here.
 
 ## Acceptance criteria
 
