@@ -31,7 +31,7 @@ public sealed class LostTraditionEffectsBatch : Batch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "8 to 12 lost tradition defs load without config errors, each names an effect, and every effect is used by at least one"),
+        new PlannedCase(Canary, Levels.Mechanical, "at least 8 lost tradition defs load without config errors, each names an effect, and every effect is used by at least one"),
         new PlannedCase(Wear, Levels.Mechanical, "a weapon and a piece of apparel with slower wear lose about 30% less hit points to the same hit than an untagged twin"),
         new PlannedCase(Mech, Levels.Mechanical, "a wielded weapon with mechanoid damage does 25% more to a mechanoid, and no more to a person"),
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
@@ -56,7 +56,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         {
             var c = ctx.Begin(Canary);
             c.Observe("defs", defs.Count);
-            c.Step(defs.Count >= 8 && defs.Count <= 12, "there are 8 to 12 lost tradition defs");
+            c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
             var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));

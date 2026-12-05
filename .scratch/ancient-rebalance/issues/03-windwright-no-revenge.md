@@ -20,8 +20,7 @@ Animal damage only mattered in animal fights; this matters on every hunt.
 - **Scope.** The stat belongs to the pawn, so while they hold the bow no animal they hurt turns on them, whatever they hurt
   it with. That is fine. It doesn't stop a herd fleeing, a predator already hunting them, or a manhunter pack.
 - **Animal damage has no tradition after this** until one is written, and Big game damage (ancient-traditions 01) covers
-  the hunting rifle. Keep the effect in the code. The effects batch's canary checks that every effect is used by a def and
-  that 8 to 12 defs load: drop the first check and the upper bound, since the new Ancient traditions also pass 12.
+  the hunting rifle. Keep the effect in the code. The effects batch's canary checks that every effect is used by a def: drop that check. Its upper bound on the def count is already gone.
 - Its lore, about bringing game down where it stood, should turn to a hunter the herd never noticed.
 - Its rating in the doc was middling because of the effect. Rate it again.
 

@@ -26,7 +26,7 @@ the existing `Pawn.PreApplyDamage` prefix beside Mechanoid and Animal damage, th
   `HasNaturallyHealingInjury`, which ignores tended and permanent injuries. Each bullet calls `PreApplyDamage` on its own, so
   only the first hit of a burst gets the bonus. Old scars count as injuries: decide whether a scarred target is "unhurt",
   and say so on the card. Recommended: permanent injuries don't count against it.
-- The effects batch's canary expects 8 to 12 lost tradition defs. This ticket takes the count past 12, so drop the upper bound.
+- The effects batch's canary no longer has an upper bound on the def count (dropped on 2026-12-05), so new defs need no change to it.
 - The planned Rifle tradition was listed with a damage trait, but no damage trait rolls on Rifles, so it takes aim time.
 
 **For each effect:** add it to `LostEffect`, let `LostEffects.Fits` accept it only on the categories named here, give it an info card label, value and description in the English Keyed file, and keep its size as a constant beside the others in `LostEffects`. **For each def:** write the name and lore to fit the mechanics (the name here is a suggestion), pick 2–4 fragments, mark the effect Built in the doc's pool, and add a rated row to its Current traditions table. Chinese and Russian come in 12.
