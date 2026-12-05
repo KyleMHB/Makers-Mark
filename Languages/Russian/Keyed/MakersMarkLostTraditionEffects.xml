@@ -10,10 +10,10 @@
 	<MakersMark_LostEffect_MechanoidDamage_Label>Урон по механоидам</MakersMark_LostEffect_MechanoidDamage_Label>
 	<MakersMark_LostEffect_MechanoidDamage_Value>+{0}% урона по механоидам</MakersMark_LostEffect_MechanoidDamage_Value>
 	<MakersMark_LostEffect_MechanoidDamage_Desc>Удары этого оружия наносят механоидам больше урона. Мастерство утраченной традиции.</MakersMark_LostEffect_MechanoidDamage_Desc>
-	<MakersMark_LostEffect_LessMass_Label>Меньшая масса</MakersMark_LostEffect_LessMass_Label>
-	<MakersMark_LostEffect_LessMass_Value>-{0}% массы</MakersMark_LostEffect_LessMass_Value>
-	<MakersMark_LostEffect_LessMass_Desc>Этот предмет весит меньше других таких же. Масса на этой карточке уже учитывает это. Мастерство утраченной традиции.</MakersMark_LostEffect_LessMass_Desc>
-	<MakersMark_LostEffect_MassPart>Утраченная традиция: x{0}</MakersMark_LostEffect_MassPart>
+	<MakersMark_LostEffect_MoreCarry_Label>Больше груза</MakersMark_LostEffect_MoreCarry_Label>
+	<MakersMark_LostEffect_MoreCarry_Value>+{0}% груза</MakersMark_LostEffect_MoreCarry_Value>
+	<MakersMark_LostEffect_MoreCarry_Desc>Тот, кто носит этот предмет, несёт больше: больший груз за каждый перенос, и больше в инвентаре и в караване. Мастерство утраченной традиции.</MakersMark_LostEffect_MoreCarry_Desc>
+	<MakersMark_LostEffect_CarryPart>Утраченная традиция: x{0}</MakersMark_LostEffect_CarryPart>
 	<MakersMark_LostEffect_DeteriorationPart>Утраченная традиция: x{0}</MakersMark_LostEffect_DeteriorationPart>
 	<MakersMark_LostEffect_Stagger_Label>Ошеломление</MakersMark_LostEffect_Stagger_Label>
 	<MakersMark_LostEffect_Stagger_Value>Ошеломление на {0} с при попадании</MakersMark_LostEffect_Stagger_Value>

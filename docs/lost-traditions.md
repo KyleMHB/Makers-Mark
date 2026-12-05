@@ -26,6 +26,9 @@ These were checked against the 1.7 game code. The Templates repository's
 - Equipped weapons take no damage when they're used. They lose hit points only on the ground, to rot, fire and
   explosions. Worn apparel takes damage whenever its armour absorbs a hit.
 - Gear mass counts only towards caravan and transport loads and a pawn's carrying capacity. It doesn't slow the pawn.
+- Carrying is two separate numbers. The `CarryingCapacity` stat (75) only sets how much one hauling trip moves
+  (`Pawn_CarryTracker.MaxStackSpaceEver`, `HaulAIUtility`). Inventory and caravan capacity is `MassUtility.Capacity`,
+  35 kg times body size, which never reads the stat. A carrying effect has to raise both to feel like carrying more.
 - Vanilla staggers a target for 95 ticks on melee hits, explosions, and bullets whose stopping power reaches the
   target's body size. A human (size 1) is staggered by the revolver, LMG, bows, bolt-action and sniper rifles and the
   shotgun (stopping power 1 to 3), but not by bullets left at the default 0.5, such as the autopistol's and the assault
@@ -56,12 +59,14 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Entity damage | +25% | any weapon | Anomaly pawns; the def needs `MayRequire` on Anomaly (check) | Agreed |
 | EMP on hit | an extra EMP hit | Rifle, Heavy, Blunt | Core EMP damage (check) | Agreed |
 | Wounds hurt more | more pain per wound | Pistol, Bow | the injury's pain, tied to the weapon that made it (check whether an injury knows more than the weapon def) | Agreed |
-| Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage (check) | Agreed |
+| Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | the friendly-fire intercept chance (check) | Agreed |
 | Ignores cover | | Rifle, Pistol | the cover chance in `ShotReport` (check) | Agreed |
 | Wielder melee dodge | | Blade, Blunt | the wielder's `MeleeDodgeChance` (check) | Agreed |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
+| Merciful | enemies the weapon downs never die from the downing roll | Blunt | the death-on-downed chance for non-colonists in `Pawn_HealthTracker` (check) | Agreed |
+| Opening shot | bonus damage against an unhurt target | Bow, Rifle | as Mechanoid damage, limited to a target with no injuries (check) | Agreed |
 
 Big game damage stacks with Animal damage: they are different effects, so a big animal hit by a weapon with both takes both.
 
@@ -71,7 +76,7 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 |---|---|---|---|---|
 | Slower wear | −30% damage taken | any apparel | `ArmorUtility.ApplyArmor` | Built |
 | Self-repair | 1% of hit points an hour | any apparel | | Built |
-| Less mass | −20% | any apparel | `MassUtility.GearMass` | Built |
+| More carrying | +50% | any apparel | the wearer's `CarryingCapacity` and `MassUtility.Capacity` | Built; replaced less mass (−20%), which barely mattered |
 | Never flinches | shorter staggers | Armour, Headgear | the wearer's `StaggerDurationFactor` | Agreed |
 | Wearer pain threshold | | Armour, Headgear | `PainShockThreshold` (check) | Agreed |
 | Wearer melee dodge | | Armour, Utility | `MeleeDodgeChance` (check) | Agreed |
@@ -81,6 +86,33 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Rest or hunger | slower hunger or faster rest | Clothing | `RestRateMultiplier`, `HungerRateMultiplier` (check) | Agreed |
 | Deflects shots | a small chance to stop a projectile | Armour | new code, like a weaker shield belt (check) | Agreed |
 | Gas immunity | | Headgear | Biotech tox gas; the def needs `MayRequire` on Biotech (check) | Agreed |
+| Fireproof | the wearer can't be set alight | Armour | the wearer's `Flammability`, or the fire attach check (check) | Agreed |
+| Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | the lighting, weather and gas factors in `ShotReport` (check) | Agreed |
+| Field medic | better tend quality away from a bed | Utility | the wearer's `MedicalTendQuality` (check) | Agreed |
+| Sure-footed | terrain doesn't slow the wearer | Utility | the terrain path cost in the pawn's move cost (check) | Agreed; no tradition uses it yet |
+
+### Runic
+
+Runic traditions keep no bespoke effect. Two variations on growth, agreed with the user on 2026-12-05 and not yet in the Runic
+spec or tickets:
+
+- **What counts as growth can differ by def.** The Armour war-coat grows with the hits its armour absorbs, and the Bow with
+  kills made at long range, in place of the default days worn and kills.
+- **A fully awakened item earns a generated name.** It changes no numbers.
+
+### Void
+
+Loaded only with Anomaly. Each effect has one fixed toll. See the
+[Void spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-anomaly-traditions.md).
+
+| Effect | Toll | Fits | Hook | State |
+|---|---|---|---|---|
+| Agony | Unease | Pistol, Rifle | a psychic pain hediff | Ticketed |
+| Lifedrain | Otherworldly hunger | Blade, Blunt | | Ticketed |
+| Regrowth | Pull | Armour, Clothing | | Ticketed |
+| Unblinking | Unease | Headgear | the wearer reveals invisible entities nearby (check how Anomaly ends invisibility) | Agreed |
+| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes about 15% more damage from everyone for a few seconds, through a new hediff (check) | Agreed |
+| Shroud | Pull | Utility | darkness never lowers the wearer's mood or aim (check) | Agreed |
 
 ### Archotech
 
@@ -92,13 +124,27 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Psychic daze | weapons | a new mild consciousness hediff | Specced |
 | Psychic attunement | apparel | `PsychicSensitivity` | Specced |
 | Psychic ward | apparel | drone thoughts, daze and psychic shock | Specced |
-| Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Agreed |
+| Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids (check, as Ignores cover and Clear sight) | Agreed |
+| Psychic panic | Rifle, Blade, Pistol | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Agreed |
 | Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Agreed |
 | Calm mind | Headgear | a higher mental break tolerance through `MentalBreakThreshold` (check) | Agreed; Archotech only, so no Ancient tradition repeats it |
 
+### Rules for new effects
+
+- **A wearer or wielder effect counts once per pawn.** Dodge, pain threshold and the like don't add up across several items
+  carrying the same effect.
+- **A hit effect shows when it lands,** with a mote or a combat log line, so the player sees what the tradition did.
+
+### Not yet shaped
+
+Agreed as directions on 2026-12-05, with no effect or tradition written yet:
+
+- Vanilla stats nothing touches: arrest success, tame chance, toxic resistance, caravan speed and aiming delay.
+- Conditional bonuses: while no ally is adjacent, or on the first shot after standing still.
+
 ### Left out
 
-- Wear, repair and mass effects on weapons, because equipped weapons don't wear and mass doesn't slow anyone.
+- Wear, repair and carrying effects on weapons, because equipped weapons don't wear and are not worn.
 - Mood on kill.
 - Fire on hit, which burns the colony's own base.
 - Lifesteal, healing on kill and instant-kill chances.
@@ -115,7 +161,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Sunplate Ceramic | Armour | Blunt armour | Slower wear | Strong |
 | Crown of the Watch | Headgear | Blunt armour | Self-repair | Strong |
 | Weave of the Long Night | Clothing | Cold insulation | Self-repair | Middling: the trait depends on the biome |
-| Porter's Frame Standard | Utility | Move speed | Less mass | Middling: the effect is small |
+| Porter's Frame Standard | Utility | Move speed | More carrying | Strong: faster hauling and bigger caravans in any colony |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
 | Hullbreaker Cadence | Blunt | Damage | Mechanoid damage | Strong |
 | Windwright's Draw | Bow | Range | Animal damage | Middling: animals are only some fights |
@@ -123,3 +169,47 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |
 | Breacher's Spread | Shotgun | Damage | Stagger | Strong |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
+
+## Planned traditions
+
+Agreed with the user on 2026-12-05 and not built. None has a name, lore or ticket yet, and each waits on its effect.
+
+### Changes to current traditions
+
+| Tradition | Change | Why |
+|---|---|---|
+| Breacher's Spread | Stagger becomes Shots never hit allies | Shotguns already stagger a human in vanilla |
+| Hullbreaker Cadence | Mechanoid damage becomes EMP on hit | Three of eight weapons had Mechanoid damage |
+| Windwright's Draw | Animal damage becomes Hunted animals don't turn on you | Useful on every hunt, not only in animal fights |
+| Weave of the Long Night | Range widens to 25–35%; Self-repair stays | Rule 1: cold insulation is situational |
+
+### New Ancient traditions
+
+| Category | Trait | Effect |
+|---|---|---|
+| Blade | Attack speed | Wielder melee dodge |
+| Blunt | Armour penetration | Merciful |
+| Bow | Aim time | Opening shot |
+| Pistol | Fire rate | Wounds hurt more |
+| Rifle | Range | Ignores cover |
+| Rifle | Damage | Big game damage |
+| Shotgun | Fire rate | Insectoid damage |
+| Heavy | Damage | Shots never hit allies |
+| Armour | Heat armour | Fireproof |
+| Armour | Sharp armour | Deflects shots |
+| Headgear | Sharp armour | Clear sight |
+| Headgear | Blunt armour | Gas immunity |
+| Clothing | Heat insulation | Faster healing |
+| Clothing | Cold insulation | Better trade and recruiting |
+| Utility | Carrying capacity | Field medic |
+
+### New traditions in the other flavours
+
+| Flavour | Category | Effect |
+|---|---|---|
+| Void | Headgear | Unblinking |
+| Void | Shotgun or Bow | Marked |
+| Void | Utility | Shroud |
+| Archotech | Pistol | Psychic panic |
+| Archotech | Utility | Soothe aura |
+| Archotech | Rifle | Mindsight |

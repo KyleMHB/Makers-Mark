@@ -20,8 +20,8 @@ public enum LostEffect
     SelfRepair,
     /// <summary>The weapon does more damage to mechanoids.</summary>
     MechanoidDamage,
-    /// <summary>The item weighs less.</summary>
-    LessMass,
+    /// <summary>Whoever wears the item carries more: per hauling trip, in their inventory and on a caravan.</summary>
+    MoreCarry,
     /// <summary>The weapon's hits stagger the target, whatever its size, for longer than a vanilla stagger.</summary>
     Stagger,
     /// <summary>The wounds the weapon makes bleed more.</summary>
@@ -42,8 +42,11 @@ public static class LostEffects
     /// <summary>Weapon damage to a mechanoid with <see cref="LostEffect.MechanoidDamage"/>: 25% more.</summary>
     public const float MechanoidDamageFactor = 1.25f;
 
-    /// <summary>The item's mass with <see cref="LostEffect.LessMass"/>: 20% less.</summary>
-    public const float MassFactor = 0.8f;
+    /// <summary>
+    /// The wearer's carrying with <see cref="LostEffect.MoreCarry"/>: 50% more. It raises both of the game's separate numbers, the
+    /// CarryingCapacity stat (how much one hauling trip moves) and MassUtility.Capacity (35 kg a body size, for inventory and caravans).
+    /// </summary>
+    public const float CarryFactor = 1.5f;
 
     /// <summary>
     /// How long a hit with <see cref="LostEffect.Stagger"/> slows the target: 3 seconds, against the 95 ticks of a vanilla melee
@@ -88,6 +91,16 @@ public static class LostEffects
         return false;
     }
 
+    /// <summary>True when the pawn wears a piece of apparel with the effect.</summary>
+    public static bool Worn(Pawn pawn, LostEffect effect)
+    {
+        var worn = pawn?.apparel?.WornApparel;
+        if (worn == null) return false;
+        for (int i = 0; i < worn.Count; i++)
+            if (Has(worn[i], effect)) return true;
+        return false;
+    }
+
     /// <summary>The distinct effects the item carries, in the order its tags hold them.</summary>
     public static List<LostEffect> Of(Thing thing)
     {
@@ -106,7 +119,7 @@ public static class LostEffects
 
     /// <summary>
     /// True when the effect does something during the normal use of the category's gear. Weapons barely lose hit points or
-    /// matter for mass in use, so wear, repair and mass effects are for apparel; the hit effects are for weapons. See
+    /// are worn, so wear, repair and carrying effects are for apparel; the hit effects are for weapons. See
     /// docs/lost-traditions.md.
     /// </summary>
     public static bool Fits(LostEffect effect, GearCategory category)
@@ -115,7 +128,7 @@ public static class LostEffects
         {
             case LostEffect.SlowerWear:
             case LostEffect.SelfRepair:
-            case LostEffect.LessMass:
+            case LostEffect.MoreCarry:
                 return category.IsApparel();
             case LostEffect.MechanoidDamage:
             case LostEffect.AnimalDamage:
@@ -138,7 +151,7 @@ public static class LostEffects
             case LostEffect.SlowerWear: share = 1f - WearFactor; break;
             case LostEffect.SelfRepair: share = RepairPerHour; break;
             case LostEffect.MechanoidDamage: share = MechanoidDamageFactor - 1f; break;
-            case LostEffect.LessMass: share = 1f - MassFactor; break;
+            case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.Stagger:
@@ -234,7 +247,7 @@ public class CompLostEffects : ThingComp
 }
 
 /// <summary>
-/// Puts the effects comp on every item that can take a tag, the bleed mark on every injury def, and the mass and deterioration
+/// Puts the effects comp on every item that can take a tag, the bleed mark on every injury def, and the carrying and deterioration
 /// parts on their stats, at startup.
 /// </summary>
 [StaticConstructorOnStartup]
@@ -242,9 +255,9 @@ public static class LostEffectComps
 {
     static LostEffectComps()
     {
-        var mass = StatDefOf.Mass;
-        mass.parts ??= new List<StatPart>();
-        if (!mass.parts.Any(p => p is StatPart_LostMass)) mass.parts.Add(new StatPart_LostMass { parentStat = mass });
+        var carry = StatDefOf.CarryingCapacity;
+        carry.parts ??= new List<StatPart>();
+        if (!carry.parts.Any(p => p is StatPart_LostCarry)) carry.parts.Add(new StatPart_LostCarry { parentStat = carry });
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -265,19 +278,35 @@ public static class LostEffectComps
 }
 
 /// <summary>
-/// Less mass for gear with <see cref="LostEffect.LessMass"/>. Added to the Mass stat at startup by <see cref="LostEffectComps"/>:
-/// the stat already has parts, so it is not cached for good the way a partless stat is.
+/// More carrying per hauling trip for a pawn wearing gear with <see cref="LostEffect.MoreCarry"/>. Added to the CarryingCapacity
+/// stat at startup by <see cref="LostEffectComps"/>: the stat already has parts, so it is not cached for good the way a partless
+/// stat is.
 /// </summary>
-public class StatPart_LostMass : StatPart
+public class StatPart_LostCarry : StatPart
 {
     public override void TransformValue(StatRequest req, ref float val)
     {
-        if (req.HasThing && LostEffects.Has(req.Thing, LostEffect.LessMass)) val *= LostEffects.MassFactor;
+        if (req.HasThing && LostEffects.Worn(req.Thing as Pawn, LostEffect.MoreCarry)) val *= LostEffects.CarryFactor;
     }
 
     public override string ExplanationPart(StatRequest req) =>
-        req.HasThing && LostEffects.Has(req.Thing, LostEffect.LessMass)
-            ? "MakersMark_LostEffect_MassPart".Translate(LostEffects.MassFactor.ToString("0.###")).Resolve() : null;
+        req.HasThing && LostEffects.Worn(req.Thing as Pawn, LostEffect.MoreCarry)
+            ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// More inventory and caravan capacity for a pawn wearing gear with <see cref="LostEffect.MoreCarry"/>. The game works that
+/// capacity out from body size alone, not from the CarryingCapacity stat, so it needs its own patch.
+/// </summary>
+[HarmonyPatch(typeof(MassUtility), nameof(MassUtility.Capacity))]
+public static class Patch_MassUtility_Capacity_MoreCarry
+{
+    public static void Postfix(Pawn p, System.Text.StringBuilder explanation, ref float __result)
+    {
+        if (__result <= 0f || !LostEffects.Worn(p, LostEffect.MoreCarry)) return;
+        __result *= LostEffects.CarryFactor;
+        explanation?.Append("\n  - " + "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve());
+    }
 }
 
 /// <summary>

@@ -130,10 +130,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_PortersFrame</defName>
     <label>Porter's Frame Standard</label>
-    <description>The harness standard of the long-haul porters, who walked loads across a ruined continent. A frame built to it moved the weight onto the hips, so a porter kept a long, quick stride under a full load, and it weighed almost nothing itself.</description>
+    <description>The harness standard of the long-haul porters, who walked loads across a ruined continent. A frame built to it moved the weight onto the hips, so a porter kept a long, quick stride under half again the load anyone else could bear.</description>
     <category>Utility</category>
     <bonus>MakersMark_Utility_MoveSpeed</bonus>
-    <lostEffect>LessMass</lostEffect>
+    <lostEffect>MoreCarry</lostEffect>
     <fragments>2</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>

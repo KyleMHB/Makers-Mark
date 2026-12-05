@@ -18,9 +18,9 @@
   <MakersMark_LostEffect_MechanoidDamage_Value>+{0}% damage to mechanoids</MakersMark_LostEffect_MechanoidDamage_Value>
   <MakersMark_LostEffect_MechanoidDamage_Desc>Hits from this weapon do more damage to mechanoids. A lost tradition's craft.</MakersMark_LostEffect_MechanoidDamage_Desc>
 
-  <MakersMark_LostEffect_LessMass_Label>Less mass</MakersMark_LostEffect_LessMass_Label>
-  <MakersMark_LostEffect_LessMass_Value>-{0}% mass</MakersMark_LostEffect_LessMass_Value>
-  <MakersMark_LostEffect_LessMass_Desc>This item weighs less than others of its kind. The mass on this card already includes it. A lost tradition's craft.</MakersMark_LostEffect_LessMass_Desc>
+  <MakersMark_LostEffect_MoreCarry_Label>More carrying</MakersMark_LostEffect_MoreCarry_Label>
+  <MakersMark_LostEffect_MoreCarry_Value>+{0}% carrying</MakersMark_LostEffect_MoreCarry_Value>
+  <MakersMark_LostEffect_MoreCarry_Desc>Whoever wears this item carries more: a bigger load on each hauling trip, and more in their inventory and on a caravan. A lost tradition's craft.</MakersMark_LostEffect_MoreCarry_Desc>
 
   <MakersMark_LostEffect_Stagger_Label>Stagger</MakersMark_LostEffect_Stagger_Label>
   <!-- {0} is the stagger's length in seconds, such as 3. -->
@@ -35,8 +35,8 @@
   <MakersMark_LostEffect_AnimalDamage_Value>+{0}% damage to animals</MakersMark_LostEffect_AnimalDamage_Value>
   <MakersMark_LostEffect_AnimalDamage_Desc>Hits from this weapon do more damage to animals. A lost tradition's craft.</MakersMark_LostEffect_AnimalDamage_Desc>
 
-  <!-- A line in the Mass stat's breakdown: {0} is the factor, such as 0.8. -->
-  <MakersMark_LostEffect_MassPart>Lost tradition: x{0}</MakersMark_LostEffect_MassPart>
+  <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
+  <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->
   <MakersMark_LostEffect_DeteriorationPart>Lost tradition: x{0}</MakersMark_LostEffect_DeteriorationPart>
 </LanguageData>

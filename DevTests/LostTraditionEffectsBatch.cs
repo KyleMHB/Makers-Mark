@@ -7,13 +7,13 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Lost tradition effects: slower wear, self-repair, mechanoid damage, less mass, stagger, bleeding and animal damage work on gear that is worn or wielded, and the
+// Lost tradition effects: slower wear, self-repair, mechanoid damage, more carrying, stagger, bleeding and animal damage work on gear that is worn or wielded, and the
 // info card shows each one. Two lost traditions sharing an effect on one item give it once. The Ancient flavour's defs load
 // clean and every effect is used. Tags are put on gear directly: how a lost tradition gets onto gear is the reforging tickets'.
 public sealed class LostTraditionEffectsBatch : Batch
 {
     private const string P = "makersmark.losteffects.";
-    private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Mass = P + "less-mass",
+    private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed";
     public const string Perf = "perf.lost-effects";
@@ -37,7 +37,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
-        new PlannedCase(Mass, Levels.Mechanical, "a weapon and a piece of apparel with less mass weigh 20% less than an untagged twin, and the breakdown says so"),
+        new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
@@ -58,7 +58,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8 && defs.Count <= 12, "there are 8 to 12 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.LessMass, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -180,18 +180,25 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
-            var c = ctx.Begin(Mass);
-            foreach (var def in new[] { sword, vest })
-            {
-                var plain = Make(def);
-                var light = Make(def, "MakersMark_Lost_PortersFrame");
-                float a = MassOf(plain), b = MassOf(light);
-                c.Observe(def.defName, "untagged " + a + ", with less mass " + b);
-                c.Step(a > 0f && System.Math.Abs(b / a - 0.8f) < 0.01f, def.defName + " with less mass weighs 80% of an untagged one");
-            }
-            var item = Make(sword, "MakersMark_Lost_PortersFrame");
-            string breakdown = StatDefOf.Mass.Worker.GetExplanationFull(StatRequest.For(item), StatDefOf.Mass.toStringNumberSense, MassOf(item));
-            c.Step(breakdown.Contains("Lost tradition: X0.8"), "the Mass breakdown lists the lost tradition's factor");
+            var c = ctx.Begin(Carry);
+            float stat = CarryOf(colonist), caravan = MassUtility.Capacity(colonist);
+            var plainVest = (Apparel)Make(vest);
+            colonist.apparel.Wear(plainVest, false);
+            float plainStat = CarryOf(colonist), plainCaravan = MassUtility.Capacity(colonist);
+            colonist.apparel.Remove(plainVest);
+            var frame = (Apparel)Make(vest, "MakersMark_Lost_PortersFrame");
+            colonist.apparel.Wear(frame, false);
+            float frameStat = CarryOf(colonist), frameCaravan = MassUtility.Capacity(colonist);
+            var sb = new System.Text.StringBuilder();
+            MassUtility.Capacity(colonist, sb);
+            string breakdown = StatDefOf.CarryingCapacity.Worker.GetExplanationFull(StatRequest.For(colonist), StatDefOf.CarryingCapacity.toStringNumberSense, frameStat);
+            colonist.apparel.Remove(frame);
+            c.Observe("carrying capacity bare / plain vest / with the effect", $"{stat} / {plainStat} / {frameStat}")
+             .Observe("caravan capacity bare / plain vest / with the effect", $"{caravan} / {plainCaravan} / {frameCaravan}");
+            c.Step(plainStat > 0f && System.Math.Abs(plainStat - stat) < 0.01f && System.Math.Abs(plainCaravan - caravan) < 0.01f, "an untagged vest changes neither number");
+            c.Step(System.Math.Abs(frameStat / plainStat - 1.5f) < 0.01f, "wearing the effect raises the carrying capacity stat by half");
+            c.Step(plainCaravan > 0f && System.Math.Abs(frameCaravan / plainCaravan - 1.5f) < 0.01f, "wearing the effect raises the caravan and inventory capacity by half");
+            c.Step(breakdown.Contains("Lost tradition: X1.5") && sb.ToString().Contains("Lost tradition: X1.5"), "both explanations list the lost tradition's factor");
             c.Conclude();
         }
 
@@ -260,7 +267,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
                 ("MakersMark_Lost_WindwrightDraw", sword, "Animal damage", "+25% damage to animals"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "Mechanoid damage", "+25% damage to mechanoids"),
-                ("MakersMark_Lost_PortersFrame", vest, "Less mass", "-20% mass"),
+                ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {
@@ -396,5 +403,6 @@ public sealed class LostTraditionEffectsBatch : Batch
         return injuries.FirstOrDefault(h => h.Part == target.RaceProps.body.corePart) ?? injuries.FirstOrDefault();
     }
 
-    private static float MassOf(Thing item) => StatDefOf.Mass.Worker.GetValue(StatRequest.For(item));
+    // Uncached, so a change of apparel shows at once.
+    private static float CarryOf(Pawn pawn) => StatDefOf.CarryingCapacity.Worker.GetValue(StatRequest.For(pawn));
 }
