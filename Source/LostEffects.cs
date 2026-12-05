@@ -47,9 +47,16 @@ public static class LostEffects
 
     /// <summary>
     /// How long a hit with <see cref="LostEffect.Stagger"/> slows the target: 3 seconds, against the 95 ticks of a vanilla melee
-    /// hit or shotgun slug. Unlike a vanilla bullet stagger it does not depend on the target's size.
+    /// hit or shotgun slug. Unlike a vanilla bullet stagger it lands on a target of any size, but see <see cref="StaggerTicksFor"/>.
     /// </summary>
     public const int StaggerTicks = 180;
+
+    /// <summary>
+    /// The stagger a hit gives this target: the full length up to body size 1, then shorter in proportion, so a thrumbo (size 4)
+    /// gets 45 ticks. At full length, a few shooters could re-stagger a big animal before it recovered and it never reached
+    /// them; the playtest batch makersmark-staggerplay showed it.
+    /// </summary>
+    public static int StaggerTicksFor(Pawn target) => UnityEngine.Mathf.RoundToInt(StaggerTicks / Math.Max(1f, target.BodySize));
 
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
@@ -329,7 +336,7 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
-        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicks);
+        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
     }
 }
 

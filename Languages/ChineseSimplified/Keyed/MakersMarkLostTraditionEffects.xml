@@ -17,7 +17,7 @@
 	<MakersMark_LostEffect_DeteriorationPart>失传技艺：x{0}</MakersMark_LostEffect_DeteriorationPart>
 	<MakersMark_LostEffect_Stagger_Label>踉跄</MakersMark_LostEffect_Stagger_Label>
 	<MakersMark_LostEffect_Stagger_Value>命中时踉跄{0}秒</MakersMark_LostEffect_Stagger_Value>
-	<MakersMark_LostEffect_Stagger_Desc>这件武器的攻击若使目标受伤，会让目标减速一段时间，无论其体型大小。出自失传技艺。</MakersMark_LostEffect_Stagger_Desc>
+	<MakersMark_LostEffect_Stagger_Desc>这件武器的攻击若使目标受伤，会让目标减速一段时间，即使是普通子弹无法使其踉跄的大型目标也不例外。体型比人更大的生物恢复得更快。出自失传技艺。</MakersMark_LostEffect_Stagger_Desc>
 	<MakersMark_LostEffect_Bleed_Label>流血伤口</MakersMark_LostEffect_Bleed_Label>
 	<MakersMark_LostEffect_Bleed_Value>流血+{0}%</MakersMark_LostEffect_Bleed_Value>
 	<MakersMark_LostEffect_Bleed_Desc>这件武器造成的伤口在得到包扎前会流更多的血。出自失传技艺。</MakersMark_LostEffect_Bleed_Desc>

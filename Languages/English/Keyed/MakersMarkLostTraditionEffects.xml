@@ -25,7 +25,7 @@
   <MakersMark_LostEffect_Stagger_Label>Stagger</MakersMark_LostEffect_Stagger_Label>
   <!-- {0} is the stagger's length in seconds, such as 3. -->
   <MakersMark_LostEffect_Stagger_Value>{0} s stagger on hit</MakersMark_LostEffect_Stagger_Value>
-  <MakersMark_LostEffect_Stagger_Desc>A hit from this weapon that wounds the target slows it down for a while, whatever its size. A lost tradition's craft.</MakersMark_LostEffect_Stagger_Desc>
+  <MakersMark_LostEffect_Stagger_Desc>A hit from this weapon that wounds the target slows it down for a while, even a target too big for an ordinary bullet to stagger. Creatures bigger than a person recover sooner. A lost tradition's craft.</MakersMark_LostEffect_Stagger_Desc>
 
   <MakersMark_LostEffect_Bleed_Label>Bleeding wounds</MakersMark_LostEffect_Bleed_Label>
   <MakersMark_LostEffect_Bleed_Value>+{0}% bleeding</MakersMark_LostEffect_Bleed_Value>

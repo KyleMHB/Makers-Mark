@@ -35,7 +35,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Wear, Levels.Mechanical, "a weapon and a piece of apparel with slower wear lose about 30% less hit points to the same hit than an untagged twin"),
         new PlannedCase(Mech, Levels.Mechanical, "a wielded weapon with mechanoid damage does 25% more to a mechanoid, and no more to a person"),
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
-        new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds, and the same hit from an untagged one does not"),
+        new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
         new PlannedCase(Mass, Levels.Mechanical, "a weapon and a piece of apparel with less mass weigh 20% less than an untagged twin, and the breakdown says so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
@@ -136,12 +136,22 @@ public sealed class LostTraditionEffectsBatch : Batch
             colonist.equipment.AddEquipment((ThingWithComps)staggering);
             target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, staggering.def));
             int ticks = target.stances.stagger.StaggerTicksLeft;
-            int expected = UnityEngine.Mathf.RoundToInt(LostEffects.StaggerTicks * target.GetStatValue(StatDefOf.StaggerDurationFactor));
+            int expected = UnityEngine.Mathf.RoundToInt(LostEffects.StaggerTicksFor(target) * target.GetStatValue(StatDefOf.StaggerDurationFactor));
             c.Observe("stagger ticks after an untagged hit", plainTicks).Observe("stagger ticks after a hit with stagger", ticks).Observe("expected", expected);
             c.Step(plainTicks == 0, "an untagged cut does not stagger");
             c.Step(expected > 0 && ticks == expected, "a cut from the weapon with stagger staggers for 3 seconds");
-            colonist.equipment.DestroyAllEquipment();
             target.Destroy();
+
+            // A bigger target recovers sooner: a thrumbo (size 4) gets a quarter of the stagger.
+            var thrumbo = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDef.Named("Thrumbo"), null));
+            GenSpawn.Spawn(thrumbo, area.CenterCell + new IntVec3(-2, 0, 2), map);
+            thrumbo.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, staggering.def));
+            int bigTicks = thrumbo.stances.stagger.StaggerTicksLeft;
+            int bigExpected = UnityEngine.Mathf.RoundToInt(LostEffects.StaggerTicks / thrumbo.BodySize * thrumbo.GetStatValue(StatDefOf.StaggerDurationFactor));
+            c.Observe("thrumbo body size", thrumbo.BodySize).Observe("stagger ticks on a thrumbo", bigTicks).Observe("expected on a thrumbo", bigExpected);
+            c.Step(bigExpected > 0 && bigTicks == bigExpected && bigTicks < ticks, "a cut on a thrumbo staggers it for 3 seconds divided by its body size");
+            colonist.equipment.DestroyAllEquipment();
+            thrumbo.Destroy();
             c.Conclude();
         }
 

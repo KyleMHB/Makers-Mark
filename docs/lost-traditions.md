@@ -29,7 +29,9 @@ These were checked against the 1.7 game code. The Templates repository's
 - Vanilla staggers a target for 95 ticks on melee hits, explosions, and bullets whose stopping power reaches the
   target's body size. A human (size 1) is staggered by the revolver, LMG, bows, bolt-action and sniper rifles and the
   shotgun (stopping power 1 to 3), but not by bullets left at the default 0.5, such as the autopistol's and the assault
-  rifle's. A stagger effect has to beat that: the lost one lasts 180 ticks and ignores size.
+  rifle's. A stagger effect has to beat that: the lost one lasts 180 ticks and lands on any size, but shortens above body size 1
+  (a thrumbo, size 4, gets 45 ticks). At full length, three stagger revolvers kept a manhunting thrumbo from ever reaching
+  them; run `makersmark-staggerplay` after changing the stagger.
 
 ## Effect pool
 
