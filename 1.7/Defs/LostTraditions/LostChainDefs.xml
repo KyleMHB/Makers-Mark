@@ -3,8 +3,8 @@
   <!-- The numbers of the lost tradition chain. cooldownDays: after a first fragment drops, no other drops for this long.
        terminalChance: how often a hacked ancient complex terminal (Ideology) gives a first fragment, when one may drop. How often
        an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. siteRelicPartChance, siteRelicPartCount: whether
-       the second fragment's site also holds relic parts, and how many. thirdFragmentPrice: what the settlement holding the third
-       fragment asks for it, in silver. holderMaxDistance: how far from the colony, in world tiles, the holder may be (farther only
+       each chain site also holds relic parts, and how many. lastFragmentPrice: what the settlement holding the last fragment asks
+       for it, in silver. holderMaxDistance: how far from the colony, in world tiles, the holder may be (farther only
        when no settlement is that near). holderHostileWeight: how much likelier a hostile faction's settlement is to be the holder. -->
   <MakersMark.LostChainDef>
     <defName>MakersMark_LostChainSettings</defName>
@@ -12,12 +12,12 @@
     <terminalChance>0.5</terminalChance>
     <siteRelicPartChance>0.5</siteRelicPartChance>
     <siteRelicPartCount>1~2</siteRelicPartCount>
-    <thirdFragmentPrice>1500</thirdFragmentPrice>
+    <lastFragmentPrice>1500</lastFragmentPrice>
     <holderMaxDistance>40</holderMaxDistance>
     <holderHostileWeight>3</holderHostileWeight>
   </MakersMark.LostChainDef>
 
-  <!-- The second fragment's site: an ancient cache on the world map. Its stash is placed by the worker (Source/LostChainQuest.cs),
+  <!-- A chain site: an ancient cache on the world map holding a fragment between the first and the last. Its stash is placed by the worker (Source/LostChainQuest.cs),
        and it is guarded by the vanilla item stash threat parts. -->
   <SitePartDef>
     <defName>MakersMark_LostFragmentStash</defName>
@@ -42,9 +42,12 @@
     </genStep>
   </GenStepDef>
 
-  <!-- The chain's quest, started when the colony gets a first fragment: it reveals the guarded ancient site and waits for the
-       second fragment; with it, a settlement holding the third is revealed (Source/LostHolder.cs). Built from vanilla's item stash quest nodes, as the Maker's Mark ADR on quests asks. The slate holds
-       "lostTradition" and "points" (Source/LostChain.cs). The second fragment's signal is $secondFragmentFoundSignal. -->
+  <!-- The chain's quest, started when the colony gets a first fragment. When the tradition has more than two fragments, it reveals
+       the guarded ancient site with the second; each later fragment between the first and the last turns up in a new site, and
+       after the last but one a settlement holding the last is revealed (Source/LostChain.cs, Source/LostHolder.cs). With two
+       fragments there is no site and the holder is revealed at once. Built from vanilla's item stash quest nodes, as the Maker's
+       Mark ADR on quests asks. The slate holds "lostTradition" and "points" (Source/LostChain.cs); the setup node sets
+       $lostSiteNeeded and the description constant lostNext. The second fragment's signal is $secondFragmentFoundSignal. -->
   <QuestScriptDef>
     <defName>MakersMark_LostChain</defName>
     <autoAccept>true</autoAccept>
@@ -56,65 +59,74 @@
     </questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->The piece you found is one of three that hold the [traditionLabel]. [traditionLore]\n\nIt points to an ancient archive on the world map that holds the second piece, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
+        <li>questDescription(lostNext==site)->The piece you found is one of [fragmentCount] that hold the [traditionLabel]. [traditionLore]\n\nIt points to an ancient archive on the world map that holds the second piece, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
+        <li>questDescription(lostNext==holder)->The piece you found is one of [fragmentCount] that hold the [traditionLabel]. [traditionLore]\n\nIt names the settlement that holds the other piece.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="QuestNode_Sequence">
       <nodes>
         <li Class="MakersMark.QuestNode_LostChainSetup" />
 
-        <li Class="QuestNode_GetMap" />
+        <!-- Only when there is a fragment between the first and the last. -->
+        <li Class="QuestNode_IsTrue">
+          <value>$lostSiteNeeded</value>
+          <node Class="QuestNode_Sequence">
+            <nodes>
+              <li Class="QuestNode_GetMap" />
 
-        <li Class="QuestNode_GetSiteTile">
-          <storeAs>siteTile</storeAs>
-          <preferCloserTiles>true</preferCloserTiles>
-          <selectLandmarkChance>0</selectLandmarkChance>
-        </li>
+              <li Class="QuestNode_GetSiteTile">
+                <storeAs>siteTile</storeAs>
+                <preferCloserTiles>true</preferCloserTiles>
+                <selectLandmarkChance>0</selectLandmarkChance>
+              </li>
 
-        <li Class="QuestNode_ViolentQuestsAllowed">
-          <node Class="QuestNode_Set">
-            <name>siteThreatChance</name>
-            <value>1</value>
+              <li Class="QuestNode_ViolentQuestsAllowed">
+                <node Class="QuestNode_Set">
+                  <name>siteThreatChance</name>
+                  <value>1</value>
+                </node>
+                <elseNode Class="QuestNode_Set">
+                  <name>siteThreatChance</name>
+                  <value>0</value>
+                </elseNode>
+              </li>
+
+              <li Class="QuestNode_GetSitePartDefsByTagsAndFaction">
+                <storeAs>sitePartDefs</storeAs>
+                <storeFactionAs>siteFaction</storeFactionAs>
+                <sitePartsTags>
+                  <li>
+                    <tag>MakersMarkLostStash</tag>
+                  </li>
+                  <li>
+                    <tag>ItemStashQuestThreat</tag>
+                    <chance>$siteThreatChance</chance>
+                  </li>
+                </sitePartsTags>
+              </li>
+
+              <li Class="QuestNode_GetDefaultSitePartsParams">
+                <tile>$siteTile</tile>
+                <faction>$siteFaction</faction>
+                <sitePartDefs>$sitePartDefs</sitePartDefs>
+                <storeSitePartsParamsAs>sitePartsParams</storeSitePartsParamsAs>
+              </li>
+
+              <li Class="QuestNode_SubScript">
+                <def>Util_GenerateSite</def>
+                <parms>
+                  <hiddenSitePartsPossible>true</hiddenSitePartsPossible>
+                </parms>
+              </li>
+
+              <li Class="QuestNode_SpawnWorldObjects">
+                <worldObjects>$site</worldObjects>
+              </li>
+
+              <li Class="MakersMark.QuestNode_LostChainTrackSite" />
+            </nodes>
           </node>
-          <elseNode Class="QuestNode_Set">
-            <name>siteThreatChance</name>
-            <value>0</value>
-          </elseNode>
         </li>
-
-        <li Class="QuestNode_GetSitePartDefsByTagsAndFaction">
-          <storeAs>sitePartDefs</storeAs>
-          <storeFactionAs>siteFaction</storeFactionAs>
-          <sitePartsTags>
-            <li>
-              <tag>MakersMarkLostStash</tag>
-            </li>
-            <li>
-              <tag>ItemStashQuestThreat</tag>
-              <chance>$siteThreatChance</chance>
-            </li>
-          </sitePartsTags>
-        </li>
-
-        <li Class="QuestNode_GetDefaultSitePartsParams">
-          <tile>$siteTile</tile>
-          <faction>$siteFaction</faction>
-          <sitePartDefs>$sitePartDefs</sitePartDefs>
-          <storeSitePartsParamsAs>sitePartsParams</storeSitePartsParamsAs>
-        </li>
-
-        <li Class="QuestNode_SubScript">
-          <def>Util_GenerateSite</def>
-          <parms>
-            <hiddenSitePartsPossible>true</hiddenSitePartsPossible>
-          </parms>
-        </li>
-
-        <li Class="QuestNode_SpawnWorldObjects">
-          <worldObjects>$site</worldObjects>
-        </li>
-
-        <li Class="MakersMark.QuestNode_LostChainTrackSite" />
       </nodes>
     </root>
   </QuestScriptDef>

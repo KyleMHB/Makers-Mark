@@ -20,7 +20,7 @@ public static class LostChainDefOf
 
 /// <summary>
 /// The numbers of the lost tradition chain, in XML (1.7/Defs/LostTraditions/LostChainDefs.xml): how long after a first fragment
-/// drops the next may, how often a hacked terminal gives one, and what the second fragment's site holds besides it. How often an
+/// drops the next may, how often a hacked terminal gives one, and what a chain site holds besides its fragment. How often an
 /// ancient danger holds one is the chance on its loot option (1.7/Patches/LostFragmentLoot.xml).
 /// </summary>
 public class LostChainDef : Def
@@ -31,14 +31,14 @@ public class LostChainDef : Def
     /// <summary>The chance a hacked ancient complex terminal gives a first fragment, when one may drop.</summary>
     public float terminalChance = 0.5f;
 
-    /// <summary>The chance the second fragment's site holds relic parts too, and how many.</summary>
+    /// <summary>The chance a chain site holds relic parts too, and how many.</summary>
     public float siteRelicPartChance = 0.5f;
     public IntRange siteRelicPartCount = new IntRange(1, 2);
 
-    /// <summary>What the holder settlement's trader asks for the third fragment, in silver.</summary>
-    public float thirdFragmentPrice = 1500f;
+    /// <summary>What the holder settlement's trader asks for the last fragment, in silver.</summary>
+    public float lastFragmentPrice = 1500f;
 
-    /// <summary>How far from the colony, in world tiles, a settlement may be to hold the third fragment. Farther ones only when none is this near.</summary>
+    /// <summary>How far from the colony, in world tiles, a settlement may be to hold the last fragment. Farther ones only when none is this near.</summary>
     public float holderMaxDistance = 40f;
 
     /// <summary>How much likelier a settlement of a hostile faction is to be the holder than one of a faction that is not.</summary>
@@ -47,19 +47,20 @@ public class LostChainDef : Def
     public int CooldownTicks => (int)(cooldownDays * GenDate.TicksPerDay);
 }
 
-/// <summary>How far one tradition's chain has got. The later steps are for the tickets that extend the chain.</summary>
+/// <summary>How far one tradition's chain has got.</summary>
 public enum ChainStep
 {
     /// <summary>The first fragment is in the world (in an ancient danger's loot) but the colony has not got it yet.</summary>
     Placed = 1,
-    /// <summary>The colony has the first fragment: its letter was sent and its quest started.</summary>
+    /// <summary>
+    /// The colony has the first fragment: its letter was sent and its quest started. The chain is after a fragment between the
+    /// first and the last (<see cref="LostChain.next"/>), each in its own ancient site.
+    /// </summary>
     Found = 2,
-    /// <summary>The colony has the second fragment, from the ancient site.</summary>
-    SecondFound = 3,
-    /// <summary>The third fragment is out in the world: held by a settlement, or moved to its ruins or a new site.</summary>
-    ThirdRevealed = 4,
-    /// <summary>The colony has the third fragment.</summary>
-    ThirdFound = 5,
+    /// <summary>The last fragment is out in the world: held by a settlement, or moved to its ruins or a new site.</summary>
+    LastRevealed = 3,
+    /// <summary>The colony has every fragment.</summary>
+    AllFound = 4,
 }
 
 /// <summary>One lost tradition's chain: the step it is at, the first fragment while it waits to be found, and its quest.</summary>
@@ -70,12 +71,15 @@ public class LostChain : IExposable
     public Thing firstFragment;
     public int questId = -1;
 
-    /// <summary>The settlement holding the third fragment, while one does.</summary>
+    /// <summary>The number of the fragment the chain is after while it is <see cref="ChainStep.Found"/>: 2 up to the last but one.</summary>
+    public int next = 2;
+
+    /// <summary>The settlement holding the last fragment, while one does.</summary>
     public Settlement holder;
 
     /// <summary>
-    /// The fragment the colony is after, while it is out in the world: the second in its site, or the third in the holder's
-    /// stock or map, its ruins or a new site. Null when there is none (the holder has not made its copy yet).
+    /// The fragment the colony is after, while it is out in the world: one between the first and the last in its site, or the
+    /// last in the holder's stock or map, its ruins or a new site. Null when there is none (the holder has not made its copy yet).
     /// </summary>
     public LostFragment waiting;
 
@@ -83,6 +87,9 @@ public class LostChain : IExposable
     public WorldObject place;
 
     public LostTraditionDef TraditionDef => traditionDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(traditionDefName);
+
+    /// <summary>How many fragments the tradition has, from its def.</summary>
+    public int Count => TraditionDef?.fragments ?? 3;
 
     /// <summary>The chain's quest, or null before it starts or once it is gone from the quest manager.</summary>
     public Quest Quest => questId < 0 ? null : Find.QuestManager?.QuestsListForReading.Find(q => q.id == questId);
@@ -109,6 +116,7 @@ public class LostChain : IExposable
         }
         Scribe_References.Look(ref firstFragment, "firstFragment");
         Scribe_Values.Look(ref questId, "questId", -1);
+        Scribe_Values.Look(ref next, "next", 2);
         Scribe_References.Look(ref holder, "holder");
         Scribe_References.Look(ref waiting, "waiting");
         Scribe_References.Look(ref place, "place");
@@ -208,11 +216,19 @@ public sealed partial class LostChains : WorldComponent
         if (def == null) return;
         var quest = StartQuest(def);
         chain.questId = quest?.id ?? -1;
-        Find.LetterStack.ReceiveLetter("MakersMark_FragmentFoundLabel".Translate(def.LabelCap), "MakersMark_FragmentFoundText".Translate(def.LabelCap, def.LoreLine()),
+        // With only two fragments there is no site between: the first names the holder of the last straight away.
+        bool site = def.fragments > 2;
+        var text = site ? "MakersMark_FragmentFoundText".Translate(def.LabelCap, def.LoreLine(), def.fragments)
+            : "MakersMark_FragmentFoundTextHolder".Translate(def.LabelCap, def.LoreLine(), def.fragments);
+        Find.LetterStack.ReceiveLetter("MakersMark_FragmentFoundLabel".Translate(def.LabelCap), text,
             LetterDefOf.PositiveEvent, fragment != null && !fragment.Destroyed ? new LookTargets(fragment) : LookTargets.Invalid, null, quest);
+        if (!site) RevealHolder(chain);
     }
 
-    /// <summary>The chain's quest: the guarded ancient site with the second fragment. Null when the quest could not be made.</summary>
+    /// <summary>
+    /// The chain's quest: the guarded ancient site with the second fragment, when there is a fragment between the first and the
+    /// last. Null when the quest could not be made.
+    /// </summary>
     private static Quest StartQuest(LostTraditionDef def)
     {
         var slate = new RimWorld.QuestGen.Slate();
@@ -230,16 +246,24 @@ public sealed partial class LostChains : WorldComponent
     }
 
     /// <summary>
-    /// The chain's second fragment is with the colony. Sent by the quest's watch. Reveals the settlement that holds the third.
+    /// A fragment between the first and the last is with the colony: the second from the quest's watch, the later ones from the
+    /// poll. The next one lies in a new ancient site, or after the last but one, the settlement that holds the last is revealed.
+    /// Does nothing unless it is the fragment the chain is after.
     /// </summary>
-    public void NoteSecondFound(LostTraditionDef def)
+    public void NoteFound(LostTraditionDef def, int number)
     {
         var chain = Of(def);
-        if (chain == null || chain.step >= ChainStep.SecondFound) return;
-        chain.step = ChainStep.SecondFound;
+        if (chain == null || chain.step != ChainStep.Found || number != chain.next) return;
         chain.waiting = null;
         chain.place = null;
-        RevealHolder(chain);
+        if (number + 1 >= chain.Count)
+        {
+            RevealHolder(chain);
+            return;
+        }
+        chain.next = number + 1;
+        MoveToNewSite(chain, chain.next, "MakersMark_NextFragmentLabel".Translate(def.LabelCap),
+            "MakersMark_NextFragmentText".Translate(def.LabelCap, number, chain.next));
     }
 
     /// <summary>

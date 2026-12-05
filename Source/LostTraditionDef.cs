@@ -24,6 +24,12 @@ public class LostTraditionDef : Def
     public int minPercent = 20;
     public int maxPercent = 25;
 
+    /// <summary>
+    /// How many fragments it is split into, at least 2. The first lies in an ancient danger and the last is held by a settlement;
+    /// each one between lies in its own ancient archive site, found one after another.
+    /// </summary>
+    public int fragments = 3;
+
     /// <summary>The bespoke effect it gives its item, which no faction can roll. Required.</summary>
     public LostEffect lostEffect = LostEffect.None;
 
@@ -45,6 +51,7 @@ public class LostTraditionDef : Def
         if (bonus == null) yield return "no bonus"; // not translated
         else if (!bonus.categories.Contains(category)) yield return "a bonus that is not rolled in its category"; // not translated
         if (lostEffect == LostEffect.None) yield return "no effect"; // not translated
+        if (fragments < 2) yield return "fewer than 2 fragments"; // not translated
         if (minPercent <= 0 || maxPercent < minPercent) yield return "an invalid percent range"; // not translated
     }
 }

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- A fragment of a lost tradition. Which tradition and which of the three it is live on the item. Quest items have no flag in
+  <!-- A fragment of a lost tradition. Which tradition and which of its fragments it is live on the item. Quest items have no flag in
        vanilla, so the protection is in the def: no hit points (nothing damages it), no flammability, no deterioration. Buyable
        lets a settlement trader sell it to the player, and the player cannot sell it back. 1.7 only. -->
   <ThingDef>
     <defName>MakersMark_LostFragment</defName>
     <label>lost tradition fragment</label>
-    <description>A piece of the records of a lost craft: part of a plan, a surviving diagram, a smith's notes. Alone it says little. With the other two pieces, studied at a research bench over several days, it lets the colony's masters work in the lost tradition.</description>
+    <description>A piece of the records of a lost craft: part of a plan, a surviving diagram, a smith's notes. Alone it says little. With the rest of its pieces, studied at a research bench over several days, it lets the colony's masters work in the lost tradition.</description>
     <thingClass>MakersMark.LostFragment</thingClass>
     <category>Item</category>
     <graphicData>
@@ -32,7 +32,7 @@
     </statBases>
   </ThingDef>
 
-  <!-- Studying the fragments at a research bench: any researcher, once the colony holds all three fragments of a tradition.
+  <!-- Studying the fragments at a research bench: any researcher, once the colony holds all the fragments of a tradition.
        The bench sets how long it takes (Patches/LostFragmentBenches.xml). -->
   <WorkGiverDef>
     <defName>MakersMark_StudyFragments</defName>

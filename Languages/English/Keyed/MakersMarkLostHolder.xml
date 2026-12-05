@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <!-- The letter when the second fragment reveals who holds the third. {0} the tradition, {1} the settlement, {2} its faction, {3} the price in silver. -->
+  <!-- The letter when the fragments found so far reveal who holds the last. {0} the tradition, {1} the settlement, {2} its faction, {3} the price in silver. -->
   <MakersMark_HolderRevealedLabel>The last fragment: {0}</MakersMark_HolderRevealedLabel>
-  <MakersMark_HolderRevealedText>The second fragment of the {0} says who holds the third: {1}, a settlement of {2}.
+  <MakersMark_HolderRevealedText>The fragments of the {0} say who holds the last one: {1}, a settlement of {2}.
 
 Attack the settlement and take the fragment, or buy it from its trader for {3}.</MakersMark_HolderRevealedText>
 
   <!-- Letters when a fragment moves. {0} the tradition. -->
   <MakersMark_FragmentMovedLabel>Fragment moved: {0}</MakersMark_FragmentMovedLabel>
   <!-- {1} the fallen settlement. -->
-  <MakersMark_FragmentInRuinsText>{1} has fallen. The third fragment of the {0} lies in its ruins. Carry it out before your people leave.</MakersMark_FragmentInRuinsText>
+  <MakersMark_FragmentInRuinsText>{1} has fallen. The last fragment of the {0} lies in its ruins. Carry it out before your people leave.</MakersMark_FragmentInRuinsText>
   <!-- {1} the lost settlement, {2} the new holder, {3} its faction, {4} the price in silver. -->
-  <MakersMark_FragmentToOtherBaseText>{1} is gone. Its people took the third fragment of the {0} to {2}, another settlement of {3}.
+  <MakersMark_FragmentToOtherBaseText>{1} is gone. Its people took the last fragment of the {0} to {2}, another settlement of {3}.
 
 Attack it and take the fragment, or buy it from its trader for {4}.</MakersMark_FragmentToOtherBaseText>
   <!-- {1} the lost settlement. -->
-  <MakersMark_FragmentToSiteHolderGoneText>{1} is gone, and none of its people are left to keep the third fragment of the {0}. The fragment has turned up in an ancient archive on the world map.</MakersMark_FragmentToSiteHolderGoneText>
+  <MakersMark_FragmentToSiteHolderGoneText>{1} is gone, and none of its people are left to keep the last fragment of the {0}. The fragment has turned up in an ancient archive on the world map.</MakersMark_FragmentToSiteHolderGoneText>
   <!-- {1} which fragment. -->
   <MakersMark_FragmentToSiteLostText>Fragment {1} of the {0} was left behind. Each lost tradition exists only once, and the fragment has turned up again in an ancient archive on the world map.</MakersMark_FragmentToSiteLostText>
-  <MakersMark_FragmentToSiteNoHolderText>The second fragment of the {0} names a settlement that no longer stands. The third fragment lies in an ancient archive on the world map.</MakersMark_FragmentToSiteNoHolderText>
+  <MakersMark_FragmentToSiteNoHolderText>The fragments of the {0} name a settlement that no longer stands. The last fragment lies in an ancient archive on the world map.</MakersMark_FragmentToSiteNoHolderText>
 
-  <!-- The letter when the colony has all three fragments. {0} the tradition. -->
-  <MakersMark_AllFragmentsLabel>All three fragments: {0}</MakersMark_AllFragmentsLabel>
-  <MakersMark_AllFragmentsText>Your colony holds all three fragments of the {0}. Bring them together at a research bench, where a researcher can study them.</MakersMark_AllFragmentsText>
+  <!-- The letter when the colony has every fragment. {0} the tradition, {1} how many fragments it has. -->
+  <MakersMark_AllFragmentsLabel>All fragments: {0}</MakersMark_AllFragmentsLabel>
+  <MakersMark_AllFragmentsText>Your colony holds all {1} fragments of the {0}. Bring them together at a research bench, where a researcher can study them.</MakersMark_AllFragmentsText>
 
-  <!-- Lines in the lost tradition quest. {0} the holder settlement, {1} its faction, {2} the price in silver. -->
-  <MakersMark_QuestThirdAtHolder>{0} of {1} holds fragment 3. Attack it and take the fragment, or buy it from its trader for {2}.</MakersMark_QuestThirdAtHolder>
+  <!-- Lines in the lost tradition quest. {0} the holder settlement, {1} its faction, {2} the price in silver, {3} the last fragment's number. -->
+  <MakersMark_QuestLastAtHolder>{0} of {1} holds fragment {3}. Attack it and take the fragment, or buy it from its trader for {2}.</MakersMark_QuestLastAtHolder>
   <!-- {0} which fragment, {1} the place. -->
   <MakersMark_QuestFragmentAt>Bring fragment {0} home from {1}.</MakersMark_QuestFragmentAt>
-  <MakersMark_QuestStudyFragments>Study the three fragments at a research bench.</MakersMark_QuestStudyFragments>
+  <MakersMark_QuestStudyFragments>Study the fragments at a research bench.</MakersMark_QuestStudyFragments>
 </LanguageData>

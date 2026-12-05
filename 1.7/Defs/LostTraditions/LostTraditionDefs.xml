@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- Lost traditions: named crafts from before the collapse. Each has a fixed category and trait (a CraftBonusDef rolled in
-       that category), a bespoke effect no faction can roll (see Source/LostEffects.cs) and its lore as the description; only the
+       that category), a bespoke effect no faction can roll (see Source/LostEffects.cs), how many fragments it is split into (2 or more: the first in
+       an ancient danger, one ancient site for each in between, the last held by a settlement) and its lore as the description; only the
        trait's size is rolled, once per world, between minPercent and maxPercent. A world draws two to four of them. 1.7 only, so
        the 1.6 build never meets the def type. -->
 
@@ -12,6 +13,7 @@
     <category>Armour</category>
     <bonus>MakersMark_Armour_Sharp</bonus>
     <lostEffect>SlowerWear</lostEffect>
+    <fragments>4</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -23,6 +25,7 @@
     <category>Blade</category>
     <bonus>MakersMark_Blade_Damage</bonus>
     <lostEffect>Bleed</lostEffect>
+    <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -34,6 +37,7 @@
     <category>Blunt</category>
     <bonus>MakersMark_Blunt_Damage</bonus>
     <lostEffect>MechanoidDamage</lostEffect>
+    <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -45,6 +49,7 @@
     <category>Bow</category>
     <bonus>MakersMark_Bow_Range</bonus>
     <lostEffect>AnimalDamage</lostEffect>
+    <fragments>2</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -56,6 +61,7 @@
     <category>Pistol</category>
     <bonus>MakersMark_Pistol_Accuracy</bonus>
     <lostEffect>Stagger</lostEffect>
+    <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -67,6 +73,7 @@
     <category>Rifle</category>
     <bonus>MakersMark_Rifle_Accuracy</bonus>
     <lostEffect>MechanoidDamage</lostEffect>
+    <fragments>4</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -78,6 +85,7 @@
     <category>Shotgun</category>
     <bonus>MakersMark_Gun_Damage</bonus>
     <lostEffect>Stagger</lostEffect>
+    <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -89,6 +97,7 @@
     <category>Heavy</category>
     <bonus>MakersMark_Heavy_Penetration</bonus>
     <lostEffect>MechanoidDamage</lostEffect>
+    <fragments>4</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -100,6 +109,7 @@
     <category>Clothing</category>
     <bonus>MakersMark_Clothing_ColdInsulation</bonus>
     <lostEffect>SelfRepair</lostEffect>
+    <fragments>2</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -111,6 +121,7 @@
     <category>Headgear</category>
     <bonus>MakersMark_Armour_Blunt</bonus>
     <lostEffect>SelfRepair</lostEffect>
+    <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -122,6 +133,7 @@
     <category>Utility</category>
     <bonus>MakersMark_Utility_MoveSpeed</bonus>
     <lostEffect>LessMass</lostEffect>
+    <fragments>2</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -133,6 +145,7 @@
     <category>Armour</category>
     <bonus>MakersMark_Armour_Blunt</bonus>
     <lostEffect>SlowerWear</lostEffect>
+    <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>

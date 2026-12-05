@@ -42,7 +42,7 @@ public sealed class LostStudies : WorldComponent
     public static bool CanStudy(Map map, Tradition tradition)
     {
         if (map == null || tradition?.Lost == null || ColonyTraditions.Current?.Knows(tradition) != false) return false;
-        return LostFragments.HeldOn(map).Where(f => f.TraditionDefName == tradition.lostDefName).Select(f => f.Number).Distinct().Count() == LostFragments.PerTradition;
+        return LostFragments.HeldOn(map).Where(f => f.TraditionDefName == tradition.lostDefName).Select(f => f.Number).Distinct().Count() == tradition.Lost.fragments;
     }
 
     /// <summary>

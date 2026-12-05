@@ -16,7 +16,7 @@ public static class LostFragmentDefOf
 }
 
 /// <summary>
-/// One of the three fragments of a lost tradition: it names the tradition and its number. The def keeps it from being damaged,
+/// One of the fragments of a lost tradition: it names the tradition and its number. The def keeps it from being damaged,
 /// burned or sold (Defs: no hit points, no flammability, no deterioration, tradeability Buyable so a settlement trader may sell it
 /// to the player but the player cannot sell it back). Stack limit 1, so fragments never merge.
 /// </summary>
@@ -28,7 +28,7 @@ public class LostFragment : ThingWithComps
     /// <summary>The <see cref="LostTraditionDef.defName"/> this fragment belongs to.</summary>
     public string TraditionDefName => traditionDefName;
 
-    /// <summary>Which of the tradition's fragments this is, 1 to <see cref="LostFragments.PerTradition"/>.</summary>
+    /// <summary>Which of the tradition's fragments this is, 1 to its <see cref="LostTraditionDef.fragments"/>.</summary>
     public int Number => number;
 
     /// <summary>The tradition's def, or null when the def is gone.</summary>
@@ -55,7 +55,7 @@ public class LostFragment : ThingWithComps
 
     public override string LabelNoCount =>
         traditionDefName == null ? base.LabelNoCount
-            : "MakersMark_FragmentLabel".Translate(TraditionDef?.LabelCap.Resolve() ?? traditionDefName, number, LostFragments.PerTradition).Resolve();
+            : "MakersMark_FragmentLabel".Translate(TraditionDef?.LabelCap.Resolve() ?? traditionDefName, number, TraditionDef?.fragments ?? number).Resolve();
 
     public override string GetInspectString()
     {
@@ -82,10 +82,7 @@ public class LostFragment : ThingWithComps
 /// </summary>
 public static class LostFragments
 {
-    /// <summary>How many fragments make up a tradition.</summary>
-    public const int PerTradition = 3;
-
-    /// <summary>A new fragment of the tradition, numbered 1 to <see cref="PerTradition"/>. Not placed anywhere.</summary>
+    /// <summary>A new fragment of the tradition, numbered 1 to its <see cref="LostTraditionDef.fragments"/>. Not placed anywhere.</summary>
     public static LostFragment Make(LostTraditionDef def, int number)
     {
         var fragment = (LostFragment)ThingMaker.MakeThing(LostFragmentDefOf.MakersMark_LostFragment);
@@ -125,7 +122,7 @@ public static class LostFragments
         new SortedSet<int>(HeldByColony().Where(f => f.TraditionDefName == def?.defName).Select(f => f.Number));
 
     /// <summary>True when the colony holds all of the tradition's fragments.</summary>
-    public static bool ColonyHoldsAll(LostTraditionDef def) => HeldNumbers(def).Count == PerTradition;
+    public static bool ColonyHoldsAll(LostTraditionDef def) => def != null && HeldNumbers(def).Count == def.fragments;
 
     private static int cachedTick = -1;
 

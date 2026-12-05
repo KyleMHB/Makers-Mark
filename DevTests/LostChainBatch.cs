@@ -65,6 +65,8 @@ public sealed class LostChainBatch : Batch
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
         yield return Wait.Ticks(2);
+        // These cases follow a three-fragment chain, whatever the XML gives each tradition; chain lengths have their own batch.
+        LostFragmentCounts.SetAll(3);
         var map = ctx.Map;
         var lost = LostTraditions.Current;
         var chains = LostChains.Current;
@@ -232,7 +234,7 @@ public sealed class LostChainBatch : Batch
             colonist.inventory.innerContainer.TryAdd(second);
             chains.Poll();
             c.Step(watch.Fired, "a colonist carrying it fires the watch");
-            c.Step(chains.Of(foundDef).step >= ChainStep.SecondFound, "the chain is past its second step");
+            c.Step(chains.Of(foundDef).step >= ChainStep.LastRevealed, "the chain is past its second step");
             c.Step(quest.State == QuestState.Ongoing, "the quest goes on, for the steps that follow");
             c.Conclude();
             // Back in the site for the reload case, which looks the site up by its fragment.

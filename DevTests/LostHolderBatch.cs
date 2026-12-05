@@ -70,7 +70,7 @@ public sealed class LostHolderBatch : Batch
     private static LostChain HeldBy(LostChains chains, LostTraditionDef def, Settlement holder, Quest quest = null)
     {
         ChainList(chains).RemoveAll(x => x.traditionDefName == def.defName);
-        var chain = new LostChain { traditionDefName = def.defName, step = ChainStep.ThirdRevealed, holder = holder, questId = quest?.id ?? -1 };
+        var chain = new LostChain { traditionDefName = def.defName, step = ChainStep.LastRevealed, holder = holder, questId = quest?.id ?? -1 };
         ChainList(chains).Add(chain);
         return chain;
     }
@@ -78,6 +78,8 @@ public sealed class LostHolderBatch : Batch
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
         yield return Wait.Ticks(2);
+        // These cases follow a three-fragment chain, whatever the XML gives each tradition; chain lengths have their own batch.
+        LostFragmentCounts.SetAll(3);
         var map = ctx.Map;
         var lost = LostTraditions.Current;
         var chains = LostChains.Current;
@@ -90,7 +92,7 @@ public sealed class LostHolderBatch : Batch
             var heldDef = DefDatabase<LostTraditionDef>.GetNamed(ctx.Recall("heldDef"));
             var movedDef = DefDatabase<LostTraditionDef>.GetNamed(ctx.Recall("movedDef"));
             var held = chains.Of(heldDef);
-            c.Step(held != null && held.step == ChainStep.ThirdRevealed && held.holder != null && held.holder.ID.ToString() == ctx.Recall("holder") && held.holder.Spawned, "the holder is the same settlement");
+            c.Step(held != null && held.step == ChainStep.LastRevealed && held.holder != null && held.holder.ID.ToString() == ctx.Recall("holder") && held.holder.Spawned, "the holder is the same settlement");
             var moved = chains.Of(movedDef);
             c.Step(moved != null && moved.waiting != null && moved.waiting.thingIDNumber.ToString() == ctx.Recall("moved"), "the moved fragment is the same one");
             c.Step(moved?.place is Site site && site.ID.ToString() == ctx.Recall("site") && site.Spawned
@@ -107,8 +109,8 @@ public sealed class LostHolderBatch : Batch
         var near = area.CenterCell;
         {
             var c = ctx.Begin(Canary);
-            c.Step(settings.thirdFragmentPrice > 0f && settings.holderMaxDistance > 0f && settings.holderHostileWeight > 0f, "the holder's numbers are in XML");
-            c.Observe("price", settings.thirdFragmentPrice).Observe("maxDistance", settings.holderMaxDistance).Observe("hostileWeight", settings.holderHostileWeight);
+            c.Step(settings.lastFragmentPrice > 0f && settings.holderMaxDistance > 0f && settings.holderHostileWeight > 0f, "the holder's numbers are in XML");
+            c.Observe("price", settings.lastFragmentPrice).Observe("maxDistance", settings.holderMaxDistance).Observe("hostileWeight", settings.holderHostileWeight);
             c.Step(DefDatabase<TraderKindDef>.AllDefs.Where(t => t.stockGenerators.Count > 0).All(t => t.stockGenerators.Any(g => g is StockGenerator_LostFragment)), "every trader kind has the fragment stock generator");
             var candidates = LostChains.HolderCandidates();
             c.Observe("candidates", candidates.Count);
@@ -164,7 +166,7 @@ public sealed class LostHolderBatch : Batch
             int letters = Find.LetterStack.LettersListForReading.Count;
             chains.Poll();
             holder = chain.holder;
-            c.Step(chain.step == ChainStep.ThirdRevealed, "the chain is at the third fragment");
+            c.Step(chain.step == ChainStep.LastRevealed, "the chain is at the third fragment");
             c.Step(holder != null && LostChains.FitHolder(holder) && holder.Faction != Faction.OfPlayer, "a non-player settlement holds it");
             c.Observe("holder", holder?.LabelCap + " of " + holder?.Faction?.Name + (holder?.Faction?.HostileTo(Faction.OfPlayer) == true ? " (hostile)" : ""));
             var label = "MakersMark_HolderRevealedLabel".Translate(def.LabelCap).ToString();
@@ -189,7 +191,7 @@ public sealed class LostHolderBatch : Batch
             c.Step(other != null && !other.trader.StockListForReading.OfType<LostFragment>().Any(), "another settlement's trader does not");
             var price = inStock.Count == 0 ? -1f : TradeUtility.GetPricePlayerBuy(inStock[0], 1.4f, 1f, 0.1f, 0.02f);
             c.Observe("price", price);
-            c.Step(price == settings.thirdFragmentPrice, "at the price in XML, whatever the trader's factors");
+            c.Step(price == settings.lastFragmentPrice, "at the price in XML, whatever the trader's factors");
             holder.trader.TryDestroyStock();
             var restocked = holder.trader.StockListForReading.OfType<LostFragment>().ToList();
             c.Step(inStock.All(f => f.Destroyed) && restocked.Count == 1, "a restock makes it again");
@@ -206,7 +208,7 @@ public sealed class LostHolderBatch : Batch
             c.Step(inside != null && !LostChains.IsWithColony(inside), "and it is not the colony's while it lies there");
             if (holderMap != null) Current.Game.DeinitAndRemoveMap(holderMap, false);
             chains.Poll();
-            c.Step(chain.holder == holder && chain.step == ChainStep.ThirdRevealed, "leaving the map without it keeps the holder");
+            c.Step(chain.holder == holder && chain.step == ChainStep.LastRevealed, "leaving the map without it keeps the holder");
             holderMap = SettlementMap(holder);
             inside = holderMap == null ? null : LostFragments.Of(def).FirstOrDefault(f => f.Number == 3 && f.MapHeld == holderMap);
             c.Step(inside != null && Copies(def, 3).Count == 1, "the map made again has it again, still one copy");
@@ -217,7 +219,7 @@ public sealed class LostHolderBatch : Batch
                 colonist.inventory.innerContainer.TryAdd(inside);
             }
             chains.Poll();
-            c.Step(chain.step == ChainStep.ThirdFound && chain.holder == null, "a colonist looting it ends the step");
+            c.Step(chain.step == ChainStep.AllFound && chain.holder == null, "a colonist looting it ends the step");
             c.Step(LettersSince(letters, "MakersMark_AllFragmentsLabel".Translate(def.LabelCap).ToString()) == 1, "a letter says all three are found");
             if (holderMap != null) Current.Game.DeinitAndRemoveMap(holderMap, false);
             holderMap = SettlementMap(holder);
@@ -236,7 +238,7 @@ public sealed class LostHolderBatch : Batch
             var c = ctx.Begin(Buy);
             ChainList(chains).RemoveAll(x => x.traditionDefName == def.defName);
             ChainList(chains).Add(new LostChain { traditionDefName = def.defName, step = ChainStep.Found });
-            chains.NoteSecondFound(def);
+            chains.NoteFound(def, 2);
             var buyChain = chains.Of(def);
             var seller = buyChain.holder;
             var fragment = seller?.trader.StockListForReading.OfType<LostFragment>().FirstOrDefault(f => f.Number == 3);
@@ -250,7 +252,7 @@ public sealed class LostHolderBatch : Batch
                 c.Step(caravan.AllThings.Contains(fragment), "the bought fragment travels with the caravan");
             }
             chains.Poll();
-            c.Step(buyChain.step == ChainStep.ThirdFound, "buying it ends the step");
+            c.Step(buyChain.step == ChainStep.AllFound, "buying it ends the step");
             seller?.trader.TryDestroyStock();
             c.Step(seller != null && !seller.trader.StockListForReading.OfType<LostFragment>().Any(), "a restock makes no other");
             c.Step(Copies(def, 3).Count == 1, "only the bought copy exists");
@@ -271,7 +273,7 @@ public sealed class LostHolderBatch : Batch
             int letters = Find.LetterStack.LettersListForReading.Count;
             doomed.Destroy();
             chains.Poll();
-            c.Step(otherChain.holder == expected && otherChain.step == ChainStep.ThirdRevealed, "the nearest other base of the faction holds it");
+            c.Step(otherChain.holder == expected && otherChain.step == ChainStep.LastRevealed, "the nearest other base of the faction holds it");
             var letter = Find.LetterStack.LettersListForReading.Skip(letters).FirstOrDefault(l => l.Label.ToString() == movedLabel);
             c.Step(letter is ChoiceLetter cl && cl.Text.ToString().Contains(expected.LabelCap), "a letter names it");
             c.Step(expected.trader.StockListForReading.OfType<LostFragment>().Count() == 1 && Copies(def, 3).Count == 1, "its trader sells the one copy");
@@ -346,7 +348,7 @@ public sealed class LostHolderBatch : Batch
             var c = ctx.Begin(Study);
             var tradition = lost.Drawn.First(t => t.Lost == def);
             var parts = new List<Thing>();
-            for (int n = 1; n <= LostFragments.PerTradition; n++)
+            for (int n = 1; n <= def.fragments; n++)
                 parts.Add(GenSpawn.Spawn(LostFragments.Make(def, n), near + new IntVec3(n, 0, 2), map));
             c.Step(LostStudies.CanStudy(map, tradition) && LostStudies.NextToStudy(map) == tradition, "with all three on the home map the study can start");
             parts[2].Destroy();

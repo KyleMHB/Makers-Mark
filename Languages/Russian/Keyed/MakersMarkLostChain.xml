@@ -3,6 +3,11 @@
 	<MakersMark_FragmentFoundLabel>Утраченная традиция: {0}</MakersMark_FragmentFoundLabel>
 	<MakersMark_FragmentFoundText>Среди руин вы нашли фрагмент традиции «{0}». {1}
 
-Это одна из трёх частей. Сама по себе она говорит немного, но указывает на древний архив на карте мира, где хранится вторая. Путь указан во вкладке заданий.</MakersMark_FragmentFoundText>
+Это одна из {2} частей. Сама по себе она говорит немного, но указывает на древний архив на карте мира, где хранится вторая. Путь указан во вкладке заданий.</MakersMark_FragmentFoundText>
 	<MakersMark_QuestFindFragment>Доставьте фрагмент {0} в колонию из древнего архива.</MakersMark_QuestFindFragment>
+	<MakersMark_FragmentFoundTextHolder>Среди руин вы нашли фрагмент традиции «{0}». {1}
+
+Это одна из {2} частей. Сама по себе она говорит немного, но называет поселение, у которого хранится другая. Путь указан во вкладке заданий.</MakersMark_FragmentFoundTextHolder>
+	<MakersMark_NextFragmentLabel>Следующий фрагмент: {0}</MakersMark_NextFragmentLabel>
+	<MakersMark_NextFragmentText>Фрагмент {1} традиции «{0}» указывает на другой древний архив на карте мира, где хранится фрагмент {2}.</MakersMark_NextFragmentText>
 </LanguageData>

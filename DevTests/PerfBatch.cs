@@ -57,6 +57,8 @@ public sealed class PerfBatch : Batch
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
         yield return Wait.Ticks(2);
+        // These cases follow a three-fragment chain, whatever the XML gives each tradition; chain lengths have their own batch.
+        LostFragmentCounts.SetAll(3);
         var world = MakersMarkWorld.Current;
         var map = ctx.Map;
         var c = ctx.Begin(Raid);
@@ -150,7 +152,7 @@ public sealed class PerfBatch : Batch
             foreach (var def in lost.Drawn.Select(t => t.Lost))
             {
                 list.Add(new LostChain { traditionDefName = def.defName, step = ChainStep.Found });
-                chains.NoteSecondFound(def);
+                chains.NoteFound(def, 2);
                 // Makes the holder's stock, with its copy, if the reveal found none made.
                 _ = chains.Of(def).holder?.trader.StockListForReading;
             }
@@ -220,7 +222,7 @@ public sealed class PerfBatch : Batch
         try
         {
             foreach (var tradition in lost.Drawn.Take(2))
-                for (int n = 1; n <= LostFragments.PerTradition; n++)
+                for (int n = 1; n <= tradition.Lost.fragments; n++)
                 {
                     var fragment = LostFragments.Make(tradition.Lost, n);
                     GenSpawn.Spawn(fragment, map.Center + new IntVec3(n, 0, 2 + spawned.Count / 3), map);

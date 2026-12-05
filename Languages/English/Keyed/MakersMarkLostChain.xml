@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <!-- The letter sent when the colony gets the first fragment of a lost tradition. {0} the tradition's name, {1} a line of its lore. -->
+  <!-- The letter sent when the colony gets the first fragment of a lost tradition. {0} the tradition's name, {1} a line of its lore, {2} how many fragments it has. -->
   <MakersMark_FragmentFoundLabel>A lost tradition: {0}</MakersMark_FragmentFoundLabel>
   <MakersMark_FragmentFoundText>Among the ruins you found a fragment of the {0}. {1}
 
-It is one of three pieces. Alone it says little, but it points to an ancient archive on the world map that holds the second. The Quests tab has the way.</MakersMark_FragmentFoundText>
+It is one of {2} pieces. Alone it says little, but it points to an ancient archive on the world map that holds the second. The Quests tab has the way.</MakersMark_FragmentFoundText>
+  <!-- The same letter for a tradition of two fragments, whose first names the settlement holding the second. -->
+  <MakersMark_FragmentFoundTextHolder>Among the ruins you found a fragment of the {0}. {1}
+
+It is one of {2} pieces. Alone it says little, but it names the settlement that holds the other. The Quests tab has the way.</MakersMark_FragmentFoundTextHolder>
   <!-- A line in the lost tradition quest while the second fragment is not yet in the colony's hands. {0} which fragment. -->
   <MakersMark_QuestFindFragment>Bring fragment {0} home from the ancient archive.</MakersMark_QuestFindFragment>
+  <!-- The letter when a fragment between the first and the last points to the next one's ancient site. {0} the tradition, {1} the fragment found, {2} the next. -->
+  <MakersMark_NextFragmentLabel>The next fragment: {0}</MakersMark_NextFragmentLabel>
+  <MakersMark_NextFragmentText>Fragment {1} of the {0} points to another ancient archive on the world map, which holds fragment {2}.</MakersMark_NextFragmentText>
 </LanguageData>

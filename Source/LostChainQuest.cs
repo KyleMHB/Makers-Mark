@@ -10,8 +10,10 @@ namespace MakersMark;
 
 /// <summary>
 /// The first node of the lost chain quest (1.7/Defs/LostTraditions/LostChainDefs.xml). The rest are vanilla's site nodes. The
-/// slate holds "lostTradition". Names the tradition in the quest's text, adds the watch for the second fragment (its signal is
-/// kept in the slate as "secondFragmentFoundSignal") and the line that says where the third fragment is.
+/// slate holds "lostTradition". Names the tradition and its number of fragments in the quest's text, and adds the line that says
+/// where the fragment the colony is after lies. When the tradition has a fragment between the first and the last, it sets
+/// "lostSiteNeeded" so the quest makes the second fragment's site, and adds the watch for it (its signal is kept in the slate
+/// as "secondFragmentFoundSignal"). With two fragments the chain reveals the holder of the last at once (<see cref="LostChains.MarkFound"/>).
 /// </summary>
 public class QuestNode_LostChainSetup : QuestNode
 {
@@ -22,12 +24,22 @@ public class QuestNode_LostChainSetup : QuestNode
         var quest = QuestGen.quest;
         var slate = QuestGen.slate;
         var def = slate.Get<LostTraditionDef>("lostTradition");
-        string found = QuestGen.GenerateNewSignal("SecondFragmentFound");
-        quest.AddPart(new QuestPart_LostFragmentWatch { traditionDefName = def.defName, number = 2, outSignal = found });
-        slate.Set("secondFragmentFoundSignal", found);
+        bool site = def.fragments > 2;
+        slate.Set("lostSiteNeeded", site);
+        if (site)
+        {
+            string found = QuestGen.GenerateNewSignal("SecondFragmentFound");
+            quest.AddPart(new QuestPart_LostFragmentWatch { traditionDefName = def.defName, number = 2, outSignal = found });
+            slate.Set("secondFragmentFoundSignal", found);
+        }
         quest.AddPart(new QuestPart_LostHolder { traditionDefName = def.defName });
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("traditionLabel", def.LabelCap) });
-        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("traditionLabel", def.LabelCap), new Rule_String("traditionLore", def.LoreLine()) });
+        QuestGen.AddQuestDescriptionRules(new List<Rule>
+        {
+            new Rule_String("traditionLabel", def.LabelCap), new Rule_String("traditionLore", def.LoreLine()),
+            new Rule_String("fragmentCount", def.fragments.ToString()),
+        });
+        QuestGen.AddQuestDescriptionConstants(new Dictionary<string, string> { { "lostNext", site ? "site" : "holder" } });
     }
 }
 
@@ -53,7 +65,7 @@ public class QuestPart_LostFragmentWatch : QuestPart
         if (fired || TraditionDef == null) return;
         if (!LostFragments.Of(TraditionDef).Any(f => f.Number == number && LostChains.IsWithColony(f))) return;
         fired = true;
-        if (number == 2) LostChains.Current?.NoteSecondFound(TraditionDef);
+        LostChains.Current?.NoteFound(TraditionDef, number);
         if (!outSignal.NullOrEmpty()) Find.SignalManager.SendSignal(new Signal(outSignal));
     }
 

@@ -27,10 +27,10 @@ public static class LostFragmentsDebug
             traditions.Add(new DebugMenuOption(def.defName + " (" + def.category + ")", DebugMenuOptionMode.Action, () =>
             {
                 var numbers = new List<DebugMenuOption>();
-                for (int n = 1; n <= LostFragments.PerTradition; n++)
+                for (int n = 1; n <= def.fragments; n++)
                 {
                     int number = n;
-                    numbers.Add(new DebugMenuOption("Fragment " + number + " of " + LostFragments.PerTradition, DebugMenuOptionMode.Action, () => // not translated
+                    numbers.Add(new DebugMenuOption("Fragment " + number + " of " + def.fragments, DebugMenuOptionMode.Action, () => // not translated
                     {
                         var fragment = LostFragments.Make(def, number);
                         GenPlace.TryPlaceThing(fragment, UI.MouseCell(), Find.CurrentMap, ThingPlaceMode.Near);

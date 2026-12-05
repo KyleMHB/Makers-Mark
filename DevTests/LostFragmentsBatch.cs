@@ -44,6 +44,8 @@ public sealed class LostFragmentsBatch : Batch
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
         yield return Wait.Ticks(2);
+        // These cases follow a three-fragment chain, whatever the XML gives each tradition; chain lengths have their own batch.
+        LostFragmentCounts.SetAll(3);
         var colony = ColonyTraditions.Current;
         var lost = LostTraditions.Current;
         var map = ctx.Map;
