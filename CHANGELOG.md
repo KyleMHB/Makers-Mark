@@ -9,7 +9,7 @@
 - Lost traditions are crafts no faction teaches any more. Each is split into three fragments. The first lies in an ancient danger or comes from a hacked ancient terminal. Picking it up sends a letter and starts a quest to an ancient site with a guarding threat and the second fragment inside. The second fragment shows which settlement holds the third. Its trader sells the third for 1,500 silver, or you can raid the settlement. If the holder is lost, the fragment moves to another settlement of its faction or to a new site, and the quest follows it.
 - With all three fragments on your map, any colonist can study them at a research bench. The better the bench, the shorter the study, and progress is kept if the work stops. Finishing teaches the tradition to your colony.
 - Reforging a lost tradition onto gear costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and in the ancient sites the quest sends you to.
-- Each lost tradition gives gear one of four effects besides its trait: slower wear (30% less damage taken and less deterioration), self-repair (1% of hit points an hour), 25% more damage to mechanoids, or 20% less mass. They show on the item's info card.
+- Each lost tradition gives gear an effect besides its trait. Apparel gets slower wear (30% less damage taken and less deterioration), self-repair (1% of hit points an hour) or 20% less mass. Weapons get 25% more damage to mechanoids or to animals, wounds that bleed 50% more, or hits that stagger the target for 3 seconds whatever its size. Effects show on the item's info card.
 
 ### Changed
 

@@ -22,6 +22,19 @@
   <MakersMark_LostEffect_LessMass_Value>-{0}% mass</MakersMark_LostEffect_LessMass_Value>
   <MakersMark_LostEffect_LessMass_Desc>This item weighs less than others of its kind. The mass on this card already includes it. A lost tradition's craft.</MakersMark_LostEffect_LessMass_Desc>
 
+  <MakersMark_LostEffect_Stagger_Label>Stagger</MakersMark_LostEffect_Stagger_Label>
+  <!-- {0} is the stagger's length in seconds, such as 3. -->
+  <MakersMark_LostEffect_Stagger_Value>{0} s stagger on hit</MakersMark_LostEffect_Stagger_Value>
+  <MakersMark_LostEffect_Stagger_Desc>A hit from this weapon that wounds the target slows it down for a while, whatever its size. A lost tradition's craft.</MakersMark_LostEffect_Stagger_Desc>
+
+  <MakersMark_LostEffect_Bleed_Label>Bleeding wounds</MakersMark_LostEffect_Bleed_Label>
+  <MakersMark_LostEffect_Bleed_Value>+{0}% bleeding</MakersMark_LostEffect_Bleed_Value>
+  <MakersMark_LostEffect_Bleed_Desc>Wounds made by this weapon bleed more until they are tended. A lost tradition's craft.</MakersMark_LostEffect_Bleed_Desc>
+
+  <MakersMark_LostEffect_AnimalDamage_Label>Animal damage</MakersMark_LostEffect_AnimalDamage_Label>
+  <MakersMark_LostEffect_AnimalDamage_Value>+{0}% damage to animals</MakersMark_LostEffect_AnimalDamage_Value>
+  <MakersMark_LostEffect_AnimalDamage_Desc>Hits from this weapon do more damage to animals. A lost tradition's craft.</MakersMark_LostEffect_AnimalDamage_Desc>
+
   <!-- A line in the Mass stat's breakdown: {0} is the factor, such as 0.8. -->
   <MakersMark_LostEffect_MassPart>Lost tradition: x{0}</MakersMark_LostEffect_MassPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->

@@ -15,4 +15,13 @@
 	<MakersMark_LostEffect_LessMass_Desc>Этот предмет весит меньше других таких же. Масса на этой карточке уже учитывает это. Мастерство утраченной традиции.</MakersMark_LostEffect_LessMass_Desc>
 	<MakersMark_LostEffect_MassPart>Утраченная традиция: x{0}</MakersMark_LostEffect_MassPart>
 	<MakersMark_LostEffect_DeteriorationPart>Утраченная традиция: x{0}</MakersMark_LostEffect_DeteriorationPart>
+	<MakersMark_LostEffect_Stagger_Label>Ошеломление</MakersMark_LostEffect_Stagger_Label>
+	<MakersMark_LostEffect_Stagger_Value>Ошеломление на {0} с при попадании</MakersMark_LostEffect_Stagger_Value>
+	<MakersMark_LostEffect_Stagger_Desc>Удар этого оружия, ранивший цель, на время замедляет её, каким бы ни был её размер. Мастерство утраченной традиции.</MakersMark_LostEffect_Stagger_Desc>
+	<MakersMark_LostEffect_Bleed_Label>Кровоточащие раны</MakersMark_LostEffect_Bleed_Label>
+	<MakersMark_LostEffect_Bleed_Value>+{0}% кровотечения</MakersMark_LostEffect_Bleed_Value>
+	<MakersMark_LostEffect_Bleed_Desc>Раны от этого оружия кровоточат сильнее, пока их не перевяжут. Мастерство утраченной традиции.</MakersMark_LostEffect_Bleed_Desc>
+	<MakersMark_LostEffect_AnimalDamage_Label>Урон по животным</MakersMark_LostEffect_AnimalDamage_Label>
+	<MakersMark_LostEffect_AnimalDamage_Value>+{0}% урона по животным</MakersMark_LostEffect_AnimalDamage_Value>
+	<MakersMark_LostEffect_AnimalDamage_Desc>Удары этого оружия наносят животным больше урона. Мастерство утраченной традиции.</MakersMark_LostEffect_AnimalDamage_Desc>
 </LanguageData>

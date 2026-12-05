@@ -7,14 +7,15 @@ using Verse;
 
 namespace MakersMark.DevTests;
 
-// Lost tradition effects: slower wear, self-repair, mechanoid damage and less mass work on gear that is worn or wielded, and the
+// Lost tradition effects: slower wear, self-repair, mechanoid damage, less mass, stagger, bleeding and animal damage work on gear that is worn or wielded, and the
 // info card shows each one. Two lost traditions sharing an effect on one item give it once. The Ancient flavour's defs load
 // clean and every effect is used. Tags are put on gear directly: how a lost tradition gets onto gear is the reforging tickets'.
 public sealed class LostTraditionEffectsBatch : Batch
 {
     private const string P = "makersmark.losteffects.";
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Mass = P + "less-mass",
-        Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines";
+        Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
+        Stagger = P + "stagger", Bleed = P + "bleed";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -33,6 +34,9 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Canary, Levels.Mechanical, "8 to 12 lost tradition defs load without config errors, each names an effect, and every effect is used by at least one"),
         new PlannedCase(Wear, Levels.Mechanical, "a weapon and a piece of apparel with slower wear lose about 30% less hit points to the same hit than an untagged twin"),
         new PlannedCase(Mech, Levels.Mechanical, "a wielded weapon with mechanoid damage does 25% more to a mechanoid, and no more to a person"),
+        new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
+        new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds, and the same hit from an untagged one does not"),
+        new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
         new PlannedCase(Mass, Levels.Mechanical, "a weapon and a piece of apparel with less mass weigh 20% less than an untagged twin, and the breakdown says so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
@@ -54,7 +58,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8 && defs.Count <= 12, "there are 8 to 12 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.LessMass }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.LessMass, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -101,6 +105,69 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Animal);
+            var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Muffalo") ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.Animal);
+            var animal = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
+            GenSpawn.Spawn(animal, area.CenterCell + new IntVec3(3, 0, 0), map);
+            var hunter = Make(sword, "MakersMark_Lost_WindwrightDraw");
+            var plain = Make(sword);
+            colonist.equipment.AddEquipment((ThingWithComps)hunter);
+            float withEffect = HitAmount(animal, colonist, hunter), onPerson = HitAmount(colonist, colonist, hunter);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            float without = HitAmount(animal, colonist, plain);
+            c.Observe("animal", kind.defName).Observe("amount with effect", withEffect).Observe("amount without", without).Observe("amount on a person", onPerson);
+            c.Step(without > 0f && System.Math.Abs(withEffect / without - 1.25f) < 0.01f, "a hit from the weapon with animal damage does 1.25 times the damage of the untagged one");
+            c.Step(System.Math.Abs(onPerson - without) < 0.01f, "a hit on a person is not boosted");
+            colonist.equipment.DestroyAllEquipment();
+            animal.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Stagger);
+            var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
+            var staggering = Make(sword, "MakersMark_Lost_BreachersSpread");
+            var plain = Make(sword);
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, plain.def));
+            int plainTicks = target.stances.stagger.StaggerTicksLeft;
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)staggering);
+            target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, staggering.def));
+            int ticks = target.stances.stagger.StaggerTicksLeft;
+            int expected = UnityEngine.Mathf.RoundToInt(LostEffects.StaggerTicks * target.GetStatValue(StatDefOf.StaggerDurationFactor));
+            c.Observe("stagger ticks after an untagged hit", plainTicks).Observe("stagger ticks after a hit with stagger", ticks).Observe("expected", expected);
+            c.Step(plainTicks == 0, "an untagged cut does not stagger");
+            c.Step(expected > 0 && ticks == expected, "a cut from the weapon with stagger staggers for 3 seconds");
+            colonist.equipment.DestroyAllEquipment();
+            target.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Bleed);
+            var plainWound = Wound(ctx, colonist, Make(sword), area.CenterCell + new IntVec3(-2, 0, 2));
+            var wound = Wound(ctx, colonist, Make(sword, "MakersMark_Lost_LastFoundryEdge"), area.CenterCell + new IntVec3(-3, 0, 2));
+            var plainMark = plainWound?.TryGetComp<HediffComp_LostBleed>();
+            var mark = wound?.TryGetComp<HediffComp_LostBleed>();
+            c.Step(plainMark != null && !plainMark.boosted, "a wound from the untagged weapon carries an unset mark");
+            c.Step(mark != null && mark.boosted, "a wound from the weapon with bleeding carries the mark");
+            if (mark != null)
+            {
+                float rate = wound.BleedRate;
+                mark.boosted = false;
+                float unmarked = wound.BleedRate;
+                mark.boosted = true;
+                c.Observe("bleed rate", rate).Observe("same wound unmarked", unmarked);
+                c.Step(unmarked > 0f && System.Math.Abs(rate / unmarked - LostEffects.BleedFactor) < 0.01f, "the marked wound bleeds 1.5 times as fast as unmarked");
+            }
+            wound?.pawn.Destroy();
+            plainWound?.pawn.Destroy();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Mass);
             foreach (var def in new[] { sword, vest })
             {
@@ -119,9 +186,9 @@ public sealed class LostTraditionEffectsBatch : Batch
         {
             var c = ctx.Begin(Repair);
             float rate = LostEffects.RepairPerHour;
-            var worn = (Apparel)Make(vest, "MakersMark_Lost_LastFoundryEdge");
-            var wielded = Make(sword, "MakersMark_Lost_LastFoundryEdge");
-            var onMap = Make(sword, "MakersMark_Lost_LastFoundryEdge");
+            var worn = (Apparel)Make(vest, "MakersMark_Lost_CrownOfTheWatch");
+            var wielded = Make(sword, "MakersMark_Lost_CrownOfTheWatch");
+            var onMap = Make(sword, "MakersMark_Lost_CrownOfTheWatch");
             var plainMap = Make(sword);
             try
             {
@@ -151,18 +218,22 @@ public sealed class LostTraditionEffectsBatch : Batch
 
         {
             var c = ctx.Begin(Once);
-            var both = Make(vest, "MakersMark_Lost_IroncladProtocol", "MakersMark_Lost_SunplateCeramic", "MakersMark_Lost_PortersFrame", "MakersMark_Lost_LongNightWeave");
+            var both = Make(vest, "MakersMark_Lost_IroncladProtocol", "MakersMark_Lost_SunplateCeramic", "MakersMark_Lost_CrownOfTheWatch", "MakersMark_Lost_LongNightWeave");
             var tags = CompMakerTags.Of(both);
-            c.Step(tags.Tags.Count == 4 && tags.Tags.All(t => t.IsLost), "the item holds four lost traditions, two sharing slower wear and two sharing less mass");
+            c.Step(tags.Tags.Count == 4 && tags.Tags.All(t => t.IsLost), "the item holds four lost traditions, two sharing slower wear and two sharing self-repair");
             var effects = LostEffects.Of(both);
             c.Observe("effects", string.Join(", ", effects));
-            c.Step(effects.Count == 2 && effects.Contains(LostEffect.SlowerWear) && effects.Contains(LostEffect.LessMass), "the item has each effect once");
+            c.Step(effects.Count == 2 && effects.Contains(LostEffect.SlowerWear) && effects.Contains(LostEffect.SelfRepair), "the item has each effect once");
+            // Ten hours of mending: 10% of hit points once, 20% if the two traditions summed. Random rounding adds at most one point.
+            both.HitPoints = both.MaxHitPoints / 2;
+            int before = both.HitPoints;
+            LostEffects.Repair(both, GenDate.TicksPerHour * 10);
+            int mended = both.HitPoints - before, once = (int)(both.MaxHitPoints * LostEffects.RepairPerHour * 10);
+            c.Step(mended >= once && mended <= once + 1, "the repair rate is applied once (" + once + " points, not " + once * 2 + "): mended " + mended);
             var plain = Make(vest);
-            float ratio = MassOf(both) / MassOf(plain);
-            c.Step(System.Math.Abs(ratio - 0.8f) < 0.01f, "the mass factor is applied once (0.8, not 0.64): " + ratio);
             int plainLoss = Hit(plain), loss = Hit(both);
             c.Step(loss >= plainLoss * 0.6f && loss <= plainLoss * 0.8f, "the wear factor is applied once (about 70%, not 49%): lost " + loss + " of " + plainLoss);
-            var lines = both.SpecialDisplayStats().Where(e => e.LabelCap.ToString() == "Slower wear" || e.LabelCap.ToString() == "Less mass").ToList();
+            var lines = both.SpecialDisplayStats().Where(e => e.LabelCap.ToString() == "Slower wear" || e.LabelCap.ToString() == "Self-repair").ToList();
             c.Step(lines.Count == 2, "the info card has one line for each effect, not one per tradition");
             c.Conclude();
         }
@@ -172,7 +243,10 @@ public sealed class LostTraditionEffectsBatch : Batch
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
                 ("MakersMark_Lost_IroncladProtocol", vest, "Slower wear", "-30% damage taken and deterioration"),
-                ("MakersMark_Lost_LastFoundryEdge", sword, "Self-repair", "1% of hit points an hour"),
+                ("MakersMark_Lost_CrownOfTheWatch", vest, "Self-repair", "1% of hit points an hour"),
+                ("MakersMark_Lost_BreachersSpread", sword, "Stagger", "3 s stagger on hit"),
+                ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
+                ("MakersMark_Lost_WindwrightDraw", sword, "Animal damage", "+25% damage to animals"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_PortersFrame", vest, "Less mass", "-20% mass"),
             };
@@ -208,13 +282,13 @@ public sealed class LostTraditionEffectsBatch : Batch
                 var armour = (Apparel)Make(vest, i % 10 == 0 ? "MakersMark_Lost_CrownOfTheWatch" : null);
                 pawn.apparel.Wear(armour, false);
                 armour.HitPoints = armour.MaxHitPoints / 2;
-                var weapon = (ThingWithComps)Make(sword, i % 10 == 0 ? "MakersMark_Lost_LastFoundryEdge" : null);
+                var weapon = (ThingWithComps)Make(sword, i % 10 == 0 ? "MakersMark_Lost_CrownOfTheWatch" : null);
                 pawn.equipment.AddEquipment(weapon);
                 weapon.HitPoints = weapon.MaxHitPoints / 2;
             }
             for (int i = 0; i < ItemsAtScale; i++)
             {
-                var item = Make(i % 2 == 0 ? sword : vest, i % 10 == 0 ? "MakersMark_Lost_LastFoundryEdge" : null);
+                var item = Make(i % 2 == 0 ? sword : vest, i % 10 == 0 ? "MakersMark_Lost_CrownOfTheWatch" : null);
                 item.HitPoints = item.MaxHitPoints / 2;
                 damaged.Add(item);
             }
@@ -284,6 +358,26 @@ public sealed class LostTraditionEffectsBatch : Batch
         var d = new DamageInfo(DamageDefOf.Cut, 20f, 0f, -1f, attacker, null, weapon.def);
         target.PreApplyDamage(ref d, out _);
         return d.Amount;
+    }
+
+    // A spawned stranger to hit, with no apparel to soak the hit.
+    private static Pawn Target(BatchContext ctx, IntVec3 cell)
+    {
+        var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Villager, null);
+        pawn.apparel?.DestroyAll();
+        GenSpawn.Spawn(pawn, cell, ctx.Map);
+        return pawn;
+    }
+
+    // A fresh stranger's wound from one cut by the weapon, wielded by the attacker. The stranger stays spawned for the caller.
+    private static Hediff_Injury Wound(BatchContext ctx, Pawn attacker, Thing weapon, IntVec3 cell)
+    {
+        var target = Target(ctx, cell);
+        attacker.equipment.DestroyAllEquipment();
+        attacker.equipment.AddEquipment((ThingWithComps)weapon);
+        target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 6f, 999f, -1f, attacker, target.RaceProps.body.corePart, weapon.def));
+        attacker.equipment.DestroyAllEquipment();
+        return target.health.hediffSet.hediffs.OfType<Hediff_Injury>().FirstOrDefault();
     }
 
     private static float MassOf(Thing item) => StatDefOf.Mass.Worker.GetValue(StatRequest.For(item));

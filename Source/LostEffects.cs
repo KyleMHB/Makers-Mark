@@ -22,6 +22,12 @@ public enum LostEffect
     MechanoidDamage,
     /// <summary>The item weighs less.</summary>
     LessMass,
+    /// <summary>The weapon's hits stagger the target, whatever its size, for longer than a vanilla stagger.</summary>
+    Stagger,
+    /// <summary>The wounds the weapon makes bleed more.</summary>
+    Bleed,
+    /// <summary>The weapon does more damage to animals.</summary>
+    AnimalDamage,
 }
 
 /// <summary>
@@ -38,6 +44,18 @@ public static class LostEffects
 
     /// <summary>The item's mass with <see cref="LostEffect.LessMass"/>: 20% less.</summary>
     public const float MassFactor = 0.8f;
+
+    /// <summary>
+    /// How long a hit with <see cref="LostEffect.Stagger"/> slows the target: 3 seconds, against the 95 ticks of a vanilla melee
+    /// hit or shotgun slug. Unlike a vanilla bullet stagger it does not depend on the target's size.
+    /// </summary>
+    public const int StaggerTicks = 180;
+
+    /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
+    public const float BleedFactor = 1.5f;
+
+    /// <summary>Weapon damage to an animal with <see cref="LostEffect.AnimalDamage"/>: 25% more.</summary>
+    public const float AnimalDamageFactor = 1.25f;
 
     /// <summary>
     /// The share of its hit points a self-repairing item mends each in-game hour. A field so a test can speed it up; it is
@@ -91,6 +109,10 @@ public static class LostEffects
             case LostEffect.SelfRepair: share = RepairPerHour; break;
             case LostEffect.MechanoidDamage: share = MechanoidDamageFactor - 1f; break;
             case LostEffect.LessMass: share = 1f - MassFactor; break;
+            case LostEffect.Bleed: share = BleedFactor - 1f; break;
+            case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
+            case LostEffect.Stagger:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
             default: return "";
         }
         return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
@@ -100,6 +122,18 @@ public static class LostEffects
     /// Mends the item by the share of its hit points the elapsed ticks earn, rounded randomly so a short sweep still adds up over
     /// time. Does nothing for an undamaged item or one without the effect.
     /// </summary>
+    /// <summary>
+    /// The attacker's wielded weapon when the hit came from it and it has the effect, else null. Only the wielder's own weapon
+    /// counts, so a thrown grenade or a turret's shot does not.
+    /// </summary>
+    public static Thing WeaponWith(DamageInfo dinfo, LostEffect effect)
+    {
+        if (!(dinfo.Instigator is Pawn attacker) || dinfo.Weapon == null) return null;
+        var weapon = attacker.equipment?.Primary;
+        if (weapon == null || weapon.def != dinfo.Weapon) return null;
+        return Has(weapon, effect) ? weapon : null;
+    }
+
     public static void Repair(Thing thing, int ticks)
     {
         if (thing == null || !thing.def.useHitPoints || thing.HitPoints >= thing.MaxHitPoints || thing.HitPoints <= 0) return;
@@ -169,7 +203,10 @@ public class CompLostEffects : ThingComp
     }
 }
 
-/// <summary>Puts the effects comp on every item that can take a tag, and the mass part on the Mass stat, at startup.</summary>
+/// <summary>
+/// Puts the effects comp on every item that can take a tag, the bleed mark on every injury def, and the mass and deterioration
+/// parts on their stats, at startup.
+/// </summary>
 [StaticConstructorOnStartup]
 public static class LostEffectComps
 {
@@ -181,6 +218,12 @@ public static class LostEffectComps
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
+        foreach (var def in DefDatabase<HediffDef>.AllDefsListForReading)
+        {
+            if (def.hediffClass == null || !typeof(Hediff_Injury).IsAssignableFrom(def.hediffClass)) continue;
+            def.comps ??= new List<HediffCompProperties>();
+            if (!def.comps.Any(c => c is HediffCompProperties_LostBleed)) def.comps.Add(new HediffCompProperties_LostBleed());
+        }
         foreach (var def in DefDatabase<ThingDef>.AllDefsListForReading)
         {
             if (!typeof(ThingWithComps).IsAssignableFrom(def.thingClass) || !GearClassifier.TakesTags(def)) continue;
@@ -235,16 +278,74 @@ public static class Patch_Thing_TakeDamage_SlowerWear
     }
 }
 
-/// <summary>Mechanoid damage: a hit from the wielder's own weapon does more when it has the effect and the target is a mechanoid.</summary>
+/// <summary>
+/// Mechanoid and animal damage: a hit from the wielder's own weapon does more when it has the effect and the target is a
+/// mechanoid or an animal.
+/// </summary>
 [HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
 public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
 {
     public static void Prefix(Pawn __instance, ref DamageInfo dinfo)
     {
-        if (!__instance.RaceProps.IsMechanoid) return;
-        if (!(dinfo.Instigator is Pawn attacker) || dinfo.Weapon == null) return;
-        var weapon = attacker.equipment?.Primary;
-        if (weapon == null || weapon.def != dinfo.Weapon) return;
-        if (LostEffects.Has(weapon, LostEffect.MechanoidDamage)) dinfo.SetAmount(dinfo.Amount * LostEffects.MechanoidDamageFactor);
+        var race = __instance.RaceProps;
+        if (race.IsMechanoid)
+        {
+            if (LostEffects.WeaponWith(dinfo, LostEffect.MechanoidDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.MechanoidDamageFactor);
+        }
+        else if (race.Animal)
+        {
+            if (LostEffects.WeaponWith(dinfo, LostEffect.AnimalDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.AnimalDamageFactor);
+        }
     }
+}
+
+/// <summary>Stagger: a hit that wounds the target, from the wielder's own weapon with the effect, staggers it.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_Stagger
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
+        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicks);
+    }
+}
+
+/// <summary>
+/// Bleed: a wound made by the wielder's own weapon with the effect is marked as it is added, and bleeds more for as long as
+/// it bleeds. The mark is a comp every injury def carries, so it is saved with the wound.
+/// </summary>
+[HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.AddHediff), new[] { typeof(Hediff), typeof(BodyPartRecord), typeof(DamageInfo?), typeof(DamageWorker.DamageResult) })]
+public static class Patch_Pawn_HealthTracker_AddHediff_Bleed
+{
+    public static void Prefix(Hediff hediff, DamageInfo? dinfo)
+    {
+        if (!dinfo.HasValue || !(hediff is Hediff_Injury injury)) return;
+        if (LostEffects.WeaponWith(dinfo.Value, LostEffect.Bleed) == null) return;
+        var mark = injury.TryGetComp<HediffComp_LostBleed>();
+        if (mark != null) mark.boosted = true;
+    }
+}
+
+[HarmonyPatch(typeof(Hediff_Injury), nameof(Hediff_Injury.BleedRate), MethodType.Getter)]
+public static class Patch_Hediff_Injury_BleedRate
+{
+    public static void Postfix(Hediff_Injury __instance, ref float __result)
+    {
+        if (__result <= 0f) return;
+        var mark = __instance.TryGetComp<HediffComp_LostBleed>();
+        if (mark != null && mark.boosted) __result *= LostEffects.BleedFactor;
+    }
+}
+
+public class HediffCompProperties_LostBleed : HediffCompProperties
+{
+    public HediffCompProperties_LostBleed() { compClass = typeof(HediffComp_LostBleed); }
+}
+
+/// <summary>Marks a wound made by a weapon with <see cref="LostEffect.Bleed"/>. Added to every injury def at startup.</summary>
+public class HediffComp_LostBleed : HediffComp
+{
+    public bool boosted;
+
+    public override void CompExposeData() => Scribe_Values.Look(ref boosted, "makersMarkLostBleed", false);
 }

@@ -19,10 +19,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_LastFoundryEdge</defName>
     <label>Edge of the Last Foundry</label>
-    <description>The blade-folding method of a foundry that kept working through the collapse, long after the cities around it went dark. Its smiths drew the edge thin and hard, and the steel mended its own nicks. The foundry is gone, and only pieces of the method are left.</description>
+    <description>The blade-folding method of a foundry that kept working through the collapse, long after the cities around it went dark. Its smiths drew the edge thin and hard, and ground a fine serration into it that opened a wound and kept it open. The foundry is gone, and only pieces of the method are left.</description>
     <category>Blade</category>
     <bonus>MakersMark_Blade_Damage</bonus>
-    <lostEffect>SelfRepair</lostEffect>
+    <lostEffect>Bleed</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -41,10 +41,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_WindwrightDraw</defName>
     <label>Windwright's Draw</label>
-    <description>A bow-making craft from a mountain guild of hunters who carried everything on foot. Limbs of laminated fibre gave a long, flat flight at almost no weight. The guild's pass was lost to a rockfall, and so were its makers.</description>
+    <description>A bow-making craft from a mountain guild of hunters who lived on what they could bring down. Limbs of laminated fibre gave a long, flat flight and a heavy arrow that dropped game where it stood. The guild's pass was lost to a rockfall, and so were its makers.</description>
     <category>Bow</category>
     <bonus>MakersMark_Bow_Range</bonus>
-    <lostEffect>LessMass</lostEffect>
+    <lostEffect>AnimalDamage</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -52,10 +52,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_QuietSidearmPattern</defName>
     <label>Quiet Sidearm Pattern</label>
-    <description>The pattern for a courier's pistol, made to be carried for years and never serviced. Its parts were cut from a self-healing alloy, so a scratched slide smoothed itself over. The alloy's recipe did not survive.</description>
+    <description>The pattern for a courier's pistol, made for a rider who could not stop to fight. Its rounds struck hard enough to knock a pursuer off their stride, and the courier was gone before they found it again. The pattern's makers did not survive.</description>
     <category>Pistol</category>
     <bonus>MakersMark_Pistol_Accuracy</bonus>
-    <lostEffect>SelfRepair</lostEffect>
+    <lostEffect>Stagger</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -74,10 +74,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_BreachersSpread</defName>
     <label>Breacher's Spread</label>
-    <description>The loading of a shotgun made for clearing sealed corridors. Its shells were packed to blow a hatch from its frame, and the gun was built heavy enough to take the kick for a lifetime.</description>
+    <description>The loading of a shotgun made for clearing sealed corridors. Its shells were packed to blow a hatch from its frame, and whoever stood behind the hatch was thrown back reeling.</description>
     <category>Shotgun</category>
     <bonus>MakersMark_Gun_Damage</bonus>
-    <lostEffect>SlowerWear</lostEffect>
+    <lostEffect>Stagger</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -96,10 +96,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_LongNightWeave</defName>
     <label>Weave of the Long Night</label>
-    <description>A cloth made through the cold years after the cities failed, spun from a hollow fibre that held warmth like a stove. A coat of it weighed little more than a shirt. The looms that wove it have rotted away.</description>
+    <description>A cloth made through the cold years after the cities failed, spun from a hollow fibre that held warmth like a stove. A torn coat of it knit itself whole again over a few nights, so one coat lasted a lifetime. The looms that wove it have rotted away.</description>
     <category>Clothing</category>
     <bonus>MakersMark_Clothing_ColdInsulation</bonus>
-    <lostEffect>LessMass</lostEffect>
+    <lostEffect>SelfRepair</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
@@ -118,9 +118,9 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_PortersFrame</defName>
     <label>Porter's Frame Standard</label>
-    <description>The harness standard of the long-haul porters, who walked loads across a ruined continent. A frame built to it moved the weight onto the hips and weighed almost nothing itself.</description>
+    <description>The harness standard of the long-haul porters, who walked loads across a ruined continent. A frame built to it moved the weight onto the hips, so a porter kept a long, quick stride under a full load, and it weighed almost nothing itself.</description>
     <category>Utility</category>
-    <bonus>MakersMark_Utility_CarryingCapacity</bonus>
+    <bonus>MakersMark_Utility_MoveSpeed</bonus>
     <lostEffect>LessMass</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
@@ -129,9 +129,9 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_SunplateCeramic</defName>
     <label>Sunplate Ceramic</label>
-    <description>A ceramic plate fired in the heat of a foundry sun, made for crews who worked beside furnaces and fire-weapons. It shrugged off flame and took knocks without cracking. The kilns went cold generations ago.</description>
+    <description>A ceramic plate fired in the heat of a foundry sun, made for crews who worked the breaking yards under swinging cranes and falling slag. A maul or a dropped beam broke against it, and it took knock after knock without cracking. The kilns went cold generations ago.</description>
     <category>Armour</category>
-    <bonus>MakersMark_Armour_Heat</bonus>
+    <bonus>MakersMark_Armour_Blunt</bonus>
     <lostEffect>SlowerWear</lostEffect>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
