@@ -33,6 +33,8 @@ the existing `Pawn.PreApplyDamage` prefix beside Mechanoid and Animal damage, th
 
 Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05.
 
+**Shared helpers:** Opening shot calls `LostEffects.ShowLanded` (lost-effect-rules 02) on the boosted hit. Insectoid and Big game damage are flat bonuses and show no mote.
+
 ## Acceptance criteria
 
 - [ ] A hit from an Insectoid damage weapon does 25% more to an insectoid and the usual damage to anything else.

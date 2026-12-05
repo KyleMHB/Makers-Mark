@@ -21,6 +21,8 @@
 
 Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05.
 
+**Shared helpers:** The mote on the first mark goes through `LostEffects.ShowLanded` (lost-effect-rules 02).
+
 ## Acceptance criteria
 
 - [ ] A hit from a fed weapon marks the target, and a hit on it from any other attacker then does 15% more.

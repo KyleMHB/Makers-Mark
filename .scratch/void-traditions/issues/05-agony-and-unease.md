@@ -15,6 +15,8 @@
 - **Unease.** A flat −3 mood thought on whoever wields the item, colonist or not, while it's equipped. The thought names the item.
 - **The toll rule** for 06 and 07 too: a toll never escalates and costs at most −5 mood.
 
+**Shared helpers:** Call `LostEffects.ShowLanded` (lost-effect-rules 02) when Agony is first applied to a target, not on each stack.
+
 ## Acceptance criteria
 
 - [ ] A hit with an Agony weapon adds pain to a pawn that feels it, fading over time and never above the cap; a mechanoid or a pawn without pain gets nothing.

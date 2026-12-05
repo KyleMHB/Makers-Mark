@@ -26,6 +26,8 @@
 
 Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05.
 
+**Shared helpers:** Show the deflected shot through `LostEffects.ShowLanded` (lost-effect-rules 02), or add that helper as it says if it isn't done.
+
 ## Acceptance criteria
 
 - [ ] With the chance forced to 1 in a test, a bullet does no damage to the wearer and a melee hit and an explosion do theirs.

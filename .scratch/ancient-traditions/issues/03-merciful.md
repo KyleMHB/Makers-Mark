@@ -26,6 +26,8 @@ colony can capture it.
 
 Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05.
 
+**Shared helpers:** Show the saved pawn through `LostEffects.ShowLanded` (lost-effect-rules 02), or add that helper as it says if it isn't done.
+
 ## Acceptance criteria
 
 - [ ] With the death-on-downed chance forced to 1 in a test, a hostile humanlike downed by the weapon stays alive; downed by another weapon, it dies.

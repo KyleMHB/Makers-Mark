@@ -25,6 +25,8 @@
 
 Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05.
 
+**Shared helpers:** Use `LostEffects.Wielded` and `OnPawn` from lost-effect-rules 01, or build them as it says if it isn't done. Name the enum value `MeleeDodge`: one value serves the wielder and wearer rows.
+
 ## Acceptance criteria
 
 - [ ] A pawn wielding the weapon has a higher `MeleeDodgeChance` than the same pawn without it, and the stat's explanation names the tradition.

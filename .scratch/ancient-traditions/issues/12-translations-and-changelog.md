@@ -19,6 +19,8 @@ changelog says what was added.
 - A world still draws two to four Ancient traditions. With 27 defs the pool is wide enough that two worlds rarely match;
   don't change the draw here.
 
+**Shared helpers:** Translate the `_Mote` keys the lost-effect-rules tickets add, and name the new Stagger mote in the changelog.
+
 ## Acceptance criteria
 
 - [ ] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.

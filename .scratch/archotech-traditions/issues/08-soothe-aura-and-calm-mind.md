@@ -17,6 +17,8 @@
   - **Check first** that `MentalBreakThreshold` is the stat to change in 1.7, and that apparel can offset it.
 - Each has an info card line, as the other apparel effects do.
 
+**Shared helpers:** Calm mind is a StatPart read through `LostEffects.OnPawn` (lost-effect-rules 01), not a stat offset on the item, and Soothe aura gives each colonist its lift once however many wearers are near.
+
 ## Acceptance criteria
 
 - [ ] Colonists near a Soothe aura wearer get the mood lift, and lose it when they move away or it's taken off.

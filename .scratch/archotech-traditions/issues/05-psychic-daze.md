@@ -17,6 +17,8 @@
 - The info card line names the effect and its chance, as the other hit effects do.
 - Put the immunity check where 06's Psychic ward can add to it.
 
+**Shared helpers:** Call `LostEffects.ShowLanded` (lost-effect-rules 02) on a new daze, not on a refresh.
+
 ## Acceptance criteria
 
 - [ ] With the chance set to 1 in dev mode, a hit dazes a pawn that has psychic sensitivity; a mechanoid or a psychically deaf pawn gets nothing.

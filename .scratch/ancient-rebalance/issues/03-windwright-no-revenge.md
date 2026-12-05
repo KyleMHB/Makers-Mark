@@ -29,6 +29,8 @@ Animal damage only mattered in animal fights; this matters on every hunt.
 
 Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Core's XML on 2026-12-05.
 
+**Shared helpers:** Use `LostEffects.Wielded` from lost-effect-rules 01 in place of reading `equipment.Primary`, if it is done.
+
 ## Acceptance criteria
 
 - [ ] A pawn holding the bow has 100% hunting stealth, and the stat's explanation names the tradition.

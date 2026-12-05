@@ -15,6 +15,8 @@
 - **Check first** that `PanicFlee` can be started on a hostile raider mid-fight in 1.7, that the raider leaves the map or recovers cleanly, and that it doesn't start on a pawn already in a mental state.
 - The info card line names the effect and its chance.
 
+**Shared helpers:** Call `LostEffects.ShowLanded` (lost-effect-rules 02) when panic starts, unless vanilla already shows something for it.
+
 ## Acceptance criteria
 
 - [ ] With the chance set to 1 in dev mode, a hit sends a hostile humanlike fleeing; a mechanoid or psychically deaf pawn is unaffected.
