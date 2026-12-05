@@ -82,10 +82,10 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Wearer melee dodge | | Armour, Utility | `MeleeDodgeChance` (check) | Agreed |
 | Faster healing | | Clothing | `InjuryHealingFactor`, `ImmunityGainSpeed` (check) | Agreed |
 | Work speed | | Clothing, Utility | `GeneralLaborSpeed` (check) | Agreed |
-| Better trade and recruiting | | Headgear, Clothing | `SocialImpact`, `TradePriceImprovement` (check) | Agreed |
+| Better trade and recruiting | | Headgear, Clothing | `NegotiationAbility`, which recruiting reads, and `TradePriceImprovement`, capped at 0.395 | Agreed |
 | Rest or hunger | slower hunger or faster rest | Clothing | `RestRateMultiplier`, `HungerRateMultiplier` (check) | Agreed |
 | Deflects shots | a small chance to stop a projectile | Armour | new code, like a weaker shield belt (check) | Agreed |
-| Gas immunity | | Headgear | Biotech tox gas; the def needs `MayRequire` on Biotech (check) | Agreed |
+| Gas immunity | | Headgear | the wearer's `ToxicEnvironmentResistance`, a Core stat that also covers toxic fallout and rot stink, plus `GasUtility.IsAffectedByExposure` for Biotech tox gas; no DLC needed | Agreed |
 | Fireproof | the wearer can't be set alight | Armour | the wearer's `Flammability`, or the fire attach check (check) | Agreed |
 | Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | the lighting, weather and gas factors in `ShotReport` (check) | Agreed |
 | Field medic | better tend quality away from a bed | Utility | the wearer's `MedicalTendQuality` (check) | Agreed |
@@ -172,7 +172,8 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 
 ## Planned traditions
 
-Agreed with the user on 2026-12-05 and not built. None has a name, lore or ticket yet, and each waits on its effect.
+Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are ticketed in
+`.scratch/ancient-traditions/issues/`; the changes to current traditions and the other flavours' additions are not.
 
 ### Changes to current traditions
 
@@ -192,7 +193,7 @@ Agreed with the user on 2026-12-05 and not built. None has a name, lore or ticke
 | Bow | Aim time | Opening shot |
 | Pistol | Fire rate | Wounds hurt more |
 | Rifle | Range | Ignores cover |
-| Rifle | Damage | Big game damage |
+| Rifle | Aim time | Big game damage |
 | Shotgun | Fire rate | Insectoid damage |
 | Heavy | Damage | Shots never hit allies |
 | Armour | Heat armour | Fireproof |
