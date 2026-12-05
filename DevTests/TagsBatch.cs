@@ -27,7 +27,7 @@ public sealed class TagsBatch : Batch
         new PlannedCase(Raider, Levels.PlayerWorkflow, "raiders generated for a specialist faction carry tagged gear in its specialty, with the maker's mark, the tag on the info card and the bonus in the stat"),
         new PlannedCase(Penetration, Levels.Mechanical, "a melee armour penetration tag raises the weapon's penetration, and a wearer tag changes the wearer's move speed"),
         new PlannedCase(Visible, Levels.Mechanical, "a tagged longsword's hover tooltip lists its tags, and the melee damage per second and armour penetration breakdowns note the tags their figures include"),
-        new PlannedCase(TechCap, Levels.Mechanical, "for every faction and category, every item at or below the faction's tech level is tagged and none above it is"),
+        new PlannedCase(TechCap, Levels.Mechanical, "for every faction and category, every item at or below the faction's tech level that the trait changes is tagged and none above it is"),
         new PlannedCase(OneOff, Levels.Mechanical, "unique (Odyssey) and persona (Royalty) weapons take no tag from a specialist but keep the maker's mark, where a normal weapon of the category is tagged"),
         new PlannedCase(Before, Levels.Mechanical, "a tagged item is spawned on the map and its tags are recorded"),
         new PlannedCase(After, Levels.Mechanical, "after save and load the item has the same tag, the stat still includes it and the info card still shows it"),
@@ -72,16 +72,21 @@ public sealed class TagsBatch : Batch
         var made = new List<Pawn>();
         {
             var counts = new Dictionary<GearCategory, int>();
+            var sampled = new List<ThingDef>();
             foreach (var pawn in Generate(faction, 20, made))
                 foreach (var item in Gear(pawn).Where(i => GearClassifier.TakesTags(i.def) && GearClassifier.AtOrBelow(i.def, faction.def.techLevel)))
                 {
                     var category = GearClassifier.Classify(item.def);
+                    sampled.Add(item.def);
                     if (category != GearCategory.Utility) counts[category] = counts.TryGetValue(category, out var n) ? n + 1 : 1;
                 }
             if (counts.Count > 0)
             {
                 var best = counts.OrderByDescending(kv => kv.Value).First().Key;
-                tradition = new Tradition(faction, best, SpecialtyRoller.BonusesFor(best).First(b => !b.wearer), 12);
+                // A trait only goes on gear it changes (a cowboy hat takes no armour trait), so take the one that changes most of the sample.
+                var inBest = sampled.Where(d => GearClassifier.Classify(d) == best).ToList();
+                var bonus = SpecialtyRoller.BonusesFor(best).Where(b => !b.wearer).OrderByDescending(b => inBest.Count(b.HasEffectOn)).First();
+                tradition = new Tradition(faction, best, bonus, 12);
                 world.Get(faction).specialty = tradition;
             }
         }
@@ -206,9 +211,10 @@ public sealed class TagsBatch : Batch
                     {
                         var thing = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
                         MakerRecords.Stamp(thing, f, null, f.Name, null, null);
-                        bool tagged = CompMakerTags.Of(thing)?.Tags.Count > 0, fits = GearClassifier.AtOrBelow(def, tech);
+                        // Gear the trait cannot change (a top hat and sharp armour) takes no tag at any tech level.
+                        bool inReach = GearClassifier.AtOrBelow(def, tech), tagged = CompMakerTags.Of(thing)?.Tags.Count > 0, fits = inReach && bonus.HasEffectOn(def);
                         tested++;
-                        if (!fits) above++;
+                        if (!inReach) above++;
                         if (tagged != fits) { wrong++; if (wrong <= 5) c.Note($"{def.defName} ({GearClassifier.TechOf(def)}) for {f.Name} ({tech}): tagged {tagged}"); }
                     }
                 }
@@ -216,7 +222,7 @@ public sealed class TagsBatch : Batch
             }
             c.Observe("items", tested).Observe("aboveTechLevel", above).Observe("wrong", wrong);
             c.Step(tested > 0 && above > 0, "the check covered items above a faction's tech level");
-            c.Step(wrong == 0, "every item at or below the faction's tech level is tagged and none above it is");
+            c.Step(wrong == 0, "every item at or below the faction's tech level that the trait changes is tagged and none above it is");
             c.Conclude();
         }
 

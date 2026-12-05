@@ -46,7 +46,7 @@ A colony master reforges gear by adding the trait of a known speciality, or repl
 
 ### Modded factions
 
-A faction specialises if it is humanlike, is not hidden or temporary, and declares a tech level. To make some categories likelier for it, add `MakersMark.SpecialtyAffinityExtension` to its FactionDef with a `favoured` list and an optional `weight` (default 4). `Patches/SpecialtyAffinity.xml` does this for the vanilla factions. Without one, a faction rolls on tech level alone.
+A faction specialises if it is humanlike, is not hidden or temporary, and declares a tech level. To make some categories likelier for it, add `MakersMark.SpecialtyAffinityExtension` to its FactionDef with a `favoured` list and an optional `weight` (default 4). `Patches/SpecialtyAffinity.xml` does this for the vanilla factions. Without one, a faction leans towards the gear its pawn kinds carry. The mod counts the gear that matches their weapon and apparel tags, and the weapon category and apparel category with the most matches are up to four times likelier. A faction with no pawn kinds, or none that match, rolls on tech level alone.
 
 ### Reforging benches
 

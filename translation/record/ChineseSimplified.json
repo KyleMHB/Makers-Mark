@@ -237,6 +237,7 @@
  "Keyed:MakersMark_ReforgeGroupBest": "best {0}",
  "Keyed:MakersMark_ReforgeGroupReady": "{0} of {1} available",
  "Keyed:MakersMark_ReforgeHasTag": "This gear already carries this faction's trait.",
+ "Keyed:MakersMark_ReforgeNoEffect": "This gear has nothing for {0} to improve.",
  "Keyed:MakersMark_ReforgeNoFreeSlot": "This gear has no free trait slot.",
  "Keyed:MakersMark_ReforgeNoMaster": "The colony has no master craftsman.",
  "Keyed:MakersMark_ReforgeNoMaterials": "Not enough {0} ({1} needed).",

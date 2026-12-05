@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
   <!-- What each kind of faction tends to specialise in. A faction can only roll categories its tech level has items for, so
-       these only tilt the odds. Factions without an entry (a modded one, say) roll on tech level alone. To add one, copy an
+       these only tilt the odds. A faction without an entry (a modded one, say) leans to the gear its pawn kinds carry: its
+       most-carried weapon category and apparel category become up to 4 times likelier, the rest in proportion; with no
+       pawn kinds or no matching gear it rolls on tech level alone. An entry replaces that leaning. To add one, copy an
        operation with the faction's defName; "weight" is how many times likelier a favoured category is than any other. -->
 
   <!-- Tribes: what the Neolithic offers. -->

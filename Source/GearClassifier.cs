@@ -14,8 +14,9 @@ public static class GearClassifier
     private static readonly Dictionary<ThingDef, GearCategory> categories = new Dictionary<ThingDef, GearCategory>();
     private static Dictionary<GearCategory, TechLevel> minTech;
 
-    // A shotgun is short ranged and stops what it hits; a pistol is a light gun; a heavy weapon is a big or explosive one.
-    private const float ShotgunRange = 20f, ShotgunStoppingPower = 2f, PistolMass = 2.6f, HeavyMass = 8f;
+    // A shotgun is short ranged and stops what it hits; a pistol is a light gun; a heavy weapon is a big or explosive one. A
+    // long burst alone is not heavy (tommy guns, assault rifles); it takes a long burst from a gun of real weight.
+    private const float ShotgunRange = 20f, ShotgunStoppingPower = 2f, PistolMass = 2.6f, HeavyMass = 8f, HeavyBurstMass = 5f;
     private const int HeavyBurst = 6;
     // Apparel at or above this armour rating is armour, however its def is filed.
     private const float ArmourRating = 0.15f;
@@ -120,14 +121,36 @@ public static class GearClassifier
         string name = def.defName.ToLowerInvariant();
         if (name.Contains("shotgun")) return GearCategory.Shotgun;
         bool explosive = projectile != null && projectile.explosionRadius > 0f;
-        bool oneUse = typeof(Verb_ShootOneUse).IsAssignableFrom(shot.verbClass) || !typeof(Verb_Shoot).IsAssignableFrom(shot.verbClass);
-        if (explosive || oneUse || shot.burstShotCount >= HeavyBurst || mass >= HeavyMass) return GearCategory.Heavy;
+        if (explosive || IsOneUse(shot.verbClass) || !FiresLikeAGun(shot)
+            || (shot.burstShotCount >= HeavyBurst && mass >= HeavyBurstMass) || mass >= HeavyMass) return GearCategory.Heavy;
         bool arrow = projectile?.damageDef != null && projectile.damageDef.defName.StartsWith("Arrow");
         var tech = TechOf(def);
-        if (arrow || name.Contains("bow") || (tech != TechLevel.Undefined && tech <= TechLevel.Neolithic)) return GearCategory.Bow;
+        // Before gunpowder anything shot or thrown is a bow's craft: shuriken and throwing axes, not pistols and shotguns.
+        // Muskets and handgonnes fire bullets and stay with the guns.
+        bool thrown = projectile?.damageDef != null && tech != TechLevel.Undefined && tech <= TechLevel.Medieval && !IsBullet(projectile.damageDef);
+        if (arrow || thrown || name.Contains("bow") || (tech != TechLevel.Undefined && tech <= TechLevel.Neolithic)) return GearCategory.Bow;
         if (shot.range <= ShotgunRange && projectile != null && projectile.stoppingPower >= ShotgunStoppingPower) return GearCategory.Shotgun;
         return mass < PistolMass ? GearCategory.Pistol : GearCategory.Rifle;
     }
+
+    // Rocket launchers and similar spend themselves. Combat Extended and other mods name their own one-use verbs the same way.
+    private static bool IsOneUse(System.Type verb) =>
+        typeof(Verb_ShootOneUse).IsAssignableFrom(verb) || typeof(Verb_LaunchProjectileStaticOneUse).IsAssignableFrom(verb) || verb.Name.Contains("OneUse");
+
+    /// <summary>
+    /// True for a verb that fires a projectile or a single beam, like any gun, so range and mass decide its category. Sprays
+    /// (flamers, the incinerator, which is a beam that sweeps neighbouring cells) and other special verbs are heavy weapons.
+    /// </summary>
+    private static bool FiresLikeAGun(VerbProperties shot)
+    {
+        var verb = shot.verbClass;
+        if (typeof(Verb_LaunchProjectile).IsAssignableFrom(verb)) return true;
+        return typeof(Verb_ShootBeam).IsAssignableFrom(verb) && !shot.beamHitsNeighborCells && !verb.Name.Contains("Spray");
+    }
+
+    // Bullet damage under its own name or a modded variant of it (BulletToxic and the like), or anything that leaves a gunshot wound.
+    private static bool IsBullet(DamageDef damage) =>
+        damage == DamageDefOf.Bullet || damage.hediff?.defName == "Gunshot" || damage.defName.IndexOf("Bullet", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
     // Melee weapons are sorted by what their tools do, never a gun's butt-stroke: sharp tools make a blade, blunt ones a club.
     private static GearCategory ClassifyMelee(ThingDef def)

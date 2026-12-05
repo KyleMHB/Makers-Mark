@@ -151,22 +151,37 @@ public sealed class Tradition : IExposable
         && other.lostDefName == lostDefName;
 
     /// <summary>
-    /// True when a tag from this tradition may go on the item: it takes tags, is in the tradition's category and sits at or
-    /// below the faction's tech level. A medieval blade tradition never lands on a plasmasword.
+    /// True when a tag from this tradition may go on the item: it takes tags, is in the tradition's category, sits at or
+    /// below the faction's tech level and its trait changes the item. A medieval blade tradition never lands on a plasmasword,
+    /// and a cold insulation trait never on a ring.
     /// </summary>
     public bool AppliesTo(ThingDef def) =>
-        GearClassifier.TakesTags(def) && GearClassifier.Classify(def) == category && GearClassifier.AtOrBelow(def, techLevel);
+        GearClassifier.TakesTags(def) && GearClassifier.Classify(def) == category && GearClassifier.AtOrBelow(def, techLevel) && Affects(def);
 
     /// <summary>
     /// True when the colony's masters may put this tradition on the item, by crafting or reforging. As <see cref="AppliesTo"/>,
     /// but the era reaches the colony's own as well as the faction's: a medieval faction's armour trait learned by a spacer
     /// colony goes on marine armour.
     /// </summary>
-    public bool AppliesForColony(ThingDef def)
+    public bool AppliesForColony(ThingDef def) =>
+        GearClassifier.TakesTags(def) && GearClassifier.Classify(def) == category && WithinColonyReach(def) && Affects(def);
+
+    /// <summary>True when the item sits at or below the colony's era or the faction's tech level, whichever is higher.</summary>
+    public bool WithinColonyReach(ThingDef def)
     {
         var era = ColonyTraditions.ColonyEra;
-        return GearClassifier.TakesTags(def) && GearClassifier.Classify(def) == category
-            && GearClassifier.AtOrBelow(def, era > techLevel ? era : techLevel);
+        return GearClassifier.AtOrBelow(def, era > techLevel ? era : techLevel);
+    }
+
+    /// <summary>
+    /// True when the trait can change the item (<see cref="CraftBonusDef.HasEffectOn"/>). A lost tradition, and one whose
+    /// trait def is gone, are not checked, so they go where they always did.
+    /// </summary>
+    public bool Affects(ThingDef def)
+    {
+        if (IsLost) return true;
+        var bonus = Bonus;
+        return bonus == null || bonus.HasEffectOn(def);
     }
 
     /// <summary>The trait as shown to the player, such as "+12% damage". Empty when its def is gone.</summary>

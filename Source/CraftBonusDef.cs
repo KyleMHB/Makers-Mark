@@ -43,6 +43,33 @@ public class CraftBonusDef : Def
     /// <summary>The factor the stat is multiplied by at <paramref name="percent"/>: 1.12 for +12%, 0.88 when it lowers the stat.</summary>
     public float FactorAt(int percent) => reducesStat ? 1f - percent / 100f : 1f + percent / 100f;
 
+    // Per (bonus, item): asked from tagging, reforging and the specialty roll, and defs do not change in play.
+    private static readonly Dictionary<(CraftBonusDef, ThingDef), bool> effects = new Dictionary<(CraftBonusDef, ThingDef), bool>();
+
+    /// <summary>
+    /// True when the bonus can change the item: a percentage of zero is nothing, so a ring takes no cold insulation trait and a
+    /// cosmetic hat no armour trait. A wearer bonus changes the pawn, so it always counts.
+    /// </summary>
+    public bool HasEffectOn(ThingDef def)
+    {
+        if (def == null) return false;
+        var key = (this, def);
+        if (!effects.TryGetValue(key, out var result))
+            effects[key] = result = HasEffectUncached(def);
+        return result;
+    }
+
+    private bool HasEffectUncached(ThingDef def)
+    {
+        if (wearer) return true;
+        if (kind == BonusKind.MeleeArmorPenetration) return def.tools != null && def.tools.Count > 0;
+        if (stat == null) return false;
+        // Stuffable apparel gets its armour and insulation from its material (StatPart_Stuff reads the request's stuff), so a
+        // null stuff would read a stuffed parka as zero.
+        var stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null;
+        return def.GetStatValueAbstract(stat, stuff) != 0f;
+    }
+
     /// <summary>The bonus as shown to the player, such as "+12% damage".</summary>
     public string Describe(int percent) =>
         "MakersMark_BonusLine".Translate((shownAsReduction ? "-" : "+") + percent + "%", label).Resolve();

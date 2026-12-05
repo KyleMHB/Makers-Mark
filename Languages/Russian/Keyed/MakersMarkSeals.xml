@@ -16,6 +16,7 @@
 	<MakersMark_ReforgeNoTags>Это снаряжение не может нести черты.</MakersMark_ReforgeNoTags>
 	<MakersMark_ReforgeWrongCategory>Это не снаряжение категории «{0}».</MakersMark_ReforgeWrongCategory>
 	<MakersMark_ReforgeTooAdvanced>Это снаряжение совершеннее и эпохи колонии, и ремесла фракции.</MakersMark_ReforgeTooAdvanced>
+	<MakersMark_ReforgeNoEffect>Черта «{0}» ничего не даст этому снаряжению.</MakersMark_ReforgeNoEffect>
 	<MakersMark_ReforgeNotKnown>Колония не знает этой специализации.</MakersMark_ReforgeNotKnown>
 	<MakersMark_ReforgeHasTag>Это снаряжение уже несёт черту этой фракции.</MakersMark_ReforgeHasTag>
 	<MakersMark_ReforgeNoFreeSlot>У этого снаряжения нет свободной ячейки для черты.</MakersMark_ReforgeNoFreeSlot>
