@@ -97,6 +97,29 @@ public static class LostEffects
     public static string Sources(Thing thing, LostEffect effect) =>
         string.Join(", ", LostTags(thing).Where(t => t.Lost.lostEffect == effect).Select(t => t.DisplayName));
 
+    /// <summary>
+    /// True when the effect does something during the normal use of the category's gear. Weapons barely lose hit points or
+    /// matter for mass in use, so wear, repair and mass effects are for apparel; the hit effects are for weapons. See
+    /// docs/lost-traditions.md.
+    /// </summary>
+    public static bool Fits(LostEffect effect, GearCategory category)
+    {
+        switch (effect)
+        {
+            case LostEffect.SlowerWear:
+            case LostEffect.SelfRepair:
+            case LostEffect.LessMass:
+                return category.IsApparel();
+            case LostEffect.MechanoidDamage:
+            case LostEffect.AnimalDamage:
+            case LostEffect.Stagger:
+            case LostEffect.Bleed:
+                return category.IsWeapon();
+            default:
+                return false;
+        }
+    }
+
     public static string Label(LostEffect effect) => ("MakersMark_LostEffect_" + effect + "_Label").Translate();
 
     /// <summary>The effect's size as the info card shows it, such as "-30% damage taken".</summary>

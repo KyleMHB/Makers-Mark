@@ -51,6 +51,8 @@ public class LostTraditionDef : Def
         if (bonus == null) yield return "no bonus"; // not translated
         else if (!bonus.categories.Contains(category)) yield return "a bonus that is not rolled in its category"; // not translated
         if (lostEffect == LostEffect.None) yield return "no effect"; // not translated
+        else if (category != GearCategory.None && !LostEffects.Fits(lostEffect, category))
+            yield return $"the effect {lostEffect} does nothing useful on {category} gear; see docs/lost-traditions.md"; // not translated
         if (fragments < 2) yield return "fewer than 2 fragments"; // not translated
         if (minPercent <= 0 || maxPercent < minPercent) yield return "an invalid percent range"; // not translated
     }
