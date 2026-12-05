@@ -10,8 +10,7 @@
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <graphicData>
-      <!-- Placeholder: shares the seal's art until the part has its own. -->
-      <texPath>Things/Item/MakersMark_Seal</texPath>
+      <texPath>Things/Item/MakersMark_RelicPart</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>0.6</drawSize>
     </graphicData>

@@ -10,6 +10,7 @@
 - With all of a tradition's fragments on your map, any colonist can study them at a research bench. The better the bench, the shorter the study, and progress is kept if the work stops. Finishing teaches the tradition to your colony.
 - Reforging a lost tradition onto gear costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and in the ancient sites the quest sends you to.
 - Each lost tradition gives gear an effect besides its trait. Apparel gets slower wear (30% less damage taken and less deterioration), self-repair (1% of hit points an hour) or 50% more carrying, both per hauling trip and in the inventory and on caravans. Weapons get 25% more damage to mechanoids or to animals, wounds that bleed 50% more, or hits that stagger the target for 3 seconds. The stagger also lands on targets too big for a bullet to stagger. A creature bigger than a person recovers sooner, and a thrumbo is staggered for under a second. Effects show on the item's info card.
+- Added item art for lost tradition fragments, a torn piece of an old diagram, and for ancient relic parts, a worn blue-green hinge.
 
 ### Changed
 
