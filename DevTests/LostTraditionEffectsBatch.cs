@@ -373,6 +373,8 @@ public sealed class LostTraditionEffectsBatch : Batch
     private static Hediff_Injury Wound(BatchContext ctx, Pawn attacker, Thing weapon, IntVec3 cell)
     {
         var target = Target(ctx, cell);
+        // A generated pawn can carry old scars; clear them so the only injury is the one this hit makes.
+        foreach (var old in target.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) target.health.RemoveHediff(old);
         attacker.equipment.DestroyAllEquipment();
         attacker.equipment.AddEquipment((ThingWithComps)weapon);
         target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 6f, 999f, -1f, attacker, target.RaceProps.body.corePart, weapon.def));
