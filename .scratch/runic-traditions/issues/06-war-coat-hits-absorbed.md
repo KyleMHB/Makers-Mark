@@ -6,7 +6,7 @@
 
 **Recommended model:** sonnet
 
-**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)) and this repo's `docs/lost-traditions.md`. This deed was agreed on 2026-12-05, after the spec, and is recorded in the doc under Runic. The spec has apparel grow only with days worn.
+**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)) and this repo's `docs/lost-traditions.md`. The spec's Growth section sets out this deed.
 
 **What to build:** A hits-absorbed deed, and the Armour war-coat def from 01 set to it. The war-coat grows each time its own armour turns aside a real hit, in place of days worn. Its count to the cap is 100 hits by default, in the def's XML.
 

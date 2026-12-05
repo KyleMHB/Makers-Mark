@@ -6,7 +6,7 @@
 
 **Recommended model:** opus
 
-**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)). Where the spec lists an open question with a recommendation, build the recommendation. One departure, agreed on 2026-12-05, after the spec, and recorded in `docs/lost-traditions.md` under Runic: the deed a def grows by can differ per def (06 and 07), so the growth state here counts deeds rather than kills.
+**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)). Where the spec lists an open question with a recommendation, build the recommendation. The deed a def grows by can differ per def (06 and 07), so the growth state here counts deeds, as the spec's Growth section sets out.
 
 **What to build:** A Runic tag on a weapon grows. Each qualifying kill made with it raises the bonus in a straight line from the def's start to its cap, over the def's deed count (50 kills by default). Everything goes in XML.
 

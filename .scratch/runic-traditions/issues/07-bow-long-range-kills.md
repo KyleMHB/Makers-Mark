@@ -6,7 +6,7 @@
 
 **Recommended model:** sonnet
 
-**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)) and this repo's `docs/lost-traditions.md`. This deed was agreed on 2026-12-05, after the spec, and is recorded in the doc under Runic. The spec has every weapon grow with any qualifying kill.
+**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)) and this repo's `docs/lost-traditions.md`. The spec's Growth section sets out this deed.
 
 **What to build:** A long-range-kills deed, and the Bow def from 01 set to it. The Bow grows only with kills made at long range, in place of every kill. Its count to the cap is 30 kills by default, in the def's XML.
 

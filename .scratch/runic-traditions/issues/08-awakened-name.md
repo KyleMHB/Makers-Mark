@@ -6,7 +6,7 @@
 
 **Recommended model:** sonnet
 
-**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)) and this repo's `docs/lost-traditions.md`. This was agreed on 2026-12-05, after the spec, and is recorded in the doc under Runic. It replaces the spec's "The label doesn't change."
+**Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)) and this repo's `docs/lost-traditions.md`. The spec's Growth section sets out the name.
 
 **What to build:** When a Runic tag reaches its cap, the item gets a generated name, such as "Oathbreaker (steel longsword)". The name changes no numbers.
 

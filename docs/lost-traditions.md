@@ -93,7 +93,7 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 
 ### Runic
 
-Runic traditions keep no bespoke effect. Two variations on growth, agreed with the user on 2026-12-05 after the Runic spec, are
+Runic traditions keep no bespoke effect. Two variations on growth, agreed with the user on 2026-12-05 and now in the Runic spec, are
 ticketed in `.scratch/runic-traditions/issues/` (02 counts deeds per def; 06 hits absorbed, 07 long-range kills, 08 the name).
 Kills are counted in a `Pawn.Kill` prefix, absorbed hits in a patch on the private `ArmorUtility.ApplyArmor`; the name comes
 from the mod's own RulePackDef through `NameGenerator`, not `CompGeneratedNames`.
