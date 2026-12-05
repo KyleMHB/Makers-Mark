@@ -43,5 +43,5 @@ A toll: the item must be fed a kill every few days, or its effect stops and its 
 _Avoid_: hunger (vanilla's food need), bloodthirst, upkeep
 
 **Growth**:
-A Runic tradition's stat bonus rising on one item as that item is used: kills for a weapon, days worn for apparel. It belongs to the item, not to whoever holds it.
+A Runic tradition's stat bonus rising on one item as that item is used: kills for a weapon and days worn for apparel, unless its def names another deed, such as hits absorbed or long-range kills. It belongs to the item, not to whoever holds it.
 _Avoid_: levelling, experience

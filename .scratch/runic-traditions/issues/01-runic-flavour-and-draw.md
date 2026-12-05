@@ -13,7 +13,7 @@
 - A Runic def has no bespoke effect. Instead of a rolled size, it sets a fixed start (10%) and cap (30%). The config checks accept that for Runic defs and keep their current rules for Ancient ones.
 - Runic defs load only with Ideology. Without it, nothing Runic exists and nothing errors.
 - A world draws 1–2 Runic traditions, without repeats, separately from its 2–4 Ancient ones. A save that has none drawn yet draws them on its next load with Ideology active, even if it already drew its Ancient ones. That covers saves from before this feature and turning Ideology on mid-save.
-- Write the six Runic defs: two Blade, Blunt, Bow, Headgear and Armour (a shield-wall war-coat). Each has a name, lore and a stat that fit the old ways, and a fragment count like the Ancient defs.
+- Write the six Runic defs: two Blade, Blunt, Bow, Headgear and Armour (a shield-wall war-coat). Each has a name, lore and a stat that fit the old ways, and a fragment count like the Ancient defs. Write the war-coat's lore around the blows it turns aside and the Bow's around kills at long range, since those are the deeds they grow by (06 and 07). Leave the deed field to those tickets.
 - A Runic chain runs on the existing machinery through fragments, sites, holder, study and reforging with a relic part. The new tag sits at its start bonus. Growth comes in 02 and 03.
 - If Ideology is removed from a save, its Runic tags and drawn Runic traditions load without errors and go quiet.
 

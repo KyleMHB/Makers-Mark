@@ -8,7 +8,7 @@
 
 **Spec:** [Runic lost traditions spec](https://github.com/KyleMHB/mod-ideas/blob/main/specs/makers-mark-runic-traditions.md) (idea [#26](https://github.com/KyleMHB/mod-ideas/issues/26)). Where the spec lists an open question with a recommendation, build the recommendation.
 
-**What to build:** A Runic tag on apparel grows with each day it is worn, by anyone, from the def's start to its cap over the def's day count (60 by default, in XML). It reuses 02's growth state, current-bonus accessor, info card line and awakening, with days in place of kills.
+**What to build:** A Runic tag on apparel grows with each day it is worn, by anyone, from the def's start to its cap over the def's day count (60 by default, in XML). It reuses 02's growth state, current-bonus accessor, info card line and awakening, with days worn as the deed. Days worn is the apparel default; a def that names another deed, such as the war-coat's hits absorbed (06), doesn't grow with days.
 
 Worn apparel doesn't tick its comps in 1.7. Count wear time with a periodic sweep of worn gear, like the self-repair sweep the Ancient effects use.
 
